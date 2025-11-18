@@ -1,2 +1,2 @@
-# Magang-fr-this-time
-Lock In Twin
+# SYARAT MAGANG
+Syarat magang SMKN 2 SBY

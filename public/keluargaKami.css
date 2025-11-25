@@ -373,17 +373,20 @@
 
 @media (max-width: 1024px) {
     .footer-content {
-        grid-template-columns: 2fr 1fr 1fr;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 2rem;
     }
 
     .subscribe-section {
         grid-column: 1 / -1;
     }
+}
+
 
     .nav-left .logo-text {
         font-size: 0.85rem;
     }
-}
+
 
 @media (max-width: 968px) {
     .profile-grid {

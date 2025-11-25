@@ -56,7 +56,10 @@ app.get("/about", (req, res) => {
 })
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 =======
+=======
+>>>>>>> Stashed changes
 app.get("/kabar", (req, res) => {
     res.render("kabar")
 })
@@ -64,18 +67,27 @@ app.get("/donasi", (req, res) => {
     res.render("donasi")
 })
 
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 app.get("/keluargaKami", (req, res) => {
     res.render("keluargaKami")
 })
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 =======
+=======
+>>>>>>> Stashed changes
 app.get("/login", (req, res) => {
     res.render("login")
 })
 
 
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 app.post("/register", (req, res) => {
     const errors = []

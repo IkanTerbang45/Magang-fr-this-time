@@ -47,26 +47,36 @@ app.get("/", (req, res) => {
     res.redirect("/homepage");
 });
 
-app.get("/login", (req, res) => {
-    res.render("login")
-})
-
 app.get("/homepage", (req, res) => {
     res.render("homepage")
-})
-
-app.get("/kabar", (req, res) => {
-    res.render("kabar")
 })
 
 app.get("/about", (req, res) => {
     res.render("about")
 })
 
+<<<<<<< Updated upstream
+=======
+app.get("/kabar", (req, res) => {
+    res.render("kabar")
+})
+app.get("/donasi", (req, res) => {
+    res.render("donasi")
+})
+
+>>>>>>> Stashed changes
 app.get("/keluargaKami", (req, res) => {
     res.render("keluargaKami")
 })
 
+<<<<<<< Updated upstream
+=======
+app.get("/login", (req, res) => {
+    res.render("login")
+})
+
+
+>>>>>>> Stashed changes
 app.post("/register", (req, res) => {
     const errors = []
     

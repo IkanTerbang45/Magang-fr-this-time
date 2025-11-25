@@ -72,6 +72,9 @@ app.get("/login", (req, res) => {
     res.render("login")
 })
 
+app.get("/register", (req, res) => {
+     res.sendFile(__dirname + "/register.ejs")
+})
 
 app.post("/register", (req, res) => {
     const errors = []

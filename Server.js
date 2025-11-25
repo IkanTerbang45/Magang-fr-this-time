@@ -73,7 +73,7 @@ app.get("/login", (req, res) => {
 })
 
 app.get("/register", (req, res) => {
-     res.sendFile(__dirname + "/register.ejs")
+    res.render("register")
 })
 
 app.post("/register", (req, res) => {

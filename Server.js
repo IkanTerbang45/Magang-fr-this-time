@@ -23,8 +23,6 @@ const CreateTables = db.transaction(() => {
     CreateTables()
 //DB Setup Ends Here
 app.set("view engine", "ejs")
-console.log("cwd:", process.cwd(), "__dirname:", __dirname)
-console.log("views:", app.get('views'))
 app.use(express.urlencoded({extended : false}))
 app.use(express.static("public"))
 app.use(CookieParser())
@@ -63,6 +61,10 @@ app.get("/kabar", (req, res) => {
 
 app.get("/about", (req, res) => {
     res.render("about")
+})
+
+app.get("/keluargaKami", (req, res) => {
+    res.render("keluargaKami")
 })
 
 app.post("/register", (req, res) => {

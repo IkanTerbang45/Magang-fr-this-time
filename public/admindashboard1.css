@@ -526,6 +526,19 @@ nav {
     opacity: 0;
     transition: 0.2s ease;
 }
+.dropdown-menu {
+    display: none;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: 0.15s ease;
+}
+
+.dropdown-menu.show {
+    display: block;
+    opacity: 1;
+    transform: scale(1);
+}
+
 
 .dropdown-menu.active {
     display: block;

@@ -3,7 +3,7 @@ window.toggleDropdown = function(event) {
     event.stopPropagation();
 
     const menu = document.getElementById('dropdown-menu');
-    menu0.classList.toggle('show');
+    menu.classList.toggle('show');
 };
 
 // Close dropdown when clicking outside

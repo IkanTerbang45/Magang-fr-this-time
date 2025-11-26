@@ -74,9 +74,7 @@ app.get("/admindashboard", (req, res) => {
 app.get("/profile", (req, res) => {
     res.render("profile")
 })
-app.get("/editProfile", (req, res) => {
-    res.render("editProfile", { user: req.session.user });
-});
+
 
 
 
@@ -115,7 +113,9 @@ app.get("/register", (req, res) => {
     res.render("register")
 })
 app.get("/editProfile", (req, res) => {
-    res.render("editProfile", { user: req.session.user });
+    if (!req.user) return res.redirect("/login");
+
+    res.render("editProfile", { user: req.user });
 });
 
 

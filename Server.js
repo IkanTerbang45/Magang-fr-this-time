@@ -56,6 +56,10 @@ app.get("/about", (req, res) => {
     res.render("about")
 })
 
+app.get("/admindashboard", (req, res) => {
+    res.render("admindashboard")
+})
+
 
 app.get("/kabar", (req, res) => {
     res.render("kabar")
@@ -136,7 +140,7 @@ app.post("/register", (req, res) => {
         maxAge: 1000 * 60 * 60 * 24 //One Day 
     })
 
-    res.redirect("/homepage")
+    res.redirect("/admindashboard")
     }
 })  
 

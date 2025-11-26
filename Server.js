@@ -75,7 +75,7 @@ app.get("/profile", (req, res) => {
     res.render("profile")
 })
 app.get("/editProfile", (req, res) => {
-    res.render("editProfile");
+    res.render("editProfile", { user: req.session.user });
 });
 
 
@@ -114,6 +114,12 @@ app.get("/login", (req, res) => {
 app.get("/register", (req, res) => {
     res.render("register")
 })
+app.get("/editProfile", (req, res) => {
+    res.render("editProfile", { user: req.session.user });
+});
+
+
+
 
 app.post("/register", (req, res) => {
     const errors = []

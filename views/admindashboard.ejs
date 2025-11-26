@@ -25,29 +25,46 @@
             <div class="nav-icons">
                 <button class="search-btn">🔍</button>
                 
-                <!-- User Profile with Dropdown -->
-                <div class="user-profile">
-                    <div class="username">Willson</div>
-                    <button class="avatar-btn" onclick="toggleDropdown()">
-                        W
-                    </button>
-                    
-                    <!-- Dropdown Menu -->
-                    <div class="dropdown-menu" id="dropdown-menu">
-                        <div class="dropdown-header">
-                            <div class="dropdown-avatar">W</div>
-                            <div class="dropdown-info">
-                                <div class="dropdown-name">Willson</div>
-                                <div class="dropdown-email">willson@yayasan.org</div>
-                            </div>
-                        </div>
-                        <div class="dropdown-divider"></div>
-                        <a href="/profile" class="dropdown-item">
-                            <span class="dropdown-icon">👤</span>
-                            <span>Profil Saya</span>
-                        </a>
-                </div>
+              <!-- User Profile with Dropdown -->
+<div class="user-profile">
+    <div class="username">Willson</div>
+    <button class="avatar-btn" onclick="toggleDropdown()">
+        W
+    </button>
+    
+    <!-- Dropdown Menu -->
+    <div class="dropdown-menu" id="dropdown-menu">
+        <div class="dropdown-header">
+            <div class="dropdown-avatar">W</div>
+            <div class="dropdown-info">
+                <div class="dropdown-name">Willson</div>
+                <div class="dropdown-email">willson@yayasan.org</div>
             </div>
+        </div>
+
+        <div class="dropdown-divider"></div>
+
+        <!-- FIXED -->
+        <a href="adminprofile.html" class="dropdown-item">
+            <span class="dropdown-icon">👤</span>
+            <span>Profil Saya</span>
+        </a>
+
+        <!-- FIXED -->
+        <a href="dashboard.html" class="dropdown-item">
+            <span class="dropdown-icon">📊</span>
+            <span>Dashboard Admin</span>
+        </a>
+
+        <div class="dropdown-divider"></div>
+
+        <a href="logout.html" class="dropdown-item logout">
+            <span class="dropdown-icon">🚪</span>
+            <span>Keluar</span>
+        </a>
+    </div>
+</div>
+
         </nav>
     </header>
 

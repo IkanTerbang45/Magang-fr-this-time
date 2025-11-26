@@ -27,7 +27,7 @@ app.use(express.urlencoded({extended : false}))
 app.use(express.json())
 app.use(express.static("public"))
 app.use(express.static("public"))
-app.use(express.static("mainstuff"))
+app.use(express.static("MainStuff"))
 app.use(CookieParser())
 
 app.use(CookieParser())

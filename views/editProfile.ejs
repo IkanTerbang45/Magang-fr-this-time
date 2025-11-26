@@ -4,13 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Profil - Yayasan Kasih Sayang</title>
+
+    <!-- CSS yang kamu pakai -->
     <link rel="stylesheet" href="/admindashboard1.css">
     <link rel="stylesheet" href="/profile.css">
 </head>
 <body>
-
-    <!-- Navbar -->
-    <%- include("partials/navbar"); %>
 
     <div class="container">
         <h2 class="page-title">Edit Profil</h2>
@@ -29,31 +28,29 @@
 
             <div class="edit-inputs">
                 <label>Nama Lengkap</label>
-                <input type="text" name="fullname" placeholder="Nama lengkap" value="<%= user.fullname %>">
+                <input type="text" name="fullname" placeholder="Nama lengkap" value="Willson Administratoro">
 
                 <label>Email</label>
-                <input type="email" name="email" placeholder="Email" value="<%= user.email %>">
+                <input type="email" name="email" placeholder="Email" value="willson@yayasan.org">
 
                 <label>Nomor Telepon</label>
-                <input type="text" name="phone" placeholder="Nomor telepon" value="<%= user.phone %>">
+                <input type="text" name="phone" placeholder="Nomor telepon" value="+62 812-3456-7890">
 
                 <label>Alamat</label>
-                <input type="text" name="address" placeholder="Alamat" value="<%= user.address %>">
+                <input type="text" name="address" placeholder="Alamat" value="Jl. Kasih Sayang No. 123, Malang">
 
                 <label>Status Akun</label>
                 <select name="status">
-                    <option value="active"   <%= user.status === "active"   ? "selected" : "" %>>Aktif</option>
-                    <option value="inactive" <%= user.status === "inactive" ? "selected" : "" %>>Tidak Aktif</option>
+                    <option value="active">Aktif</option>
+                    <option value="inactive">Tidak Aktif</option>
                 </select>
             </div>
 
             <div class="edit-buttons">
-
-                <!-- Tombol Save -->
                 <button type="submit" class="btn-save">💾 Simpan Perubahan</button>
 
-                <!-- Tombol Kembali ke Dashboard — DIBENERIN -->
-                <a href="/admindashboard" class="btn-back">⟵ Kembali ke Dashboard</a>
+                <!-- balik ke halaman PROFILE -->
+                <a href="/profile" class="btn-back">⟵ Kembali ke Profil</a>
             </div>
 
         </form>

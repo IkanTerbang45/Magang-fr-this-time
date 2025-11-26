@@ -29,28 +29,30 @@
 
             <div class="edit-inputs">
                 <label>Nama Lengkap</label>
-                <input type="text" name="fullname" placeholder="Nama lengkap" value="Willson Administratoro">
+                <input type="text" name="fullname" placeholder="Nama lengkap" value="<%= user.fullname %>">
 
                 <label>Email</label>
-                <input type="email" name="email" placeholder="Email" value="willson@yayasan.org">
+                <input type="email" name="email" placeholder="Email" value="<%= user.email %>">
 
                 <label>Nomor Telepon</label>
-                <input type="text" name="phone" placeholder="Nomor telepon" value="+62 812-3456-7890">
+                <input type="text" name="phone" placeholder="Nomor telepon" value="<%= user.phone %>">
 
                 <label>Alamat</label>
-                <input type="text" name="address" placeholder="Alamat" value="Jl. Kasih Sayang No. 123, Malang">
+                <input type="text" name="address" placeholder="Alamat" value="<%= user.address %>">
 
                 <label>Status Akun</label>
                 <select name="status">
-                    <option value="active">Aktif</option>
-                    <option value="inactive">Tidak Aktif</option>
+                    <option value="active"   <%= user.status === "active"   ? "selected" : "" %>>Aktif</option>
+                    <option value="inactive" <%= user.status === "inactive" ? "selected" : "" %>>Tidak Aktif</option>
                 </select>
-
             </div>
 
             <div class="edit-buttons">
+
+                <!-- Tombol Save -->
                 <button type="submit" class="btn-save">💾 Simpan Perubahan</button>
 
+                <!-- Tombol Kembali ke Dashboard — DIBENERIN -->
                 <a href="/admindashboard" class="btn-back">⟵ Kembali ke Dashboard</a>
             </div>
 

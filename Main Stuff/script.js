@@ -1,4 +1,7 @@
 // ============================================
+// DEVELOPMENT SCRIPT (Main Stuff/script.js)
+// NOTE: This file is for development only. The public one at `public/script.js` is used in production.
+// ============================================
 // SMOOTH SCROLLING FOR ANCHOR LINKS
 // ============================================
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {

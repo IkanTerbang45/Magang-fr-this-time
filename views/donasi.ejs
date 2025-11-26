@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donasi - Yayasan Kasih Sayang</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="donasi.css">
+</head>
+<body>
+  <!-- Header (same as other pages) -->
+  <header class="header donation-header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <div class="logo-icon">🏠</div>
+          <span class="logo-text">Yayasan Kasih Sayang</span>
+        </div>
+        <nav class="nav">
+          <a href="/homepage" class="nav-link">Beranda</a>
+          <a href="/about" class="nav-link">Tentang Kami</a>
+          <a href="/kabar" class="nav-link">Kabar</a>
+          <a href="/keluargaKami" class="nav-link">Keluarga Kami</a>
+          <a href="/donasi" class="nav-link active">Donasi</a>
+          <button class="icon-btn" aria-label="Search"></button>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-btn" aria-label="Search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+          </button>
+          <a href="/login" class="icon-btn login-btn" aria-label="Login">
+            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Hero / Contact (Mirrors screenshot) -->
+  <section class="hero hero-donasi">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <h1 class="hero-title">Kami Selalu Siap Menunggu Anda</h1>
+          <p class="hero-sub">Perjuangan pelayanan akan lebih mudah dengan bantuan Anda. Tidak perlu ragu, beri dukungan agar mereka tetap tumbuh dengan baik.</p>
+
+          <div class="contact-info">
+            <h4>Kontak</h4>
+            <p>+62 812-3456-789</p>
+            <p>info@yayasankasihsayang.org</p>
+            <h4>Kantor Utama</h4>
+            <p>Jl. Merdeka No. 123, Jakarta</p>
+            <div class="social-icons small"><a class="social-icon" href="#">f</a><a class="social-icon" href="#">t</a><a class="social-icon" href="#">ig</a></div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="donation-panel">
+            <form id="donationForm" method="post" action="/donasi">
+              <div class="donation-grid">
+                <div class="form-group">
+                  <label for="fullname">Nama Lengkap</label>
+                  <input id="fullname" name="fullname" type="text" placeholder="John Doe" required />
+                </div>
+                <div class="form-group">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" placeholder="email@domain.com" required />
+                </div>
+                <div class="form-group">
+                  <label for="amount">Nominal Donasi</label>
+                  <input id="amount" name="amount" type="number" placeholder="50000" required />
+                </div>
+                <div class="form-group">
+                  <label for="purpose">Untuk</label>
+                  <select id="purpose" name="purpose">
+                    <option value="umum">Umum</option>
+                    <option value="pendidikan">Pendidikan</option>
+                    <option value="kesehatan">Kesehatan</option>
+                    <option value="lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label for="message">Pesan / Instruksi (opsional)</label>
+                  <textarea id="message" name="message" placeholder="Tulis pesan jika ada" rows="5"></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Kirim Donasi</button>
+                <a href="/homepage" class="btn">Batal</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Info & Donation Use Section -->
+  <section class="donation-info">
+    <div class="container">
+      <div class="donation-grid">
+        <div class="donation-content">
+          <h3>How you can contribute to caring for our kids</h3>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique.</p>
+          <p>Donasi Anda membantu kami mendukung pendidikan, kesehatan, dan kebutuhan dasar anak-anak asuh kami untuk masa depan yang lebih baik.</p>
+        </div>
+        <div class="donation-image">
+          <div class="image-placeholder large">📦</div>
+        </div>
+      </div>
+
+      <div class="donation-grid reverse">
+        <div class="donation-image">
+          <div class="image-placeholder large">🤝</div>
+        </div>
+        <div class="donation-content">
+          <h3>How we use your donation</h3>
+          <p>Rincian sederhana per penggunaan: 40% Pendidikan, 35% Kebutuhan sehari-hari, 25% Program khusus dan kesehatan.</p>
+          <p>Kami mengutamakan transparansi. Laporan penggunaan dana diumumkan secara berkala di halaman Kabar kami.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <div class="logo">
+            <div class="logo-icon">🏠</div>
+            <span class="logo-text">Yayasan Kasih Sayang</span>
+          </div>
+          <p>Mengemban Amanah, Menebar Kasih Sayang</p>
+        </div>
+        <div class="footer-section">
+          <h4>Navigasi</h4>
+          <ul class="footer-links">
+            <li><a href="/homepage">Beranda</a></li>
+            <li><a href="/about">Tentang Kami</a></li>
+            <li><a href="/kabar">Kabar</a></li>
+            <li><a href="/keluargaKami">Keluarga Kami</a></li>
+            <li><a href="/donasi">Donasi</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Kontak</h4>
+          <ul class="footer-links">
+            <li>Email: info@yayasan.com</li>
+            <li>Telepon: +62 123 456 789</li>
+            <li>Alamat: Jakarta, Indonesia</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom"><p>&copy; 2024 Yayasan Kasih Sayang. All rights reserved.</p></div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

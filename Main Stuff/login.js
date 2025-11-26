@@ -1,4 +1,6 @@
-document.getElementById("loginForm").addEventListener("submit", async (e) => {
+// DEVELOPMENT SCRIPT (Main Stuff/login.js)
+// NOTE: This file is for development only. Keep as reference; production should use server-side handling.
+document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const username = document.getElementById("username").value.trim();

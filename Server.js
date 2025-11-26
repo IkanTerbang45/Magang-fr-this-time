@@ -24,6 +24,7 @@ const CreateTables = db.transaction(() => {
 //DB Setup Ends Here
 app.set("view engine", "ejs")
 app.use(express.urlencoded({extended : false}))
+app.use(express.json())
 app.use(express.static("public"))
 app.use(CookieParser())
 
@@ -62,6 +63,27 @@ app.get("/kabar", (req, res) => {
 app.get("/donasi", (req, res) => {
     res.render("donasi")
 })
+
+app.post('/donasi', (req, res) => {
+    // Accept form submissions in either JSON or urlencoded form
+    const data = req.body || {};
+    const { fullname, email, amount, purpose, message } = data;
+    console.log('Donation received:', { fullname, email, amount, purpose, message });
+
+    // TODO: Save the donation to DB or process payment
+    // For now, return a simple JSON response if requested, otherwise redirect back with a query string
+    if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
+        // If AJAX, return json so client can redirect
+        return res.json({ success: true, message: 'Terima kasih atas donasi Anda!' });
+    }
+    // For normal form submit, redirect donor to WhatsApp number with prefilled text
+    const whatsappNumber = '6285330745126'; // 085330745126 -> 6285330745126
+    const msg = `Halo, saya ${fullname || ''} ingin berdonasi sebesar Rp ${amount || ''} untuk ${purpose || 'umum'}. ${message || ''}`;
+    const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    res.redirect(waUrl);
+});
+
+// NOTE: /thankyou view has been removed; donation flow now redirects donors to WhatsApp.
 
 
 app.get("/keluargaKami", (req, res) => {

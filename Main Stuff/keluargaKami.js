@@ -1,5 +1,6 @@
 // ============================================
-// KELUARGA KAMI PAGE JAVASCRIPT
+// DEVELOPMENT SCRIPT (Main Stuff/keluargaKami.js)
+// NOTE: This file is for development only. The public one at `public/script.js` is used in production and contains merged, production-ready functionality.
 // ============================================
 
 document.addEventListener('DOMContentLoaded', function() {

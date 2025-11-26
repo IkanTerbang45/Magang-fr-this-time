@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profil - Yayasan Kasih Sayang</title>
+    <link rel="stylesheet" href="/admindashboard1.css">
+    <link rel="stylesheet" href="/profile.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <%- include("partials/navbar"); %>
+
+    <div class="container">
+        <h2 class="page-title">Edit Profil</h2>
+        <p class="page-desc">Perbarui informasi akun Anda.</p>
+
+        <form action="/profile/update" method="POST" class="edit-profile-form">
+
+            <!-- Avatar -->
+            <div class="avatar-section">
+                <div class="avatar-circle-big">
+                    <span><%= user.username[0].toUpperCase() %></span>
+                </div>
+                <p class="avatar-name"><%= user.username %></p>
+                <p class="avatar-role">Administrator</p>
+            </div>
+
+            <div class="edit-inputs">
+                <label>Nama Lengkap</label>
+                <input type="text" name="fullname" placeholder="Nama lengkap" value="Willson Administratoro">
+
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Email" value="willson@yayasan.org">
+
+                <label>Nomor Telepon</label>
+                <input type="text" name="phone" placeholder="Nomor telepon" value="+62 812-3456-7890">
+
+                <label>Alamat</label>
+                <input type="text" name="address" placeholder="Alamat" value="Jl. Kasih Sayang No. 123, Malang">
+
+                <label>Status Akun</label>
+                <select name="status">
+                    <option value="active">Aktif</option>
+                    <option value="inactive">Tidak Aktif</option>
+                </select>
+
+            </div>
+
+            <div class="edit-buttons">
+                <button type="submit" class="btn-save">💾 Simpan Perubahan</button>
+
+                <a href="/admindashboard" class="btn-back">⟵ Kembali ke Dashboard</a>
+            </div>
+
+        </form>
+    </div>
+
+</body>
+</html>

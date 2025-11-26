@@ -74,6 +74,10 @@ app.get("/admindashboard", (req, res) => {
 app.get("/profile", (req, res) => {
     res.render("profile")
 })
+app.get("/editProfile", (req, res) => {
+    res.render("editProfile");
+});
+
 
 
 

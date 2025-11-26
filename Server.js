@@ -25,7 +25,7 @@ const CreateTables = db.transaction(() => {
 app.set("view engine", "ejs")
 app.use(express.urlencoded({extended : false}))
 app.use(express.json())
-app.use(express.static("public"))
+app.use(express.static(__dirname + '/public'));
 app.use(express.static("Main Stuff"))
 app.use(CookieParser())
 
@@ -74,9 +74,7 @@ app.get("/admindashboard", (req, res) => {
 app.get("/profile", (req, res) => {
     res.render("profile")
 })
-app.get('/admindashboard', (req, res) => {
-    res.render('admindashboard');
-});
+
 
 
 app.post('/donasi', (req, res) => {

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Yayasan Kasih Sayang</title>
+    <link rel="stylesheet" href="admindashboard1.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <nav>
+            <div class="logo">
+                <div class="logo-icon">🏠</div>
+                <span>Yayasan Kasih Sayang</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/beranda">Beranda</a></li>
+                <li><a href="/tentang">Tentang Kami</a></li>
+                <li><a href="/kabar">Kabar</a></li>
+                <li><a href="/keluarga">Keluarga Kami</a></li>
+                <li><a href="/donasi">Donasi</a></li>
+            </ul>
+            <div class="nav-icons">
+                <button class="search-btn">🔍</button>
+                
+                <!-- User Profile with Dropdown -->
+                <div class="user-profile">
+                    <div class="username">Willson</div>
+                    <button class="avatar-btn" onclick="toggleDropdown()">
+                        W
+                    </button>
+                    
+                    <!-- Dropdown Menu -->
+                    <div class="dropdown-menu" id="dropdown-menu">
+                        <div class="dropdown-header">
+                            <div class="dropdown-avatar">W</div>
+                            <div class="dropdown-info">
+                                <div class="dropdown-name">Willson</div>
+                                <div class="dropdown-email">willson@yayasan.org</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="/profile" class="dropdown-item">
+                            <span class="dropdown-icon">👤</span>
+                            <span>Profil Saya</span>
+                        </a>
+                        <a href="/dashboard" class="dropdown-item">
+                            <span class="dropdown-icon">📊</span>
+                            <span>Dashboard Admin</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/logout" class="dropdown-item logout">
+                            <span class="dropdown-icon">🚪</span>
+                            <span>Keluar</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- DASHBOARD ADMIN -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Dashboard Admin</h3>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="sidebar-item active" onclick="showSection('overview')">
+                    <span class="sidebar-icon">📊</span>
+                    <span>Overview</span>
+                </a>
+                <a href="#news" class="sidebar-item" onclick="showSection('news')">
+                    <span class="sidebar-icon">📰</span>
+                    <span>Kelola Berita</span>
+                </a>
+                <a href="#users" class="sidebar-item" onclick="showSection('users')">
+                    <span class="sidebar-icon">👥</span>
+                    <span>Kelola User</span>
+                </a>
+                <a href="#donations" class="sidebar-item" onclick="showSection('donations')">
+                    <span class="sidebar-icon">💰</span>
+                    <span>Donasi</span>
+                </a>
+                <a href="#settings" class="sidebar-item" onclick="showSection('settings')">
+                    <span class="sidebar-icon">⚙️</span>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="dashboard-section active">
+                <div class="section-header">
+                    <h1>Overview</h1>
+                    <p>Selamat datang di dashboard admin</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #4CAF50;">📰</div>
+                        <div class="stat-info">
+                            <h3>Total Berita</h3>
+                            <p class="stat-number">124</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #2196F3;">👥</div>
+                        <div class="stat-info">
+                            <h3>Total User</h3>
+                            <p class="stat-number">89</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #FF9800;">💰</div>
+                        <div class="stat-info">
+                            <h3>Total Donasi</h3>
+                            <p class="stat-number">Rp 45.2M</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #9C27B0;">👨‍👩‍👧‍👦</div>
+                        <div class="stat-info">
+                            <h3>Anak Asuh</h3>
+                            <p class="stat-number">156</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="content-card">
+                    <h2>Aktivitas Terbaru</h2>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-icon">📰</div>
+                            <div class="activity-content">
+                                <p><strong>Berita baru ditambahkan</strong></p>
+                                <span>Program Pendidikan 2024 - 2 jam lalu</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">💰</div>
+                            <div class="activity-content">
+                                <p><strong>Donasi diterima</strong></p>
+                                <span>Rp 5.000.000 dari Ahmad Wijaya - 3 jam lalu</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">👤</div>
+                            <div class="activity-content">
+                                <p><strong>User baru terdaftar</strong></p>
+                                <span>Sarah Putri - 5 jam lalu</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- News Management Section -->
+            <section id="news" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Kelola Berita</h1>
+                    <button class="btn-primary">➕ Tambah Berita</button>
+                </div>
+                <div class="content-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Judul</th>
+                                <th>Kategori</th>
+                                <th>Tanggal</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Program Pendidikan 2024</td>
+                                <td><span class="badge badge-blue">Program</span></td>
+                                <td>26 Nov 2024</td>
+                                <td><span class="badge badge-green">Published</span></td>
+                                <td>
+                                    <button class="btn-icon">✏️</button>
+                                    <button class="btn-icon">🗑️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Kegiatan Bakti Sosial</td>
+                                <td><span class="badge badge-orange">Kegiatan</span></td>
+                                <td>25 Nov 2024</td>
+                                <td><span class="badge badge-green">Published</span></td>
+                                <td>
+                                    <button class="btn-icon">✏️</button>
+                                    <button class="btn-icon">🗑️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Pengumuman Libur Akhir Tahun</td>
+                                <td><span class="badge badge-red">Pengumuman</span></td>
+                                <td>24 Nov 2024</td>
+                                <td><span class="badge badge-yellow">Draft</span></td>
+                                <td>
+                                    <button class="btn-icon">✏️</button>
+                                    <button class="btn-icon">🗑️</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Users Management Section -->
+            <section id="users" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Kelola User</h1>
+                    <button class="btn-primary">➕ Tambah User</button>
+                </div>
+                <div class="content-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Tanggal Daftar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Willson</td>
+                                <td>willson@yayasan.org</td>
+                                <td><span class="badge badge-purple">Admin</span></td>
+                                <td>20 Nov 2024</td>
+                                <td>
+                                    <button class="btn-icon">✏️</button>
+                                    <button class="btn-icon">🗑️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Sarah Putri</td>
+                                <td>sarah@email.com</td>
+                                <td><span class="badge badge-blue">User</span></td>
+                                <td>22 Nov 2024</td>
+                                <td>
+                                    <button class="btn-icon">✏️</button>
+                                    <button class="btn-icon">🗑️</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Donations Section -->
+            <section id="donations" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Kelola Donasi</h1>
+                </div>
+                <div class="content-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Donatur</th>
+                                <th>Jumlah</th>
+                                <th>Tanggal</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Ahmad Wijaya</td>
+                                <td>Rp 5.000.000</td>
+                                <td>26 Nov 2024</td>
+                                <td><span class="badge badge-green">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>Budi Santoso</td>
+                                <td>Rp 2.500.000</td>
+                                <td>25 Nov 2024</td>
+                                <td><span class="badge badge-green">Success</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Pengaturan</h1>
+                </div>
+                <div class="content-card">
+                    <h2>Pengaturan Umum</h2>
+                    <form class="settings-form">
+                        <div class="form-group">
+                            <label>Nama Website</label>
+                            <input type="text" value="Yayasan Kasih Sayang">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Kontak</label>
+                            <input type="email" value="info@yayasankasihsayang.org">
+                        </div>
+                        <div class="form-group">
+                            <label>Nomor Telepon</label>
+                            <input type="tel" value="+62 812-3456-789">
+                        </div>
+                        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="admindashboard2.js"></script>
+</body>
+</html>

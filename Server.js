@@ -112,11 +112,6 @@ app.get("/login", (req, res) => {
 app.get("/register", (req, res) => {
     res.render("register")
 })
-app.get("/editProfile", (req, res) => {
-    if (!req.user) return res.redirect("/login");
-
-    res.render("editProfile", { user: req.user });
-});
 
 
 

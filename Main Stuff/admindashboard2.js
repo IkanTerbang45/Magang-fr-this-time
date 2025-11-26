@@ -2,8 +2,8 @@
 window.toggleDropdown = function(event) {
     event.stopPropagation();
 
-    const dropdown = document.getElementById('dropdown-menu');
-    dropdown.classList.toggle('active');
+    const menu = document.getElementById('dropdown-menu');
+    menu0.classList.toggle('show');
 };
 
 // Close dropdown when clicking outside

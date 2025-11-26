@@ -56,10 +56,6 @@ app.get("/about", (req, res) => {
     res.render("about")
 })
 
-app.get("/admindashboard", (req, res) => {
-    res.render("admindashboard")
-})
-
 
 app.get("/kabar", (req, res) => {
     res.render("kabar")
@@ -67,6 +63,15 @@ app.get("/kabar", (req, res) => {
 app.get("/donasi", (req, res) => {
     res.render("donasi")
 })
+
+app.get("/admindashboard", (req, res) => {
+    res.render("admindashboard")
+})
+
+app.get("/profile", (req, res) => {
+    res.render("profile")
+})
+
 
 app.post('/donasi', (req, res) => {
     // Accept form submissions in either JSON or urlencoded form
@@ -140,7 +145,7 @@ app.post("/register", (req, res) => {
         maxAge: 1000 * 60 * 60 * 24 //One Day 
     })
 
-    res.redirect("/admindashboard")
+    res.redirect("/homepage")
     }
 })  
 

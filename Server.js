@@ -74,6 +74,9 @@ app.get("/admindashboard", (req, res) => {
 app.get("/profile", (req, res) => {
     res.render("profile")
 })
+app.get('/admindashboard', (req, res) => {
+    res.render('admindashboard');
+});
 
 
 app.post('/donasi', (req, res) => {

@@ -12,7 +12,7 @@ document.addEventListener('click', function(event) {
     const dropdown = document.getElementById('dropdown-menu');
 
     if (!userProfile.contains(event.target)) {
-        dropdown.classList.remove('active');
+        dropdown.classList.remove('show');
     }
 });
 

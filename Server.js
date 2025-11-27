@@ -16,8 +16,35 @@ const CreateTables = db.transaction(() => {
         Username STRING NOT NULL UNIQUE,
         Password STRING NOT NULL
         )
-        `).run()
+    `).run();
 
+    db.prepare(`
+        CREATE TABLE IF NOT EXISTS BiodataAnak(
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            Name TEXT NOT NULL,
+            Gender TEXT CHECK(Gender IN ('L','P')),
+            Birthdate TEXT,
+            School TEXT,
+            Grade TEXT,
+            ParentStatus TEXT CHECK(ParentStatus IN ('YATIM','PIATU','DHUAFA', 'YATIM_PIATU')),
+            Address TEXT,
+            Phone INTEGER,
+            PHOTO BLOB
+        )
+    `).run();
+
+    db.prepare(`
+        CREATE TABLE IF NOT EXISTS BiodataPengasuh(
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            Name TEXT NOT NULL,
+            Gender TEXT CHECK(Gender IN ('L','P')),
+            Birthdate TEXT,
+            Address TEXT,
+            Phone INTEGER,
+            Position TEXT,
+            PHOTO BLOB
+        )    
+    `).run();        
 })
 
     CreateTables()
@@ -127,7 +154,41 @@ app.get("/register", (req, res) => {
     res.render("register")
 })
 
+app.post("/login", (req, res) => {
+    let errors = []
+    
+    if (typeof req.body.username !== "string") req.body.username = "";
+    if (typeof req.body.password !== "string") req.body.password = "";
+    if (!req.body.username.trim() || !req.body.password) errors = ["Invalid Username/Password"]
+    if (errors.length) { return res.render ("login", {errors})  }  
 
+    const checkUserStatement = db.prepare("SELECT * FROM Users WHERE Username = ?")
+    const userChecked = checkUserStatement.get(req.body.username.trim())
+
+    if (!userChecked) {
+        errors = ["Invalid Username/Password"]
+        return res.render ("login", {errors})
+    }
+
+    const passwordCheck = bcrypt.compareSync(req.body.password, userChecked.Password)
+    if (!passwordCheck) {
+        errors = ["Invalid Username/Password"]
+        return res.render ("login", {errors})
+    }
+
+    //Cookies
+    const TokenValue = jswebtoken.sign({exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, userid : userChecked.id, username : userChecked.username}, process.env.JWTOKENSECRET)
+
+    res.cookie("SimpleCookie", TokenValue, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "strict",
+        //Calc In Milisecond
+        maxAge: 1000 * 60 * 60 * 24 //One Day 
+    })
+
+    res.redirect("/admindashboard")
+    })
 
 
 app.post("/register", (req, res) => {

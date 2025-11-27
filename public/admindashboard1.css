@@ -114,6 +114,7 @@ nav {
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.2s;
+    text-align: center;
 }
 
 .avatar-btn:hover {

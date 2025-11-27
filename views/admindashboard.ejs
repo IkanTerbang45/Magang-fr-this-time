@@ -9,67 +9,7 @@
 </head>
 <body>
     <!-- HEADER -->
-    <header>
-        <nav>
-            <div class="logo">
-                <div class="logo-icon">🏠</div>
-                <span>Yayasan Kasih Sayang</span>
-            </div>
-            <ul class="nav-links">
-                <li><a href="/homepage">Beranda</a></li>
-                <li><a href="/about">Tentang Kami</a></li>
-                <li><a href="/kabar">Kabar</a></li>
-                <li><a href="/keluargaKami">Keluarga Kami</a></li>
-                <li><a href="/donasi">Donasi</a></li>
-            </ul>
-            <div class="nav-icons">
-                <button class="search-btn">🔍</button>
-                
-              <!-- User Profile with Dropdown -->
-<div class="user-profile">
-    <!-- Klik nama atau avatar = toggle dropdown -->
-    <div class="username" onclick="toggleDropdown(event)">Willson</div>
-
-    <button class="avatar-btn" onclick="toggleDropdown(event)" aria-label="User Profile">
-        W
-    </button>
-
-    <!-- Dropdown Menu -->
-    <div class="dropdown-menu" id="dropdown-menu">
-        <div class="dropdown-header">
-            <div class="dropdown-avatar">W</div>
-            <div class="dropdown-info">
-                <div class="dropdown-name">Willson</div>
-                <div class="dropdown-email">willson@yayasan.org</div>
-            </div>
-        </div>
-
-        <div class="dropdown-divider"></div>
-
-        <!-- LINK FIXED -->
-        <a href="/profile" class="dropdown-item">
-            <span class="dropdown-icon">👤</span>
-            <span>Profil Saya</span>
-        </a>
-
-        <!-- LINK FIXED -->
-        <a href="/admindashboard" class="dropdown-item">
-            <span class="dropdown-icon">📊</span>
-            <span>Dashboard Admin</span>
-        </a>
-
-        <div class="dropdown-divider"></div>
-
-        <a href="/login" class="dropdown-item logout">
-            <span class="dropdown-icon">🚪</span>
-            <span>Keluar</span>
-        </a>
-    </div>
-</div>
-
-
-        </nav>
-    </header>
+    <%- include(include/header) %>
 
     <!-- DASHBOARD ADMIN -->
     <div class="dashboard-container">

@@ -52,8 +52,18 @@ app.use(function (req, res, next){
 });
 
 app.get("/", (req, res) => {
+
+    if (req.user) 
+    {   
+        return res.redirect("/admindashboard");
+    }
     res.redirect("/homepage");
 });
+
+app.get("/logout", (req, res) => {
+    res.clearCookie("SimpleCookie")
+    res.redirect("/")
+})
 
 app.get("/homepage", (req, res) => {
     res.render("homepage")

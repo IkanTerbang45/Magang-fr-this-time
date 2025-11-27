@@ -23,12 +23,16 @@ const CreateTables = db.transaction(() => {
     CreateTables()
 //DB Setup Ends Here
 app.set("view engine", "ejs")
+// Disable view caching in non-production so edits show immediately
+app.set('view cache', process.env.NODE_ENV === 'production')
 app.use(express.urlencoded({extended : false}))
 app.use(express.json())
 app.use(express.static(__dirname + '/public'));
-app.use(express.static("Main Stuff"))
-app.use(CookieParser())
-
+// Do not expose your source/route files as static assets. If you need to
+// serve specific assets from `Main Stuff`, mount a subpath or move them to
+// `public`. Leaving this line commented prevents accidental serving of
+// outdated files that shadow your routes.
+// app.use(express.static("Main Stuff"))
 app.use(CookieParser())
 
 app.use(function (req, res, next){

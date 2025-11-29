@@ -4,6 +4,7 @@ const jswebtoken = require("jsonwebtoken")
 const bcrypt = require("bcrypt")
 const CookieParser = require("cookie-parser")
 const express = require("express")
+const SanitizeHTML = require("sanitize-html")
 const db = require("better-sqlite3")("BackendTgs.db")
 db.pragma("journal_mode = WAL")
 const app = express()
@@ -82,7 +83,7 @@ app.get("/", (req, res) => {
 
     if (req.user) 
     {   
-        return res.redirect("/admindashboard");
+        return res.redirect("dashboard/overview");
     }
     res.redirect("/homepage");
 });
@@ -108,10 +109,51 @@ app.get("/donasi", (req, res) => {
     res.render("donasi")
 })
 
-app.get("/admindashboard", (req, res) => {
-    res.render("admindashboard")
+app.get("/dashboard/overview", (req, res) => {
+    res.render("dashboard/overview")
 })
 
+function isLoggedIn(req, res, next) {
+    if (req.user) {
+        return next();
+    }
+    return res.redirect("/login");
+}
+
+function isAdmin(req, res, next) {
+    if (req.user && req.user.isadmin) {
+        return next();
+    }
+}
+
+app.get("/dashboard/tambah-berita", isAdmin, (req, res) => {
+    res.render("dashboard/tambah-berita")
+})
+
+function postValidation(req) {
+    const errors = []
+
+    if (typeof req.body.judul !== "string" || !req.body.judul.trim()) {
+        errors.push("Judul wajib diisi.")
+    }
+    if (req.body.tanggal == "" || !req.body.tanggal.trim()) {
+        errors.push("Tanggal wajib diisi.")
+    }
+    if (typeof req.body.isi !== "string" || !req.body.isi.trim()) {
+        errors.push("Isi berita wajib diisi.")
+    }}
+
+
+app.post("/dashboard/tambah-berita", isAdmin, (req, res) => {
+    console.log(req.body)
+    res.redirect("/dashboard/overview")
+})
+
+
+
+
+    
+    
 app.get("/profile", (req, res) => {
     res.render("profile")
 })
@@ -177,7 +219,7 @@ app.post("/login", (req, res) => {
     }
 
     //Cookies
-    const TokenValue = jswebtoken.sign({exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, userid : userChecked.id, username : userChecked.username}, process.env.JWTOKENSECRET)
+    const TokenValue = jswebtoken.sign({exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, userid : userChecked.id, username : userChecked.username, isadmin : userChecked.IsAdmin}, process.env.JWTOKENSECRET)
 
     res.cookie("SimpleCookie", TokenValue, {
         httpOnly: true,

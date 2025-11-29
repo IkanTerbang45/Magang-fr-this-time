@@ -1,0 +1,41 @@
+  <header>
+        <nav>
+            <div class="logo">
+                <div class="logo-icon">🏠</div>
+                <span>Yayasan Kasih Sayang</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/homepage">Beranda</a></li>
+                <li><a href="/about">Tentang Kami</a></li>
+                <li><a href="/kabar">Kabar</a></li>
+                <li><a href="/keluargaKami">Keluarga Kami</a></li>
+                <li><a href="/donasi">Donasi</a></li>
+            </ul>
+            <div class="nav-icons">
+            <div class="header-actions">
+                    <button class="icon-btn" aria-label="Search">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                    </button>
+                    <% if (user) { %>
+                    <a href="/dashboard/overview" class="user-profile" style="text-decoration:none; display:flex; align-items:center; gap:10px; color:inherit;">
+                    <div class="username">Willson</div>
+                    <div class="avatar-btn" aria-label="User Profile">N</div>
+                    </a>
+                    </a>
+                    <% } else { %>
+                    <a href="/login" class="icon-btn" aria-label="Login">
+                    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                    <polyline points="10 17 15 12 10 7"></polyline>
+                    <line x1="15" y1="12" x2="3" y2="12"></line>
+                    </svg>
+                    </a>
+                    <% } %>
+                    </button>
+
+
+        </nav>
+    </header>

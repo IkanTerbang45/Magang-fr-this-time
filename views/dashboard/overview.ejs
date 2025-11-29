@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - Yayasan Kasih Sayang</title>
     <link rel="stylesheet" href="/base.css">
-    <link rel="stylesheet" href="/admindashboard1.css">
+    <link rel="stylesheet" href="/overview.css">
 </head>
 <body>
     <!-- HEADER -->
@@ -20,10 +20,13 @@
                 <h3>Dashboard Admin</h3>
             </div>
             <nav class="sidebar-nav">
-             <a href="#overview" class="sidebar-item active" onclick="showSection('overview', event)">
+             <a href="/dashboard/overview" class="sidebar-item active" onclick="showSection('overview', event)">
                     <span class="sidebar-icon">📊</span>
                     <span>Overview</span>
                 </a>
+            <a href="/dashboard/tambah-berita" class="sidebar-item" onclick="showSection('tambahberita', event)">
+                ➕ Tambah Berita
+            </a>
             </nav>
         </aside>
 

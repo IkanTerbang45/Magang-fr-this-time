@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="home.css">
 </head>
 <body>
+    <!-- views/homepage.ejs - Homepage template -->
+
     <!-- Header -->
     <header class="header">
         <div class="container">
@@ -32,7 +34,7 @@
                         </svg>
                     </button>
                     <% if (user) { %>
-                    <a href="/admindashboard" class="user-profile" style="text-decoration:none; display:flex; align-items:center; gap:10px; color:inherit;">
+                    <a href="/dashboard/overview" class="user-profile" style="text-decoration:none; display:flex; align-items:center; gap:10px; color:inherit;">
                     <div class="username">Willson</div>
                     <div class="avatar-btn" aria-label="User Profile">N</div>
                     </a>
@@ -130,6 +132,7 @@
     </section>
 
     <!-- Footer -->
+    <!-- Standard footer used across the site -->
     <footer class="footer">
         <div class="container">
             <div class="footer-content">

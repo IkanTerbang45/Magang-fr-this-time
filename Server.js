@@ -10,7 +10,9 @@ db.pragma("journal_mode = WAL")
 const app = express()
 
 //DB Setup Start Here
+db.pragma("foreign_keys = ON")
 const CreateTables = db.transaction(() => {
+
     db.prepare(`
         CREATE TABLE IF NOT EXISTS Users(
         ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,8 +47,21 @@ const CreateTables = db.transaction(() => {
             Position TEXT,
             PHOTO BLOB
         )    
-    `).run();        
+    `).run();       
+    
+    db.prepare(`
+        CREATE TABLE IF NOT EXISTS Posts(
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            Title TEXT NOT NULL,
+            Content TEXT NOT NULL,
+            Category TEXT NOT NULL,
+            PostDate TEXT NOT NULL,
+            Poster STRING NOT NULL,
+            FOREIGN KEY (Poster) REFERENCES Users(Username)
+        )
+    `).run();
 })
+    
 
     CreateTables()
 //DB Setup Ends Here
@@ -81,9 +96,11 @@ app.use(function (req, res, next){
 
 app.get("/", (req, res) => {
 
-    if (req.user) 
+    if (req.user && isAdmin) 
     {   
         return res.redirect("dashboard/overview");
+    } else if (req.user) {
+        return res.redirect("/");
     }
     res.redirect("/homepage");
 });
@@ -103,7 +120,9 @@ app.get("/about", (req, res) => {
 
 
 app.get("/kabar", (req, res) => {
-    res.render("kabar")
+    const GetAllPostsStatement = db.prepare("SELECT * FROM Posts ORDER BY PostDate DESC")
+    const AllPosts = GetAllPostsStatement.all()
+    res.render("kabar", {AllPosts})
 })
 app.get("/donasi", (req, res) => {
     res.render("donasi")
@@ -113,21 +132,33 @@ app.get("/dashboard/overview", (req, res) => {
     res.render("dashboard/overview")
 })
 
-function isLoggedIn(req, res, next) {
+const isLoggedIn = (req, res, next) => {
     if (req.user) {
-        return next();
+        return next()
     }
-    return res.redirect("/login");
+    return res.redirect("/login")
 }
 
-function isAdmin(req, res, next) {
-    if (req.user && req.user.isadmin) {
-        return next();
+const isAdmin = (req, res, next) => {
+    if (req.user && req.user.isadmin === 'YES') {
+        return next()
     }
+    return res.redirect("/login")
 }
 
 app.get("/dashboard/tambah-berita", isAdmin, (req, res) => {
     res.render("dashboard/tambah-berita")
+})
+
+app.get("/Kabar/:id", (req, res) => {
+    const LookUpPostStatement = db.prepare("SELECT * FROM Posts WHERE ID = ?")
+    const Post = LookUpPostStatement.get(req.params.id)
+
+    if (!Post) {
+        return res.redirect("/kabar")
+    }
+
+    res.render("single-kabar", {Post})
 })
 
 function postValidation(req) {
@@ -136,17 +167,51 @@ function postValidation(req) {
     if (typeof req.body.judul !== "string" || !req.body.judul.trim()) {
         errors.push("Judul wajib diisi.")
     }
-    if (req.body.tanggal == "" || !req.body.tanggal.trim()) {
-        errors.push("Tanggal wajib diisi.")
-    }
+
     if (typeof req.body.isi !== "string" || !req.body.isi.trim()) {
         errors.push("Isi berita wajib diisi.")
-    }}
+    }
+
+    //Sanitize HTML
+    req.body.judul = SanitizeHTML(req.body.judul.trim(), {
+        allowedTags: [],
+        allowedAttributes: {}
+    })
+
+    req.body.isi = SanitizeHTML(req.body.isi.trim(), {
+        allowedTags: ['b', 'i', 'em', 'strong', 'a', 'p', 'ul', 'ol', 'li', 'br'],
+        allowedAttributes: {}
+    })
+
+    return errors
+}
 
 
 app.post("/dashboard/tambah-berita", isAdmin, (req, res) => {
-    console.log(req.body)
-    res.redirect("/dashboard/overview")
+    const errors = postValidation(req)
+
+    if (errors.length) {
+        return res.render("dashboard/tambah-berita", {errors})
+    }
+
+    //Save to DB
+    const InsertPostStatement = db.prepare("INSERT INTO Posts (Title, Content, Category, Thumbnail, PostDate, Poster) VALUES (?, ?, ?, ?, ?, ?)")
+    // Set PostDate automatically (ISO 8601). Ignore any client-supplied tanggal.
+    const postDate = new Date().toISOString();
+
+
+    const result = InsertPostStatement.run(
+        req.body.judul,
+        req.body.isi,
+        req.body.kategori,
+        req.body.Thumbnail,
+        postDate,
+        req.user.username
+    )
+
+    const LookUpPostStatement = db.prepare("SELECT * FROM Posts WHERE ROWID = ?")
+    const NewPost = LookUpPostStatement.get(result.lastInsertRowid)
+    res.redirect(`/Kabar/${NewPost.ID}`) //Redirect to the newly created post
 })
 
 
@@ -218,12 +283,17 @@ app.post("/login", (req, res) => {
         return res.render ("login", {errors})
     }
 
-    //Cookies
-    const TokenValue = jswebtoken.sign({exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, userid : userChecked.id, username : userChecked.username, isadmin : userChecked.IsAdmin}, process.env.JWTOKENSECRET)
+    //Cookies: use the real DB column names for payload and only set secure cookies in production
+    const TokenValue = jswebtoken.sign({
+        exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24,
+        userid: userChecked.ID,
+        username: userChecked.Username,
+        isadmin: userChecked.IsAdmin || false
+    }, process.env.JWTOKENSECRET)
 
     res.cookie("SimpleCookie", TokenValue, {
         httpOnly: true,
-        secure: true,
+        secure: process.env.NODE_ENV === 'production',
         sameSite: "strict",
         //Calc In Milisecond
         maxAge: 1000 * 60 * 60 * 24 //One Day 
@@ -260,12 +330,17 @@ app.post("/register", (req, res) => {
 
     const LookUpStatement = db.prepare("SELECT * FROM Users WHERE ROWID = ?")
     const SimpleCookie = LookUpStatement.get(result.lastInsertRowid)
-    //Cookies
-    const TokenValue = jswebtoken.sign({exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, userid : SimpleCookie.id, username : SimpleCookie.username}, process.env.JWTOKENSECRET)
+    //Cookies: ensure payload uses DB columns and only set secure flag in production
+    const TokenValue = jswebtoken.sign({
+        exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24,
+        userid: SimpleCookie.ID,
+        username: SimpleCookie.Username,
+        isadmin: SimpleCookie.IsAdmin || false
+    }, process.env.JWTOKENSECRET)
 
     res.cookie("SimpleCookie", TokenValue, {
         httpOnly: true,
-        secure: true,
+        secure: process.env.NODE_ENV === 'production',
         sameSite: "strict",
         //Calc In Milisecond
         maxAge: 1000 * 60 * 60 * 24 //One Day 

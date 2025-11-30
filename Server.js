@@ -121,9 +121,15 @@ app.get("/about", (req, res) => {
 
 
 app.get("/kabar", (req, res) => {
-    const GetAllPostsStatement = db.prepare("SELECT * FROM Posts ORDER BY PostDate DESC")
-    const AllPosts = GetAllPostsStatement.all()
-    res.render("kabar", {AllPosts})
+    // Fetch up to 10 most recent posts per category
+    const categories = ['kabar', 'artikel', 'media', 'lainnya']
+    const postsByCategory = {}
+    const GetPostsByCategory = db.prepare("SELECT * FROM Posts WHERE Category = ? ORDER BY PostDate DESC LIMIT 10")
+    for (const cat of categories) {
+        postsByCategory[cat] = GetPostsByCategory.all(cat)
+    }
+
+    res.render("kabar", { postsByCategory })
 })
 app.get("/donasi", (req, res) => {
     res.render("donasi")

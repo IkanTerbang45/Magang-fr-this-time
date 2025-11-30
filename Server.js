@@ -96,11 +96,12 @@ app.use(function (req, res, next){
 
 app.get("/", (req, res) => {
 
-    if (req.user && isAdmin) 
-    {   
+    // If user is logged in and flagged as admin in the JWT, send to admin dashboard.
+    if (req.user && String(req.user.isadmin || '').toUpperCase() === 'YES') {
         return res.redirect("dashboard/overview");
     } else if (req.user) {
-        return res.redirect("/");
+        // Logged-in non-admin users go to the public homepage (or adjust as you prefer).
+        return res.redirect("/homepage");
     }
     res.redirect("/homepage");
 });
@@ -140,7 +141,8 @@ const isLoggedIn = (req, res, next) => {
 }
 
 const isAdmin = (req, res, next) => {
-    if (req.user && req.user.isadmin === 'YES') {
+    // Accept 'YES' case-insensitively and tolerate boolean/undefined values.
+    if (req.user && String(req.user.isadmin || '').toUpperCase() === 'YES') {
         return next()
     }
     return res.redirect("/login")
@@ -288,7 +290,7 @@ app.post("/login", (req, res) => {
         exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24,
         userid: userChecked.ID,
         username: userChecked.Username,
-        isadmin: userChecked.IsAdmin || false
+        isadmin: String(userChecked.IsAdmin || 'NO').toUpperCase()
     }, process.env.JWTOKENSECRET)
 
     res.cookie("SimpleCookie", TokenValue, {
@@ -335,7 +337,7 @@ app.post("/register", (req, res) => {
         exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24,
         userid: SimpleCookie.ID,
         username: SimpleCookie.Username,
-        isadmin: SimpleCookie.IsAdmin || false
+        isadmin: String(SimpleCookie.IsAdmin || 'NO').toUpperCase()
     }, process.env.JWTOKENSECRET)
 
     res.cookie("SimpleCookie", TokenValue, {

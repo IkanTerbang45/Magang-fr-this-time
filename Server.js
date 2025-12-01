@@ -4,6 +4,7 @@ const jswebtoken = require("jsonwebtoken")
 const bcrypt = require("bcrypt")
 const CookieParser = require("cookie-parser")
 const express = require("express")
+const multer = require("multer")
 const SanitizeHTML = require("sanitize-html")
 const db = require("better-sqlite3")("BackendTgs.db")
 db.pragma("journal_mode = WAL")
@@ -71,6 +72,8 @@ app.set('view cache', process.env.NODE_ENV === 'production')
 app.use(express.urlencoded({extended : false}))
 app.use(express.json())
 app.use(express.static(__dirname + '/public'));
+// Multer configuration for file uploads
+const upload = multer({ storage: multer.memoryStorage() })
 // Do not expose your source/route files as static assets. If you need to
 // serve specific assets from `Main Stuff`, mount a subpath or move them to
 // `public`. Leaving this line commented prevents accidental serving of
@@ -154,6 +157,95 @@ const isAdmin = (req, res, next) => {
     return res.redirect("/login")
 }
 
+app.get("/dashboard/tambah-data", isAdmin, (req, res) => {
+    res.render("dashboard/tambah-data")
+})
+
+app.post("/dashboard/tambah-data", isAdmin, upload.single('photo'), (req, res) => {
+    const errors = []
+    const { nama, "tanggal-lahir": tanggalLahir, kategori, nik, status_ortu, nama_orangtua, jenis_kelamin, kelas, sekolah, jabatan, no_hp, alamat } = req.body
+    const photoBuffer = req.file ? req.file.buffer : null
+
+    if (!nama || !nama.trim()) {
+        errors.push("Nama lengkap wajib diisi.")
+    }
+
+    if (!tanggalLahir) {
+        errors.push("Tanggal lahir wajib diisi.")
+    }
+
+    if (!kategori || (kategori !== 'anak' && kategori !== 'pengasuh')) {
+        errors.push("Kategori tidak valid.")
+    }
+
+    if (errors.length) {
+        return res.render("dashboard/tambah-data", { errors })
+    }
+
+    try {
+        if (kategori === 'anak') {
+            // Map form status values to DB values
+            const statusMap = {
+                'lengkap': null,
+                'yatim': 'YATIM',
+                'piatu': 'PIATU',
+                'yapit': 'YATIM_PIATU'
+            }
+            const parentStatusValue = statusMap[status_ortu] || null
+            
+            // Map gender values (L/P for database)
+            const genderMap = {
+                'laki-laki': 'L',
+                'perempuan': 'P'
+            }
+            const genderValue = genderMap[jenis_kelamin] || null
+
+            const InsertAnakStatement = db.prepare(`
+                INSERT INTO BiodataAnak (Name, Gender, Birthdate, School, Grade, ParentStatus, Address, Phone, PHOTO)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `)
+            InsertAnakStatement.run(
+                nama.trim(),
+                genderValue,
+                tanggalLahir,
+                sekolah || null,
+                kelas || null,
+                parentStatusValue,
+                alamat || null,
+                no_hp ? parseInt(no_hp) : null,
+                photoBuffer
+            )
+        } else if (kategori === 'pengasuh') {
+            // Map gender values (L/P for database)
+            const genderMap = {
+                'laki-laki': 'L',
+                'perempuan': 'P'
+            }
+            const genderValue = genderMap[jenis_kelamin] || null
+
+            const InsertPengasuhStatement = db.prepare(`
+                INSERT INTO BiodataPengasuh (Name, Gender, Birthdate, Position, Phone, Address, PHOTO)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            `)
+            InsertPengasuhStatement.run(
+                nama.trim(),
+                genderValue,
+                tanggalLahir,
+                jabatan || null,
+                no_hp ? parseInt(no_hp) : null,
+                alamat || null,
+                photoBuffer
+            )
+        }
+
+        res.redirect("/keluargaKami")
+    } catch (err) {
+        console.error("Database error:", err)
+        errors.push("Terjadi kesalahan saat menyimpan data.")
+        res.render("dashboard/tambah-data", { errors })
+    }
+})
+
 app.get("/dashboard/tambah-berita", isAdmin, (req, res) => {
     res.render("dashboard/tambah-berita")
 })
@@ -193,6 +285,7 @@ function postValidation(req) {
 
     return errors
 }
+
 
 
 app.post("/dashboard/tambah-berita", isAdmin, (req, res) => {
@@ -258,7 +351,35 @@ app.post('/donasi', (req, res) => {
 
 
 app.get("/keluargaKami", (req, res) => {
-    res.render("keluargaKami")
+    const Fetch10Anak = db.prepare("SELECT * FROM BiodataAnak ORDER BY ID DESC LIMIT 10")
+    const Fetch10Pengasuh = db.prepare("SELECT * FROM BiodataPengasuh ORDER BY ID DESC LIMIT 10")
+    const AnakList = Fetch10Anak.all()
+    const PengasuhList = Fetch10Pengasuh.all()
+    res.render("keluargaKami", { AnakList, PengasuhList })
+})
+
+app.get("/photo/anak/:id", (req, res) => {
+    const GetPhotoStatement = db.prepare("SELECT PHOTO FROM BiodataAnak WHERE ID = ?")
+    const result = GetPhotoStatement.get(req.params.id)
+    
+    if (!result || !result.PHOTO) {
+        return res.status(404).send("Photo not found")
+    }
+    
+    res.setHeader('Content-Type', 'image/jpeg')
+    res.send(result.PHOTO)
+})
+
+app.get("/photo/pengasuh/:id", (req, res) => {
+    const GetPhotoStatement = db.prepare("SELECT PHOTO FROM BiodataPengasuh WHERE ID = ?")
+    const result = GetPhotoStatement.get(req.params.id)
+    
+    if (!result || !result.PHOTO) {
+        return res.status(404).send("Photo not found")
+    }
+    
+    res.setHeader('Content-Type', 'image/jpeg')
+    res.send(result.PHOTO)
 })
 
 app.get("/login", (req, res) => {

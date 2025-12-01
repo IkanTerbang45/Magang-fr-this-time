@@ -59,30 +59,14 @@
       <h2 class="keluarga-title">Tim Kami</h2>
       <p class="keluarga-description">Tim yang berdedikasi untuk memberikan yang terbaik untuk anak-anak asuh kami.</p>
       <div class="keluarga-grid">
-        <div class="keluarga-card profile-card">
-          <div class="keluarga-photo"><img src="leoUN.webp" alt="Leonard"/></div>
-          <h3 class="keluarga-name profile-name">Leonard John Davies</h3>
-          <p class="keluarga-role profile-role">Co-Founder</p>
-          <div class="social-icons"><a class="social-icon" href="#">f</a><a class="social-icon" href="#">t</a><a class="social-icon" href="#">in</a></div>
+        <% const dataPengasuh = PengasuhList;
+        dataPengasuh.forEach(post => { %>
+          <div class="keluarga-card profile-card">
+          <div class="keluarga-photo"><img src="/photo/pengasuh/<%= post.ID %>" alt="<%= post.Name %>"/></div>
+          <h3 class="keluarga-name profile-name"><%= post.Name %></h3>
+          <p class="keluarga-role profile-role"><%= post.Position %></p>
         </div>
-        <div class="keluarga-card profile-card">
-          <div class="keluarga-photo"><img src="leoUN.webp" alt="Kyla"/></div>
-          <h3 class="keluarga-name profile-name">Kyla O'Brien</h3>
-          <p class="keluarga-role profile-role">Head of Marketing</p>
-          <div class="social-icons"><a class="social-icon" href="#">f</a><a class="social-icon" href="#">t</a><a class="social-icon" href="#">in</a></div>
-        </div>
-        <div class="keluarga-card profile-card">
-          <div class="keluarga-photo"><img src="leoUN.webp" alt="Maria"/></div>
-          <h3 class="keluarga-name profile-name">Maria Rahma</h3>
-          <p class="keluarga-role profile-role">Program Coordinator</p>
-          <div class="social-icons"><a class="social-icon" href="#">f</a><a class="social-icon" href="#">t</a><a class="social-icon" href="#">in</a></div>
-        </div>
-        <div class="keluarga-card profile-card">
-          <div class="keluarga-photo"><img src="leoUN.webp" alt="Budi"/></div>
-          <h3 class="keluarga-name profile-name">Budi Santoso</h3>
-          <p class="keluarga-role profile-role">Head Care</p>
-          <div class="social-icons"><a class="social-icon" href="#">f</a><a class="social-icon" href="#">t</a><a class="social-icon" href="#">in</a></div>
-        </div>
+        <% }) %>
       </div>
     </div>
   </section>
@@ -93,21 +77,14 @@
       <h2 class="keluarga-title">Anak Asuh Kami</h2>
       <p class="keluarga-description">Anak-anak yang berada dalam bimbingan dan asuhan kami.</p>
       <div class="keluarga-grid">
-        <div class="keluarga-card profile-card">
-          <div class="keluarga-photo"><img src="leoUN.webp" alt="Amir"/></div>
-          <h3 class="keluarga-name profile-name">Amir</h3>
-          <p class="keluarga-role profile-role">Anak Asuh</p>
+        <% const dataAnak = AnakList;
+        dataAnak.forEach(post => { %> 
+          <div class="keluarga-card profile-card">
+          <div class="keluarga-photo"><img src="/photo/anak/<%= post.ID %>" alt="<%= post.Name %>"/></div>
+          <h3 class="keluarga-name profile-name"><%= post.Name %></h3>
+          <p class="keluarga-role profile-role"><%= post.School %></p>
         </div>
-        <div class="keluarga-card profile-card">
-          <div class="keluarga-photo"><img src="leoUN.webp" alt="Sari"/></div>
-          <h3 class="keluarga-name profile-name">Sari</h3>
-          <p class="keluarga-role profile-role">Anak Asuh</p>
-        </div>
-        <div class="keluarga-card profile-card">
-          <div class="keluarga-photo"><img src="leoUN.webp" alt="Rizky"/></div>
-          <h3 class="keluarga-name profile-name">Rizky</h3>
-          <p class="keluarga-role profile-role">Anak Asuh</p>
-        </div>
+        <% }) %>
       </div>
     </div>
   </section>

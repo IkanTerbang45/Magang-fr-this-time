@@ -161,6 +161,14 @@ const isAdmin = (req, res, next) => {
     return res.redirect("/login")
 }
 
+// Short admin dashboard landing path for legacy redirects (protected).
+// Login redirects to `/admindashboard`, so keep this route and point it
+// to the existing dashboard overview page (or render it here if desired).
+app.get('/admindashboard', isAdmin, (req, res) => {
+    // Keep the canonical admin view under /dashboard/overview
+    return res.redirect('/dashboard/overview');
+});
+
 app.get("/dashboard/tambah-data", isAdmin, (req, res) => {
     res.render("dashboard/tambah-data")
 })
@@ -253,6 +261,13 @@ app.post("/dashboard/tambah-data", isAdmin, upload.single('photo'), (req, res) =
 // User profile route (requires login). Click or navigate to /userprofile to view.
 app.get('/userprofile', isLoggedIn, (req, res) => {
     res.render('userprofile');
+});
+
+// Admin profile under /dashboard (convention used by dashboard links)
+// This keeps the dashboard subtree consistent and avoids 404s when users
+// expect the profile page to be present at /dashboard/profile.
+app.get('/dashboard/profile', isAdmin, (req, res) => {
+    res.render('profile');
 });
 
 app.get("/dashboard/tambah-berita", isAdmin, (req, res) => {

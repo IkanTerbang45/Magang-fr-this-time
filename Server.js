@@ -138,9 +138,13 @@ app.get("/donasi", (req, res) => {
     res.render("donasi")
 })
 
+// userprofile route will be defined after `isLoggedIn` middleware is declared
+
 app.get("/dashboard/overview", (req, res) => {
     res.render("dashboard/overview")
 })
+
+// User profile route will be declared after middleware definitions
 
 const isLoggedIn = (req, res, next) => {
     if (req.user) {
@@ -245,6 +249,11 @@ app.post("/dashboard/tambah-data", isAdmin, upload.single('photo'), (req, res) =
         res.render("dashboard/tambah-data", { errors })
     }
 })
+
+// User profile route (requires login). Click or navigate to /userprofile to view.
+app.get('/userprofile', isLoggedIn, (req, res) => {
+    res.render('userprofile');
+});
 
 app.get("/dashboard/tambah-berita", isAdmin, (req, res) => {
     res.render("dashboard/tambah-berita")

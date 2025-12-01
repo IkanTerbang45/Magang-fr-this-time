@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - Yayasan Kasih Sayang</title>
+    <link rel="stylesheet" href="/overview.css">
+    <link rel="stylesheet" href="/profile1.css">
+    <style>
+        /* Page-specific tweaks if any */
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <div class="logo-icon">🏠</div>
+                <span>Yayasan Kasih Sayang</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/homepage">Beranda</a></li>
+                <li><a href="/about">Tentang Kami</a></li>
+                <li><a href="/kabar">Kabar</a></li>
+                <li><a href="/keluargaKami">Keluarga Kami</a></li>
+                <li><a href="/donasi">Donasi</a></li>
+            </ul>
+            <div class="nav-icons">
+                <button class="search-btn">🔍</button>
+
+                <!-- User Profile with Dropdown -->
+                <div class="user-profile">
+                    <div class="username"><%= (user && user.username) ? user.username : 'Pengguna' %></div>
+                    <button class="avatar-btn" onclick="toggleDropdown(event)">
+                        <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %>
+                    </button>
+                    <div class="dropdown-menu" id="dropdown-menu">
+                        <div class="dropdown-header">
+                            <div class="dropdown-avatar"><%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %></div>
+                            <div class="dropdown-info">
+                                <div class="dropdown-name"><%= (user && user.username) ? user.username : 'Pengguna' %></div>
+                                <div class="dropdown-email"><%= (user && user.email) ? user.email : 'email@domain.com' %></div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="/userprofile" class="dropdown-item">
+                            <span class="dropdown-icon">👤</span>
+                            <span>Profil Saya</span>
+                        </a>
+                        <a href="/admindashboard" class="dropdown-item">
+                            <span class="dropdown-icon">📊</span>
+                            <span>Dashboard Admin</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/logout" class="dropdown-item logout">
+                            <span class="dropdown-icon">🚪</span>
+                            <span>Keluar</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="main-content">
+        <div class="profile-container">
+            <div class="profile-header">
+                <h1>Profil Admin</h1>
+                <p>Kelola informasi profil Anda</p>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-top">
+                    <div class="profile-avatar"><%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'W' %></div>
+                    <div class="profile-name-section">
+                        <h2><%= (user && user.username) ? user.username : 'Willson' %></h2>
+                        <span class="profile-role">Administrator</span>
+                    </div>
+                </div>
+
+                <div class="profile-info-grid">
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">👤</span>
+                            NAMA LENGKAP
+                        </div>
+                        <div class="info-value"><%= (user && user.fullname) ? user.fullname : 'Willson Administratoro' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📧</span>
+                            EMAIL
+                        </div>
+                        <div class="info-value"><%= (user && user.email) ? user.email : 'willson@yayasan.org' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📍</span>
+                            ALAMAT
+                        </div>
+                        <div class="info-value"><%= (user && user.address) ? user.address : 'Jl. Kasih Sayang No. 123, Malang, Jawa Timur 65141' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📱</span>
+                            NOMOR TELEPON
+                        </div>
+                        <div class="info-value"><%= (user && user.phone) ? user.phone : '+62 812-3456-7890' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">🕐</span>
+                            BERGABUNG SEJAK
+                        </div>
+                        <div class="info-value"><%= (user && user.joinDate) ? user.joinDate : '15 Januari 2023' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">✅</span>
+                            STATUS
+                        </div>
+                        <div class="info-value"><%= (user && user.status) ? user.status : 'Aktif' %></div>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <a href="/tambahberita" class="btn-add-news">➕ Tambah Berita</a>
+                    <a href="/admindashboard" class="btn-back">← Kembali ke Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/admindashboard2.js"></script>
+</body>
+</html>

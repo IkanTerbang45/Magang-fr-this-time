@@ -1,3 +1,6 @@
+<% // Determine if user is admin and which profile link to use %>
+<% const isAdminUser = user && String(user.isadmin || '').toUpperCase() === 'YES'; %>
+<% const profileLink = isAdminUser ? '/dashboard/profile' : '/userprofile'; %>
 <header>
     <div class="container">
         <div class="header-content">
@@ -21,28 +24,31 @@
                 </button>
                 <% if (user) { %>
                 <div class="user-profile">
-                    <div class="username">Willson</div>
-                    <button class="avatar-btn" onclick="toggleDropdown()">
-                        W
-                    </button>
+                    <a href="<%= profileLink %>" class="username"><%= user.username %></a>
+                    <a class="avatar-btn" href="<%= profileLink %>" title="Lihat Profil">
+                        <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %>
+                    </a>
+                    <button type="button" class="icon-btn" aria-label="Toggle profile dropdown" onclick="toggleDropdown(event)">▾</button>
                     <!-- Dropdown Menu -->
                     <div class="dropdown-menu" id="dropdown-menu">
                         <div class="dropdown-header">
-                            <div class="dropdown-avatar">W</div>
+                            <div class="dropdown-avatar"><%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %></div>
                             <div class="dropdown-info">
-                                <div class="dropdown-name">Willson</div>
-                                <div class="dropdown-email">willson@yayasan.org</div>
+                                <div class="dropdown-name"><%= user.username %></div>
+                                <div class="dropdown-email"><%= user.email || '' %></div>
                             </div>
                         </div>
                         <div class="dropdown-divider"></div>
-                        <a href="/profile" class="dropdown-item">
+                        <a href="<%= profileLink %>" class="dropdown-item">
                             <span class="dropdown-icon">👤</span>
                             <span>Profil Saya</span>
                         </a>
+                        <% if (isAdminUser) { %>
                         <a href="/dashboard/overview" class="dropdown-item">
                             <span class="dropdown-icon">📊</span>
                             <span>Dashboard Admin</span>
                         </a>
+                        <% } %>
                         <div class="dropdown-divider"></div>
                         <a href="/logout" class="dropdown-item logout">
                             <span class="dropdown-icon">🚪</span>

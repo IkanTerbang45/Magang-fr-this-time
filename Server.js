@@ -452,7 +452,8 @@ app.post("/login", (req, res) => {
         maxAge: 1000 * 60 * 60 * 24 //One Day 
     })
 
-    res.redirect("/admindashboard")
+    // Redirect to canonical dashboard overview route
+    res.redirect("/dashboard/overview")
     })
 
 

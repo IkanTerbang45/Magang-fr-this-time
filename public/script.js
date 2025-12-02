@@ -11,6 +11,27 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   });
 });
 
+// Dropdown toggle - support both base.css (.active) and overview.css (.show)
+window.toggleDropdown = function(event) {
+  if (event && event.stopPropagation) event.stopPropagation();
+  const menu = document.getElementById('dropdown-menu');
+  if (!menu) return;
+  const isOpen = menu.classList.contains('show') || menu.classList.contains('active');
+  menu.classList.toggle('show', !isOpen);
+  menu.classList.toggle('active', !isOpen);
+};
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+  const menu = document.getElementById('dropdown-menu');
+  const profileEl = document.querySelector('.user-profile');
+  if (!menu) return;
+  if (!profileEl || !profileEl.contains(event.target)) {
+    menu.classList.remove('show');
+    menu.classList.remove('active');
+  }
+});
+
 // Mobile menu toggle (shared)
 function initMobileMenu() {
   const hamburgerMenu = document.querySelector('.hamburger-menu');

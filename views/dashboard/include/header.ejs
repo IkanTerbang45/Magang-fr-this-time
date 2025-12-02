@@ -1,3 +1,5 @@
+<%- include('include/header') %>
+<%- include('include/header') %>
   <header>
         <nav>
             <div class="logo">
@@ -17,25 +19,60 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                             <circle cx="11" cy="11" r="8"></circle>
                             <path d="m21 21-4.35-4.35"></path>
-                        </svg>
-                    </button>
-                    <% if (user) { %>
-                    <a href="/profile" class="user-profile" style="text-decoration:none; display:flex; align-items:center; gap:10px; color:inherit;">
-                    <div class="username">Willson</div>
-                    <div class="avatar-btn" aria-label="User Profile">N</div>
-                    </a>
-                    </a>
-                    <% } else { %>
-                    <a href="/login" class="icon-btn" aria-label="Login">
-                    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                    <polyline points="10 17 15 12 10 7"></polyline>
-                    <line x1="15" y1="12" x2="3" y2="12"></line>
-                    </svg>
-                    </a>
-                    <% } %>
-                    </button>
+                          <header>
+                                <nav>
+                                    <div class="logo">
+                                        <div class="logo-icon">🏠</div>
+                                        <span>Yayasan Kasih Sayang</span>
+                                    </div>
+                                    <ul class="nav-links">
+                                        <li><a href="/homepage">Beranda</a></li>
+                                        <li><a href="/about">Tentang Kami</a></li>
+                                        <li><a href="/kabar">Kabar</a></li>
+                                        <li><a href="/keluargaKami">Keluarga Kami</a></li>
+                                        <li><a href="/donasi">Donasi</a></li>
+                                    </ul>
+                                    <div class="nav-icons">
+                                        <button class="search-btn" aria-label="Search">🔍</button>
 
-
-        </nav>
-    </header>
+                                        <% if (user) { %>
+                                        <div class="user-profile">
+                                            <div class="username"><%= user.username %></div>
+                                            <button class="avatar-btn" aria-label="User Profile" onclick="toggleDropdown(event)"><%= (user.username || 'U').charAt(0).toUpperCase() %></button>
+                                            <!-- Dropdown menu (admindashboard2.js toggles #dropdown-menu) -->
+                                            <div class="dropdown-menu" id="dropdown-menu">
+                                                <div class="dropdown-header">
+                                                    <div class="dropdown-avatar"><%= (user.username || 'U').charAt(0).toUpperCase() %></div>
+                                                    <div class="dropdown-info">
+                                                        <div class="dropdown-name"><%= user.username %></div>
+                                                        <div class="dropdown-email"><%= user.email || '' %></div>
+                                                    </div>
+                                                </div>
+                                                <div class="dropdown-divider"></div>
+                                                <a href="/dashboard/profile" class="dropdown-item">
+                                                    <span class="dropdown-icon">👤</span>
+                                                    <span>Profil Saya</span>
+                                                </a>
+                                                <a href="/dashboard/overview" class="dropdown-item">
+                                                    <span class="dropdown-icon">📊</span>
+                                                    <span>Dashboard Admin</span>
+                                                </a>
+                                                <div class="dropdown-divider"></div>
+                                                <a href="/logout" class="dropdown-item logout">
+                                                    <span class="dropdown-icon">🚪</span>
+                                                    <span>Keluar</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <% } else { %>
+                                        <a href="/login" class="icon-btn" aria-label="Login">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                            <polyline points="10 17 15 12 10 7"></polyline>
+                                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                                            </svg>
+                                        </a>
+                                        <% } %>
+                                    </div>
+                                </nav>
+                            </header>

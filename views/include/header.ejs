@@ -1,7 +1,7 @@
 <% // Determine if user is admin and which profile link to use %>
 <% const rawIsAdmin = user && (user.isadmin || user.isAdmin || user.is_admin);
     const isAdminUser = user && (rawIsAdmin === true || String(rawIsAdmin || '').toUpperCase() === 'YES');
-    const profileLink = isAdminUser ? '/dashboard/profile' : '/userprofile';
+    const profileLink = '/userprofile';
 %>
 <header>
     <div class="container">

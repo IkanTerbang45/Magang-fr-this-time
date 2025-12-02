@@ -18,7 +18,8 @@ const CreateTables = db.transaction(() => {
         CREATE TABLE IF NOT EXISTS Users(
         ID INTEGER PRIMARY KEY AUTOINCREMENT,
         Username STRING NOT NULL UNIQUE,
-        Password STRING NOT NULL
+        Password STRING NOT NULL,
+        IsAdmin TEXT CHECK(IsAdmin IN ('YES','NO')) DEFAULT 'NO'
         )
     `).run();
 
@@ -57,14 +58,56 @@ const CreateTables = db.transaction(() => {
             Content TEXT NOT NULL,
             Category TEXT NOT NULL,
             PostDate TEXT NOT NULL,
+            Thumbnail BLOB,
             Poster STRING NOT NULL,
             FOREIGN KEY (Poster) REFERENCES Users(Username)
         )
     `).run();
+
+    db.prepare(`
+        CREATE TABLE IF NOT EXISTS UserInfo(
+            UserID INTEGER PRIMARY KEY NOT NULL,
+            Fullname TEXT,
+            Email TEXT,
+            Phone TEXT,
+            Address TEXT,
+            FOREIGN KEY (UserID) REFERENCES Users(ID)
+        )
+    `).run();
+
+    db.prepare(`
+        CREATE TABLE IF NOT EXISTS Donations(
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            DonationContent TEXT NOT NULL,
+            DonorName TEXT,
+            DonorEmail TEXT,
+            DonorPhone TEXT,
+            Message TEXT,
+            DonationDate TEXT NOT NULL,
+            Category TEXT CHECK(Category IN ('Transfer', 'Langsung', 'BarangFisik', 'Lainnya')),
+            BuktiDonasi BLOB
+        )
+    `).run();
+
 })
     
 
     CreateTables()
+// Ensure schema additions exist for existing DB files (add columns if missing)
+const ensureColumn = (table, column, definition) => {
+    try {
+        const cols = db.prepare(`PRAGMA table_info(${table})`).all()
+        if (!cols.find(c => c.name === column)) {
+            db.prepare(`ALTER TABLE ${table} ADD COLUMN ${definition}`).run()
+        }
+    } catch (e) {
+        // ignore errors (table may not exist yet)
+    }
+}
+
+ensureColumn('Users', 'IsAdmin', "IsAdmin TEXT DEFAULT 'NO'")
+ensureColumn('Posts', 'Thumbnail', 'Thumbnail TEXT')
+ensureColumn('Donations', 'DonorUserID', 'DonorUserID INTEGER')
 //DB Setup Ends Here
 app.set("view engine", "ejs")
 // Disable view caching in non-production so edits show immediately
@@ -173,6 +216,10 @@ app.get("/dashboard/tambah-data", isAdmin, (req, res) => {
     res.render("dashboard/tambah-data")
 })
 
+app.get("/dashboard/data-donasi", isAdmin, (req, res) => {
+    res.render("dashboard/data-donasi")
+})
+
 app.post("/dashboard/tambah-data", isAdmin, upload.single('photo'), (req, res) => {
     const errors = []
     const { nama, "tanggal-lahir": tanggalLahir, kategori, nik, status_ortu, nama_orangtua, jenis_kelamin, kelas, sekolah, jabatan, no_hp, alamat } = req.body
@@ -260,15 +307,65 @@ app.post("/dashboard/tambah-data", isAdmin, upload.single('photo'), (req, res) =
 
 // User profile route (requires login). Click or navigate to /userprofile to view.
 app.get('/userprofile', isLoggedIn, (req, res) => {
-    res.render('userprofile');
+    try {
+        const GetUserStatement = db.prepare("SELECT * FROM Users WHERE ID = ?")
+        const User = GetUserStatement.get(req.user.userid)
+
+        const GetUserInfo = db.prepare("SELECT * FROM UserInfo WHERE UserID = ?")
+        const userInfo = GetUserInfo.get(req.user.userid) || {}
+
+        const GetUserPostCount = db.prepare("SELECT COUNT(*) as postCount FROM Posts WHERE Poster = ?")
+        const postCountResult = GetUserPostCount.get(req.user.username)
+        userInfo.postCount = postCountResult ? postCountResult.postCount : 0
+
+        // Use the email stored in UserInfo (not Users table). If DonationContent stores a
+        // "Jumlah: <number>" string, extract the numeric part before casting and summing.
+        const GetUserDonationTotal = db.prepare(`
+            SELECT SUM(
+                CASE
+                    WHEN DonationContent LIKE 'Jumlah:%' THEN CAST(TRIM(SUBSTR(DonationContent, 9)) AS INTEGER)
+                    WHEN DonationContent GLOB '[0-9]*' THEN CAST(DonationContent AS INTEGER)
+                    ELSE 0
+                END
+            ) as totalDonation
+            FROM Donations
+            WHERE DonorEmail = ?
+        `)
+
+        const donorEmail = (userInfo && userInfo.Email) ? userInfo.Email : null
+        const donationTotalResult = donorEmail ? GetUserDonationTotal.get(donorEmail) : null
+        userInfo.donationTotal = donationTotalResult ? donationTotalResult.totalDonation || 0 : 0
+
+        return res.render('userprofile', { User, userInfo })
+    } catch (err) {
+        console.error('Error loading profile:', err)
+        return res.render('userprofile', { User: null, userInfo: {} })
+    }
 });
 
-// Admin profile under /dashboard (convention used by dashboard links)
-// This keeps the dashboard subtree consistent and avoids 404s when users
-// expect the profile page to be present at /dashboard/profile.
-app.get('/dashboard/profile', isAdmin, (req, res) => {
-    res.render('profile');
-});
+app.post('/userprofile', isLoggedIn, (req, res) => {
+    const { fullname, email, phone, address, userrole } = req.body
+    try {
+        const Check = db.prepare("SELECT ID FROM UserInfo WHERE UserID = ?")
+        const existing = Check.get(req.user.userid)
+
+        if (existing) {
+            const Update = db.prepare(`UPDATE UserInfo SET UserRole = ?, Fullname = ?, Email = ?, Phone = ?, Address = ? WHERE UserID = ?`)
+            Update.run(userrole || null, fullname || null, email || null, phone || null, address || null, req.user.userid)
+        } else {
+            const Insert = db.prepare(`INSERT INTO UserInfo (UserID, UserRole, Fullname, Email, Phone, Address) VALUES (?, ?, ?, ?, ?, ?)`)
+            Insert.run(req.user.userid, userrole || null, fullname || null, email || null, phone || null, address || null)
+        }
+
+        return res.redirect('/userprofile')
+    } catch (err) {
+        console.error('Error saving profile info:', err)
+        return res.status(500).send('Error saving profile information')
+    }
+})  
+
+
+
 
 app.get("/dashboard/tambah-berita", isAdmin, (req, res) => {
     res.render("dashboard/tambah-berita")
@@ -342,12 +439,10 @@ app.post("/dashboard/tambah-berita", isAdmin, (req, res) => {
 
 
 
-    
-    
-app.get("/profile", (req, res) => {
-    res.render("profile")
-})
 
+
+    
+    
 
 
 
@@ -373,6 +468,76 @@ app.post('/donasi', (req, res) => {
 
 // NOTE: /thankyou view has been removed; donation flow now redirects donors to WhatsApp.
 
+// Admin: handle dashboard donation data submission (save donor records)
+app.post('/dashboard/data-donasi', isAdmin, upload.single('photo'), (req, res) => {
+    const errors = [];
+    const { name, tanggal, email, phone, kategori, jumlah, barang, notes } = req.body || {};
+    const photoBuffer = req.file ? req.file.buffer : null;
+
+    // Basic validation
+    if (typeof name !== 'string' || !name.trim()) errors.push('Nama donatur wajib diisi.');
+    if (!tanggal) errors.push('Tanggal donasi wajib diisi.');
+    const validCategories = ['Transfer', 'Langsung', 'BarangFisik', 'Lainnya'];
+    if (!kategori || !validCategories.includes(kategori)) errors.push('Kategori tidak valid.');
+
+    if (kategori === 'Transfer' || kategori === 'Langsung') {
+        const num = parseFloat(jumlah);
+        if (isNaN(num) || num <= 0) errors.push('Jumlah donasi harus angka lebih besar dari 0.');
+    }
+
+    if (kategori === 'BarangFisik') {
+        if (typeof barang !== 'string' || !barang.trim()) errors.push('Jenis barang donasi wajib diisi.');
+    }
+
+    if (errors.length) {
+        return res.render('dashboard/data-donasi', { errors });
+    }
+
+    // Sanitize inputs
+    const safeName = SanitizeHTML((name || '').trim(), { allowedTags: [], allowedAttributes: {} });
+    const safeEmail = SanitizeHTML((email || '').trim(), { allowedTags: [], allowedAttributes: {} });
+    const safePhone = SanitizeHTML((phone || '').trim(), { allowedTags: [], allowedAttributes: {} });
+    const safeBarang = SanitizeHTML((barang || '').trim(), { allowedTags: [], allowedAttributes: {} });
+
+    // Compose DonationContent depending on category
+    let donationContent = '';
+    if (kategori === 'Transfer' || kategori === 'Langsung') {
+        donationContent = `Jumlah: ${jumlah}`;
+    } else if (kategori === 'BarangFisik') {
+        donationContent = safeBarang;
+    } else {
+        donationContent = (jumlah && String(jumlah).trim()) || safeBarang || '';
+    }
+
+    const message = SanitizeHTML((notes || '').trim(), { allowedTags: [], allowedAttributes: {} });
+
+    const donationDate = tanggal || new Date().toISOString();
+
+    try {
+        const InsertDonation = db.prepare(`
+            INSERT INTO Donations (DonationContent, DonorName, DonorEmail, DonorPhone, Message, DonationDate, Category, BuktiDonasi)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+
+        InsertDonation.run(
+            donationContent || null,
+            safeName || null,
+            safeEmail || null,
+            safePhone || null,
+            message || null,
+            donationDate,
+            kategori,
+            photoBuffer
+        );
+
+        // Redirect back with a success flag
+        return res.redirect('/dashboard/overview?donation=success');
+    } catch (err) {
+        console.error('Error saving donation:', err);
+        errors.push('Terjadi kesalahan saat menyimpan data donasi.');
+        return res.render('dashboard/data-donasi', { errors });
+    }
+});
 
 app.get("/keluargaKami", (req, res) => {
     const Fetch10Anak = db.prepare("SELECT * FROM BiodataAnak ORDER BY ID DESC LIMIT 10")
@@ -471,7 +636,7 @@ app.post("/register", (req, res) => {
     if (req.body.username && !req.body.username.match(/^[a-zA-Z0-9_]+$/)) errors.push ("Letters and Numbers Only")
 
     if (errors.length) {
-        return res.render ("signup", {errors})
+        return res.render ("register", {errors})
     
     } else {
        

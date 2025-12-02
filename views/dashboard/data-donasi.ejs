@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendataan Donatur</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 200px;
+        }
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .btn-submit {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-submit:hover {
+            background-color: #45a049;
+        }
+        .btn-cancel {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn-cancel:hover {
+            background-color: #da190b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tambah Donasi</h1>
+        <form action="/dashboard/data-donasi" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="name">Nama Donatur</label>
+                <input type="text" id="name" name="name" placeholder="Masukkan nama donatur" required>
+            </div>
+
+            <div class="form-group">
+                <label for="tanggal">Tanggal Donasi</label>
+                <input type="date" id="tanggal" name="tanggal" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Donatur</label>
+                <input type="text" id="email" name="email" placeholder="Masukkan alamat E-Mail donatur" required>
+            </div>
+
+            <div>
+                <div class="form-group">
+                    <label for="phone">Nomor Telepon Donatur</label>
+                    <input type="text" id="phone" name="phone" placeholder="Masukkan nomor telepon donatur" required>       
+            </div>
+
+            <div class="form-group">
+                <label for="kategori">Kategori</label>
+                <div>
+                    <select id="kategori" name="kategori" required>
+                        <option value="" disabled selected>Pilih kategori</option>
+                        <option value="Transfer">Transfer</option>
+                        <option value="Langsung">Langsung</option>
+                        <option value="BarangFisik">Barang Fisik</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="fields-uang" class="form-group">
+                <label for="jumlah">Jumlah Donasi (Rp)</label>
+                <input type="number" id="jumlah" name="jumlah" placeholder="Masukkan jumlah donasi" min="0" step="1">
+            </div>
+
+            <div id="fields-barang" class="form-group" style="display:none;">
+                <label for="barang">Jenis Barang Donasi</label>
+                <textarea id="barang" name="barang" placeholder="Masukkan jenis barang donasi"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="photo">Foto</label>
+                <input type="file" id="photo" name="photo" accept="image/*">
+            </div>
+
+            <div>
+                <div class="form-group">
+                    <label for="notes">Catatan Tambahan</label>
+                    <textarea id="notes" name="notes" placeholder="Masukkan catatan tambahan (opsional)"></textarea>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit">Simpan</button>
+                <button type="button" class="btn-cancel" onclick="history.back()">Batal</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        // Toggle visibility of an element by id
+        function toggle(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.style.display = (el.style.display === 'none' ? '' : 'none');
+        }
+
+        // Update visible fields and required attributes based on category
+        function updateFields() {
+            const cat = document.getElementById('kategori').value;
+            const uangGroup = document.getElementById('fields-uang');
+            const barangGroup = document.getElementById('fields-barang');
+            const jumlah = document.getElementById('jumlah');
+            const barang = document.getElementById('barang');
+
+            if (cat === 'Transfer' || cat === 'Langsung') {
+                uangGroup.style.display = '';
+                jumlah.required = true;
+                barangGroup.style.display = 'none';
+                barang.required = false;
+            } else if (cat === 'BarangFisik') {
+                uangGroup.style.display = 'none';
+                jumlah.required = false;
+                barangGroup.style.display = '';
+                barang.required = true;
+            } else {
+                // Lainnya or unspecified: show both, but not required
+                uangGroup.style.display = '';
+                jumlah.required = false;
+                barangGroup.style.display = '';
+                barang.required = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const select = document.getElementById('kategori');
+            if (select) select.addEventListener('change', updateFields);
+            updateFields();
+        });
+    </script>
+</body>
+</html>

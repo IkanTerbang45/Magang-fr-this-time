@@ -1,30 +1,4 @@
-// Dropdown toggle (GLOBAL)
-window.toggleDropdown = function(event) {
-    event.stopPropagation();
-
-    const menu = document.getElementById('dropdown-menu');
-    if (menu) menu.classList.toggle('show');
-};
-
-// Close dropdown when clicking outside
-document.addEventListener('click', function(event) {
-    const userProfile = document.querySelector('.user-profile');
-    const dropdown = document.getElementById('dropdown-menu');
-    if (!userProfile || !dropdown) return;
-    if (!userProfile.contains(event.target)) {
-        dropdown.classList.remove('show');
-    }
-});
-
-// Prevent dropdown from closing when clicked inside
-document.addEventListener('DOMContentLoaded', function(){
-    const dropdownMenu = document.getElementById('dropdown-menu');
-    if (dropdownMenu) {
-        dropdownMenu.addEventListener('click', function(event) {
-            event.stopPropagation();
-        });
-    }
-});
+// Dashboard-specific behaviors only (dropdown handling moved to /script.js)
 
 // Sidebar section switching (GLOBAL)
 window.showSection = function(sectionId, event) {

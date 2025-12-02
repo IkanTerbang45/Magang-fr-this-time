@@ -1,21 +1,23 @@
 <% // Determine if user is admin and which profile link to use %>
-<% const isAdminUser = user && String(user.isadmin || '').toUpperCase() === 'YES'; %>
-<% const profileLink = isAdminUser ? '/dashboard/profile' : '/userprofile'; %>
+<% const rawIsAdmin = user && (user.isadmin || user.isAdmin || user.is_admin);
+    const isAdminUser = user && (rawIsAdmin === true || String(rawIsAdmin || '').toUpperCase() === 'YES');
+    const profileLink = isAdminUser ? '/dashboard/profile' : '/userprofile';
+%>
 <header>
     <div class="container">
-        <div class="header-content">
+        <nav class="nav">
             <div class="logo">
                 <div class="logo-icon">🏠</div>
                 <span class="logo-text">Yayasan Kasih Sayang</span>
             </div>
-            <nav class="nav">
+            <div class="nav-links">
                 <a href="/homepage" class="nav-link">Beranda</a>
                 <a href="/about" class="nav-link">Tentang Kami</a>
                 <a href="/kabar" class="nav-link">Kabar</a>
                 <a href="/keluargaKami" class="nav-link">Keluarga Kami</a>
                 <a href="/donasi" class="nav-link">Donasi</a>
-            </nav>
-            <div class="header-actions">
+            </div>
+            <div class="nav-icons header-actions">
                 <button class="icon-btn" aria-label="Search">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -66,6 +68,6 @@
                 </a>
                 <% } %>
             </div>
-        </div>
+        </nav>
     </div>
 </header>

@@ -11,55 +11,7 @@
     </style>
 </head>
 <body>
-    <header>
-        <nav>
-            <div class="logo">
-                <div class="logo-icon">🏠</div>
-                <span>Yayasan Kasih Sayang</span>
-            </div>
-            <ul class="nav-links">
-                <li><a href="/homepage">Beranda</a></li>
-                <li><a href="/about">Tentang Kami</a></li>
-                <li><a href="/kabar">Kabar</a></li>
-                <li><a href="/keluargaKami">Keluarga Kami</a></li>
-                <li><a href="/donasi">Donasi</a></li>
-            </ul>
-            <div class="nav-icons">
-                <button class="search-btn">🔍</button>
-
-                <!-- User Profile with Dropdown -->
-                <div class="user-profile">
-                    <div class="username"><%= (user && user.username) ? user.username : 'Pengguna' %></div>
-                    <button class="avatar-btn" onclick="toggleDropdown(event)">
-                        <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %>
-                    </button>
-                    <div class="dropdown-menu" id="dropdown-menu">
-                        <div class="dropdown-header">
-                            <div class="dropdown-avatar"><%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %></div>
-                            <div class="dropdown-info">
-                                <div class="dropdown-name"><%= (user && user.username) ? user.username : 'Pengguna' %></div>
-                                <div class="dropdown-email"><%= (user && user.email) ? user.email : 'email@domain.com' %></div>
-                            </div>
-                        </div>
-                        <div class="dropdown-divider"></div>
-                        <a href="/userprofile" class="dropdown-item">
-                            <span class="dropdown-icon">👤</span>
-                            <span>Profil Saya</span>
-                        </a>
-                        <a href="/admindashboard" class="dropdown-item">
-                            <span class="dropdown-icon">📊</span>
-                            <span>Dashboard Admin</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="/logout" class="dropdown-item logout">
-                            <span class="dropdown-icon">🚪</span>
-                            <span>Keluar</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </nav>
-    </header>
+    <%- include('include/header') %>
 
     <div class="main-content">
         <div class="profile-container">

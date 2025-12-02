@@ -11,48 +11,7 @@
     <!-- views/about.ejs - About page template -->
 
     <!-- Header -->
-    <header class="header">
-        <div class="container">
-            <div class="header-content">
-                <div class="logo">
-                    <div class="logo-icon">🏠</div>
-                    <span class="logo-text">Yayasan Kasih Sayang</span>
-                </div>
-                <nav class="nav">
-                    <a href="/homepage" class="nav-link">Beranda</a>
-                    <a href="/about" class="nav-link active">Tentang Kami</a>
-                    <a href="/kabar" class="nav-link">Kabar</a>
-                    <a href="/keluargaKami" class="nav-link">Keluarga Kami</a>
-                    <a href="/donasi" class="nav-link">Donasi</a>
-                </nav>
-                <div class="header-actions">
-                    <button class="icon-btn" aria-label="Search">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <path d="m21 21-4.35-4.35"></path>
-                        </svg>
-                    </button>
-                    <<% if (user) { %>
-                    <a href="/profile" class="user-profile" style="text-decoration:none; display:flex; align-items:center; gap:10px; color:inherit;">
-                    <div class="username">Willson</div>
-                    <div class="avatar-btn" aria-label="User Profile">N</div>
-                    </a>
-                    </a>
-                    <% } else { %>
-                    <a href="/login" class="icon-btn" aria-label="Login">
-                    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                    <polyline points="10 17 15 12 10 7"></polyline>
-                    <line x1="15" y1="12" x2="3" y2="12"></line>
-                    </svg>
-                    </a>
-                    <% } %>
-</a>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
+    <%- include('include/header') %>
 
     <!-- Hero (About) -->
     <section class="about-hero">

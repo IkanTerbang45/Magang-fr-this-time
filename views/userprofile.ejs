@@ -10,7 +10,7 @@
         /* Page-specific tweaks if any */
     </style>
 </head>
-<body>
+<body class="profile-page">
     <%- include('include/header') %>
 
     <div class="main-content">
@@ -22,7 +22,13 @@
 
             <div class="profile-card">
                 <div class="profile-top">
-                    <div class="profile-avatar"><%= (User && User.Username) ? User.Username.charAt(0).toUpperCase() : '' %></div>
+                    <div class="profile-avatar">
+                        <% if (User && (User.ProfilePic || User.Avatar || User.Image)) { %>
+                            <img src="<%= User.ProfilePic || User.Avatar || User.Image %>" alt="Avatar">
+                        <% } else { %>
+                            <%= (User && User.Username) ? User.Username.charAt(0).toUpperCase() : '' %>
+                        <% } %>
+                    </div>
                     <div class="profile-name-section">
                         <h2><%= (User && User.Username) ? User.Username : 'Unknown' %></h2>
                         <span class="profile-role">
@@ -99,7 +105,7 @@
 
                 <% if (User && String(User.IsAdmin || '').toUpperCase() === 'YES') { %>
                 <div class="profile-actions">
-                    <a href="/dashboard/tambah-berita" class="btn-add-news">➕ Tambah Berita</a>
+                    <a href="/dashboard/tambah-berita" class="btn-add-news"> Tambah Berita</a>
                     <a href="/dashboard/overview" class="btn-back">← Kembali ke Dashboard</a>
                 </div>
                 <% } %>
@@ -150,7 +156,7 @@
             const addInfoBtn = document.createElement('button');
             addInfoBtn.type = 'button';
             addInfoBtn.className = 'btn-add-info';
-            addInfoBtn.textContent = '➕ Edit Informasi';
+            addInfoBtn.textContent = ' Edit Informasi';
             
             optionalForm.parentNode.insertBefore(addInfoBtn, optionalForm);
             optionalForm.style.display = 'none';
@@ -158,10 +164,10 @@
             addInfoBtn.addEventListener('click', function() {
                 if (optionalForm.style.display === 'none') {
                     optionalForm.style.display = 'block';
-                    addInfoBtn.textContent = '➖ Sembunyikan Informasi';
+                    addInfoBtn.textContent = ' Sembunyikan Informasi';
                 } else {
                     optionalForm.style.display = 'none';
-                    addInfoBtn.textContent = '➕ Edit Informasi';
+                    addInfoBtn.textContent = ' Edit Informasi';
                 }
             });
         });

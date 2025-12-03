@@ -18,20 +18,19 @@
                 <a href="/donasi" class="nav-link">Donasi</a>
             </div>
             <div class="nav-icons header-actions">
-                <button class="icon-btn" aria-label="Search">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <circle cx="11" cy="11" r="8"></circle>
+                <!-- Search button: visually beside profile, opens overlay via existing JS -->
+                <button class="icon-btn search-btn" aria-label="Search">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"></circle>
                         <path d="m21 21-4.35-4.35"></path>
                     </svg>
                 </button>
                 <% if (user) { %>
                 <div class="user-profile">
-                    <a href="<%= profileLink %>" class="username"><%= user.username %></a>
-                    <a class="avatar-btn" href="<%= profileLink %>" title="Lihat Profil">
+                    <span class="username"><%= user.username %></span>
+                    <button class="avatar-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu" onclick="toggleDropdown(event)" title="Lihat Profil">
                         <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %>
-                    </a>
-                    <button type="button" class="icon-btn" aria-label="Toggle profile dropdown" onclick="toggleDropdown(event)">▾</button>
-                    <!-- Dropdown Menu -->
+                    </button>
                     <div class="dropdown-menu" id="dropdown-menu">
                         <div class="dropdown-header">
                             <div class="dropdown-avatar"><%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %></div>

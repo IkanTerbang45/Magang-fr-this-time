@@ -107,6 +107,8 @@ const ensureColumn = (table, column, definition) => {
 
 ensureColumn('Users', 'IsAdmin', "IsAdmin TEXT DEFAULT 'NO'")
 ensureColumn('Posts', 'Thumbnail', 'Thumbnail TEXT')
+ensureColumn('Posts', 'UpdateDate', 'UpdateDate TEXT')
+ensureColumn('Posts', 'Updater', 'Updater STRING')
 ensureColumn('Donations', 'DonorUserID', 'DonorUserID INTEGER')
 //DB Setup Ends Here
 app.set("view engine", "ejs")
@@ -434,6 +436,62 @@ app.post("/dashboard/tambah-berita", isAdmin, (req, res) => {
     const LookUpPostStatement = db.prepare("SELECT * FROM Posts WHERE ROWID = ?")
     const NewPost = LookUpPostStatement.get(result.lastInsertRowid)
     res.redirect(`/Kabar/${NewPost.ID}`) //Redirect to the newly created post
+})
+
+app.get("/edit-kabar/:id", isAdmin, (req, res) => {
+    const LookUpPostStatement = db.prepare("SELECT * FROM Posts WHERE ID = ?")
+    const Post = LookUpPostStatement.get(req.params.id)
+
+    if (!Post) {
+        return res.redirect("/kabar")
+    }
+
+    // Check if the logged-in user is the poster or is an admin
+    if (Post.Poster !== req.user.username && String(req.user.isadmin || '').toUpperCase() !== 'YES') {
+        return res.redirect("/kabar")
+    }
+
+    res.render("dashboard/edit-kabar", { Post })
+})
+
+app.post("/edit-kabar/:id", isAdmin, (req, res) => {
+    const LookUpPostStatement = db.prepare("SELECT * FROM Posts WHERE ID = ?")
+    const Post = LookUpPostStatement.get(req.params.id)
+
+    if (!Post) {
+        return res.redirect("/kabar")
+    }
+
+    // Check if the logged-in user is the poster or is an admin
+    if (Post.Poster !== req.user.username && String(req.user.isadmin || '').toUpperCase() !== 'YES') {
+        return res.redirect("/kabar")
+    }
+
+    const errors = postValidation(req)
+
+    if (errors.length) {
+        return res.render("dashboard/edit-kabar", { errors, Post })
+    }
+
+    try {
+        const UpdatePostStatement = db.prepare("UPDATE Posts SET Title = ?, Content = ?, Category = ?, Thumbnail = ?, UpdateDate = ?, Updater = ? WHERE ID = ?")
+        const updateDate = new Date().toISOString();
+        UpdatePostStatement.run(
+            req.body.judul,
+            req.body.isi,
+            req.body.kategori,
+            req.body.Thumbnail,
+            updateDate,
+            req.user.username,
+            req.params.id
+        )
+
+        res.redirect(`/Kabar/${req.params.id}`)
+    } catch (err) {
+        console.error("Database error:", err)
+        errors.push("Terjadi kesalahan saat memperbarui berita.")
+        res.render("dashboard/edit-kabar", { errors, Post })
+    }
 })
 
 

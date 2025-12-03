@@ -148,6 +148,15 @@
                     <%= weekday %>, <%= postDateObj.getDate()%> -
                     <%= postDateObj.getMonth() + 1 %> -
                     <%= postDateObj.getFullYear() %> By <%= Post.Poster %>
+
+                    <% if (user && String(user.isadmin || '').toUpperCase() === 'YES' && Post.UpdateDate) { %>
+                        | Last Updated: 
+                        <% const updateDateObj = new Date(Post.UpdateDate); %>
+                        <%= updateDateObj.getDate()%> -
+                        <%= updateDateObj.getMonth() + 1 %> -
+                        <%= updateDateObj.getFullYear() %> By <%= Post.Updater %>
+                    <% } %>
+
                 </p>
             </div>
             <div style="margin-top:8px;">
@@ -158,7 +167,13 @@
         <div class="post-content">
             <%- Post.Content %>
         </div>
-        
+
+        <% if (user && String(user.isadmin || '').toUpperCase() === 'YES') { %>
+            <div style="margin-top: 20px;">
+                <a href="/edit-kabar/<%= Post.ID %>" class="back-link">Edit Post</a>
+            </div>
+        <% } %>
+
         <a href="/kabar" class="back-link">← Back to News</a>
     </div>
 </body>

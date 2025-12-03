@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Berita</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 200px;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button,
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-submit {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #5568d3;
+        }
+
+        .btn-cancel {
+            background-color: #e0e0e0;
+            color: #333;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-cancel:hover {
+            background-color: #d0d0d0;
+        }
+
+        .error-messages {
+            background-color: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .error-messages ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .error-messages li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Edit Berita</h1>
+
+        <% if (typeof errors !== 'undefined' && errors.length) { %>
+            <div class="error-messages">
+                <ul>
+                    <% errors.forEach(error => { %>
+                        <li><%= error %></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+
+        <form method="POST" action="/edit-kabar/<%= Post.ID %>">
+            <div class="form-group">
+                <label for="judul">Judul Berita</label>
+                <input type="text" id="judul" name="judul" value="<%= Post.Title %>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="kategori">Kategori</label>
+                <select id="kategori" name="kategori" required>
+                    <option value="kabar" <%= Post.Category === 'kabar' ? 'selected' : '' %>>Kabar</option>
+                    <option value="artikel" <%= Post.Category === 'artikel' ? 'selected' : '' %>>Artikel</option>
+                    <option value="media" <%= Post.Category === 'media' ? 'selected' : '' %>>Media</option>
+                    <option value="lainnya" <%= Post.Category === 'lainnya' ? 'selected' : '' %>>Lainnya</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="isi">Isi Berita</label>
+                <textarea id="isi" name="isi" required><%= Post.Content %></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="Thumbnail">Thumbnail (Opsional)</label>
+                <input type="text" id="Thumbnail" name="Thumbnail" value="<%= Post.Thumbnail || '' %>">
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn-submit">Update Berita</button>
+                <a href="/Kabar/<%= Post.ID %>" class="btn btn-cancel">Batal</a>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>

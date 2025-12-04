@@ -188,98 +188,11 @@
 }
 
 /* ============================================
-   FOOTER STYLES
-   ============================================ */
-.footer {
-    background-color: #1d3557;
-    color: white;
-    padding: 60px 0 30px;
-}
-
-.footer-content {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 40px;
-    margin-bottom: 40px;
-}
-
-.footer-section h4 {
-    color: #ff6600;
-    margin-bottom: 20px;
-    font-size: 1.2rem;
-}
-
-.footer-links {
-    list-style: none;
-    padding: 0;
-}
-
-.footer-links li {
-    margin-bottom: 10px;
-}
-
-.footer-links a, .footer-links li {
-    color: #e0e0e0;
-    text-decoration: none;
-    transition: color 0.3s ease;
-}
-
-.footer-links a:hover {
-    color: #ff6600;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-.logo-image {
-    width: 40px;
-    height: 40px;
-    margin-right: 10px;
-}
-
-.logo-text {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: white;
-}
-
-.social-media {
-    display: flex;
-    gap: 15px;
-    margin-top: 10px;
-}
-
-.social-media img {
-    width: 24px;
-    height: 24px;
-    transition: opacity 0.3s ease;
-}
-
-.social-media a:hover img {
-    opacity: 0.8;
-}
-
-.footer-bottom {
-    text-align: center;
-    padding-top: 30px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    color: #aaa;
-    font-size: 0.9rem;
-}
-
-/* ============================================
    RESPONSIVE DESIGN
    ============================================ */
 @media (max-width: 992px) {
     .hero-title {
         font-size: 2.5rem;
-    }
-    
-    .footer-content {
-        grid-template-columns: repeat(2, 1fr);
     }
     
     .about-grid, .about-grid-reverse {
@@ -327,9 +240,5 @@
     .btn-primary {
         padding: 12px 30px;
         font-size: 1rem;
-    }
-    
-    .footer-content {
-        grid-template-columns: 1fr;
     }
 }

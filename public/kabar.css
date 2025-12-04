@@ -107,7 +107,7 @@
     aspect-ratio: unset;
     border-radius: 0;
     font-size: 2.5rem;
-    background: var(--gradient-orange-yellow);
+    background: var(--gradient-red-orange-yellow);
 }
 
 .video-play-icon {

@@ -7,10 +7,60 @@
     box-sizing: border-box;
 }
 
+/* Fonts: primary 'ElMessiri' and secondary 'LT Internet' from local Resources folder */
+@font-face {
+    font-family: 'ElMessiri';
+    src: url('/Resources/ElMessiri-Regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'ElMessiri';
+    src: url('/Resources/ElMessiri-Medium.woff') format('woff');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'ElMessiri';
+    src: url('/Resources/ElMessiri-SemiBold.woff') format('woff');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'ElMessiri';
+    src: url('/Resources/ElMessiri-Bold.woff') format('woff');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'LTInternet';
+    src: url('/Resources/LTInternet-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'LTInternet';
+    src: url('/Resources/LTInternet-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
-    --primary-orange: #FF6B35;
-    --primary-yellow: #FFC857;
-    --gradient-orange-yellow: linear-gradient(135deg, #FF6B35 0%, #FFC857 100%);
+    --primary-red: #E8242A;
+    --primary-orange: #EE942E;
+    --primary-yellow: #FAED21;
+    --gradient-red-orange-yellow: linear-gradient(135deg, #F73E03 0%, #FA710E 52%, #F89117 94%);
     --dark-bg: #2C2C2C;
     --white: #FFFFFF;
     --text-dark: #333333;
@@ -19,7 +69,8 @@
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    /* Primary: ElMessiri. Secondary: LTInternet */
+    font-family: 'ElMessiri', 'LTInternet', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     line-height: 1.6;
     color: var(--text-dark);
     background-color: var(--white);
@@ -40,7 +91,7 @@ a {
    HEADER
    ============================================ */
 header {
-    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+    background: var(--gradient-red-orange-yellow);
     padding: 15px 0;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     position: sticky;
@@ -224,7 +275,7 @@ nav {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary-orange) 0%, #ff9b4a 100%);
+    background: var(--gradient-red-orange-yellow);
     color: var(--white);
     border: none;
     font-size: 18px;
@@ -267,7 +318,7 @@ nav {
     padding: 20px;
     display: flex;
     gap: 12px;
-    background: linear-gradient(135deg, var(--primary-orange) 0%, #ff9b4a 100%);
+    background: var(--gradient-red-orange-yellow);
 }
 
 .dropdown-avatar {
@@ -307,7 +358,7 @@ nav {
 }
 .dropdown-search-form .dropdown-search-btn {
     padding: 9px 12px;
-    background: linear-gradient(90deg,#ff6a00 0%, #ff9b4a 100%);
+    background: var(--gradient-red-orange-yellow);
     color: var(--white);
     border: none;
     border-radius: 10px;
@@ -399,7 +450,7 @@ nav {
 .image-placeholder {
     width: 100%;
     aspect-ratio: 4/3;
-    background: var(--gradient-orange-yellow);
+    background: var(--gradient-red-orange-yellow);
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -427,62 +478,91 @@ nav {
    FOOTER
    ============================================ */
 .footer {
-    background: var(--gradient-orange-yellow);
-    color: var(--white);
-    padding: 3rem 0 1rem;
+    background: var(--gradient-red-orange-yellow);
+    color: white;
+    padding: 60px 0 30px;
 }
 
 .footer-content {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 3rem;
-    margin-bottom: 2rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    margin-bottom: 40px;
 }
 
 .footer-section h4 {
-    margin-bottom: 1rem;
+    color: #FFFFFF;
+    margin-bottom: 20px;
     font-size: 1.2rem;
-}
-
-.footer-section .logo {
-    color: var(--white);
-    margin-bottom: 1rem;
-}
-
-.footer-section p {
-    color: rgba(255, 255, 255, 0.9);
-    line-height: 1.8;
 }
 
 .footer-links {
     list-style: none;
+    padding: 0;
 }
 
 .footer-links li {
-    margin-bottom: 0.5rem;
-    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 10px;
+}
+
+.footer-links a, .footer-links li {
+    font-weight: 200;
+    transition: font-weight 0.3s ease;
 }
 
 .footer-links a:hover {
-    color: var(--white);
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+.footer .logo {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.footer .logo-image {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+}
+
+.footer .logo-text {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: white;
+}
+
+.footer .social-media {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.footer .social-media img {
+    width: 24px;
+    height: 24px;
+    transition: opacity 0.3s ease;
+}
+
+.footer .social-media a:hover img {
+    opacity: 0.8;
 }
 
 .footer-bottom {
     text-align: center;
-    padding-top: 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.footer-bottom p {
-    color: rgba(255, 255, 255, 0.8);
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: #aaa;
+    font-size: 0.9rem;
 }
 
 /* ============================================
    RESPONSIVE
    ============================================ */
-@media (max-width: 968px) {
+@media (max-width: 992px) {
     .footer-content {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
@@ -497,6 +577,10 @@ nav {
         justify-content: center;
         gap: 1rem;
         margin-top: 1rem;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
     }
 }
 

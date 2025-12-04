@@ -11,7 +11,7 @@
   <!-- views/login.ejs - Admin login template -->
 
   <div class="login-container">
-    <h1>🔑 Login Admin</h1>
+    <h1>Login</h1>
     <form action="/login" method="POST">
       <% errors.forEach(function(error) { %>
       <p class="notice"><%= error %></p>
@@ -30,7 +30,9 @@
     <p id="loginMessage"></p>
 
   </div>
-
+  <p style="text-align: center; margin-top: 20px;">
+    <a href="/register">Belum Punya Akun?</a>
+  </p>
   
 </body>
 </html>

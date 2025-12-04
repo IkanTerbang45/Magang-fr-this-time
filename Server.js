@@ -117,6 +117,9 @@ app.set('view cache', process.env.NODE_ENV === 'production')
 app.use(express.urlencoded({extended : false}))
 app.use(express.json())
 app.use(express.static(__dirname + '/public'));
+// Serve assets placed in `Resources/` (kept at repo root) under the same URL path.
+// This keeps existing templates that reference `Resources/...` working without moving files.
+app.use('/Resources', express.static(__dirname + '/Resources'));
 // Multer configuration for file uploads
 const upload = multer({ storage: multer.memoryStorage() })
 // Do not expose your source/route files as static assets. If you need to

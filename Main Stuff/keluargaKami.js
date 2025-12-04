@@ -289,7 +289,7 @@ function initSearchFunctionality() {
                     }
                     .search-submit {
                         padding: 0.75rem 1.5rem;
-                        background: var(--gradient-orange-yellow);
+                        background: var(--gradient-red-orange-yellow);
                         border: none;
                         border-radius: 8px;
                         color: white;

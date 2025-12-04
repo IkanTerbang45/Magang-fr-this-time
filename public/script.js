@@ -77,7 +77,7 @@ function createSearchOverlay() {
       .close-search { background: none; border: none; font-size: 2rem; cursor: pointer; color: var(--text-light); }
       .search-input-container { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
       .search-input { flex: 1; padding: 0.75rem 1rem; border: 2px solid var(--border-color); border-radius: 8px; font-size: 1rem; }
-      .search-submit { padding: 0.75rem 1.5rem; background: var(--gradient-orange-yellow); border: none; border-radius: 8px; color: white; cursor: pointer; }
+      .search-submit { padding: 0.75rem 1.5rem; background: var(--gradient-red-orange-yellow); border: none; border-radius: 8px; color: white; cursor: pointer; }
     `;
     document.head.appendChild(style);
   }

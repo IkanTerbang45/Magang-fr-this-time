@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/donasi.css">
 </head>
 <body>
-  <!-- views/donasi.ejs - Donation page template -->
+  <!-- views/contact-us.ejs - Contact Us / Get Started page template -->
 
   <!-- Header (same as other pages) -->
   <%- include('include/header') %>
@@ -32,8 +32,11 @@
         </div>
         <div class="hero-right">
           <div class="donation-panel">
-            <form id="donationForm" method="post" action="/donasi">
-              <div class="donation-grid">
+            <div class="contact-cta">
+              <h3>Siap untuk membantu kami?</h3>
+              <p>Ada banyak cara Anda bisa berkontribusi dan menjadi bagian dari misi kami untuk mendukung anak-anak asuh kami.</p>
+              
+              <form id="contactForm" method="post" action="/contact-us">
                 <div class="form-group">
                   <label for="fullname">Nama Lengkap</label>
                   <input id="fullname" name="fullname" type="text" placeholder="John Doe" required />
@@ -42,29 +45,19 @@
                   <label for="email">Email</label>
                   <input id="email" name="email" type="email" placeholder="email@domain.com" required />
                 </div>
-                <div class="form-group">
-                  <label for="amount">Nominal Donasi</label>
-                  <input id="amount" name="amount" type="number" placeholder="50000" required />
-                </div>
-                <div class="form-group">
-                  <label for="purpose">Untuk</label>
-                  <select id="purpose" name="purpose">
-                    <option value="umum">Umum</option>
-                    <option value="pendidikan">Pendidikan</option>
-                    <option value="kesehatan">Kesehatan</option>
-                    <option value="lainnya">Lainnya</option>
-                  </select>
-                </div>
                 <div class="form-group full">
-                  <label for="message">Pesan / Instruksi (opsional)</label>
-                  <textarea id="message" name="message" placeholder="Tulis pesan jika ada" rows="5"></textarea>
+                  <label for="message">Pesan / Pertanyaan Anda</label>
+                  <textarea id="message" name="message" placeholder="Tuliskan bagaimana Anda ingin membantu kami..." rows="4"></textarea>
                 </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Kirim Pesan</button>
+                </div>
+              </form>
+
+              <div class="support-note">
+                <p><strong>Catatan:</strong> Kami menerima berbagai bentuk dukungan - transfer bank, donasi langsung, atau barang fisik. Hubungi kami untuk mengetahui lebih lanjut!</p>
               </div>
-              <div class="form-actions">
-                <button class="btn btn-primary" type="submit">Kirim Donasi</button>
-                <a href="/homepage" class="btn">Batal</a>
-              </div>
-            </form>
+            </div>
           </div>
         </div>
       </div>

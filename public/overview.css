@@ -13,7 +13,7 @@ body {
 
 /* Header */
 header {
-    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+    background: var(--gradient-red-orange-yellow);
     padding: 15px 0;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     position: sticky;
@@ -446,7 +446,7 @@ header nav {
 
 /* Buttons */
 .btn-primary {
-    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+    background: var(--gradient-red-orange-yellow);
     color: white;
     border: none;
     padding: 10px 20px;

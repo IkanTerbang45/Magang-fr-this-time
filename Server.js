@@ -182,8 +182,8 @@ app.get("/kabar", (req, res) => {
 
     res.render("kabar", { postsByCategory })
 })
-app.get("/donasi", (req, res) => {
-    res.render("donasi")
+app.get("/contact-us", (req, res) => {
+    res.render("contact-us")
 })
 
 // userprofile route will be defined after `isLoggedIn` middleware is declared
@@ -508,11 +508,11 @@ app.post("/edit-kabar/:id", isAdmin, (req, res) => {
 
 
 
-app.post('/donasi', (req, res) => {
+app.post('/contact-us', (req, res) => {
     // Accept form submissions in either JSON or urlencoded form
     const data = req.body || {};
-    const { fullname, email, amount, purpose, message } = data;
-    console.log('Donation received:', { fullname, email, amount, purpose, message });
+    const { fullname, email, message } = data;
+    console.log('Contact form received:', { fullname, email, message });
 
     // TODO: Save the donation to DB or process payment
     // For now, return a simple JSON response if requested, otherwise redirect back with a query string

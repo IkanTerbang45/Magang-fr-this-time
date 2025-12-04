@@ -251,6 +251,8 @@ document.addEventListener('DOMContentLoaded', function () {
   initSubscribeForm();
   initDonationForm();
   initIntersectionAnimations();
+  initImagePlaceholders();
 });
 
 console.log('public/script.js loaded');
+

@@ -3,22 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home - Yayasan Kasih Sayang</title>
+    <title>Beranda - Yayasan Kasih Sayang</title>
     <link rel="stylesheet" href="/base.css">
     <link rel="stylesheet" href="/home.css">
 </head>
 <body>
-    <!-- views/homepage.ejs - Homepage template -->
-
     <!-- Header -->
     <%- include('include/header') %>
 
     <!-- Hero Section -->
     <section class="hero">
+        <div class="hero-bg">
+            <img src="/images/hero-bg.jpg" alt="Kegiatan Yayasan Kasih Sayang membantu anak-anak">
+        </div>
         <div class="hero-overlay">
             <div class="container">
                 <div class="hero-content">
-                    <h1 class="hero-title">Mengemban Amanah, Menebar Kasih Sayang Pada Sesama</h1>
+                    <h1 class="hero-title">Mengemban Amanah,<br>Menebar Kasih Sayang Pada Sesama</h1>
                     <button class="btn btn-primary">Pelajari Lebih Lanjut</button>
                 </div>
             </div>
@@ -26,7 +27,7 @@
     </section>
 
     <!-- About Section -->
-     <section class="about-section">
+    <section class="about-section">
         <div class="container">
             <div class="about-grid">
                 <div class="about-text">
@@ -36,13 +37,13 @@
                 </div>
                 <div class="about-images">
                     <div class="about-image">
-                        <div class="image-placeholder">👥</div>
+                        <img src="/images/about-1.jpg" alt="Kegiatan yayasan membantu masyarakat">
                     </div>
                 </div>
             </div>
             <div class="about-grid-reverse">
                 <div class="about-image-large">
-                    <img src="leoUN.webp"/>
+                    <img src="/images/leoUN.webp" alt="Anak-anak Yayasan Kasih Sayang belajar bersama"/>
                 </div>
                 <div class="about-text">
                     <h3>Misi Kami</h3>
@@ -81,23 +82,22 @@
             <h2 class="cta-title">Kami Mungkin Tak Sedarah, Tapi Lebih Dari Saudara</h2>
             <div class="cta-images">
                 <div class="cta-image">
-                    <div class="image-placeholder">📚</div>
+                    <img src="/images/cta-1.jpg" alt="Kegiatan bersama anak-anak yayasan">
                 </div>
                 <div class="cta-image">
-                    <div class="image-placeholder">🌱</div>
+                    <img src="/images/cta-2.jpg" alt="Relawan yayasan membantu">
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <!-- Standard footer used across the site -->
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
                     <div class="logo">
-                        <div class="logo-icon">🏠</div>
+                        <img src="/images/logo.png" alt="Logo Yayasan Kasih Sayang" class="logo-image">
                         <span class="logo-text">Yayasan Kasih Sayang</span>
                     </div>
                     <p>Mengemban Amanah, Menebar Kasih Sayang</p>
@@ -105,7 +105,7 @@
                 <div class="footer-section">
                     <h4>Navigasi</h4>
                     <ul class="footer-links">
-                        <li><a href="/homepage">Beranda</a></li>
+                        <li><a href="/">Beranda</a></li>
                         <li><a href="/about">Tentang Kami</a></li>
                         <li><a href="/kabar">Kabar</a></li>
                         <li><a href="/keluargaKami">Keluarga Kami</a></li>
@@ -115,14 +115,23 @@
                 <div class="footer-section">
                     <h4>Kontak</h4>
                     <ul class="footer-links">
-                        <li>Email: info@yayasan.com</li>
-                        <li>Telepon: +62 123 456 789</li>
-                        <li>Alamat: Jakarta, Indonesia</li>
+                        <li>Email: info@yayasankasihsayang.org</li>
+                        <li>Telepon: +62 21 1234 5678</li>
+                        <li>Alamat: Jl. Kemanusiaan No. 123, Jakarta, Indonesia</li>
                     </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Sosial Media</h4>
+                    <div class="social-media">
+                        <a href="#" aria-label="Facebook"><img src="/images/facebook-icon.png" alt="Facebook"></a>
+                        <a href="#" aria-label="Instagram"><img src="/images/instagram-icon.png" alt="Instagram"></a>
+                        <a href="#" aria-label="YouTube"><img src="/images/youtube-icon.png" alt="YouTube"></a>
+                        <a href="#" aria-label="WhatsApp"><img src="/images/whatsapp-icon.png" alt="WhatsApp"></a>
+                    </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 Yayasan Kasih Sayang. All rights reserved.</p>
+                <p>&copy; 2024 Yayasan Kasih Sayang. Semua hak dilindungi.</p>
             </div>
         </div>
     </footer>
@@ -130,4 +139,3 @@
     <script src="/script.js"></script>
 </body>
 </html>
-

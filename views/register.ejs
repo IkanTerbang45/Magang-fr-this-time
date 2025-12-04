@@ -1,10 +1,12 @@
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>register - Sistem Event Muhammadiyah</title>
+  <title>Register - Sistem Event Muhammadiyah</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/base.css">
-  <link rel="stylesheet" href="/register.css">
+  <link rel="stylesheet" href="/register1.css">
 </head>
 <body>
 
@@ -15,11 +17,20 @@
     <form action="/register" method="POST">
         <input type="text" name="username" placeholder="Username" required minlength="3" maxlength="15">
         <input type="password" name="password" placeholder="Password" required>
+        <small class="password-hint">Password should be at least 8 characters</small>
 
         <button type="submit">Create User</button>
         <button type="reset">Clear</button>
         <button type="button" onclick="window.location.href='/'">Back</button>
     </form>
+
+    <script>
+        // Add Font Awesome icons if CDN is available
+        document.addEventListener('DOMContentLoaded', function() {
+            // This is already handled by CSS pseudo-elements
+            // Add any additional JS functionality here
+        });
+    </script>
 
 </body>
 </html>

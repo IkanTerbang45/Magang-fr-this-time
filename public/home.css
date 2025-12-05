@@ -1,11 +1,33 @@
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.25rem;
+}
+.section-header .section-line {
+    width: 60px;
+    height: 4px;
+    background: #FA710E;
+}
+
+.section-header .section-label {
+    font-family: 'LTInternet-Bold';
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+
 /* ============================================
    HERO SECTION dengan Background Gambar
    ============================================ */
 .hero {
     position: relative;
-    height: 600px;
-    overflow: hidden;
-}
+    height: 720px;  
+    overflow: hidden;   
+}   
 
 .hero-bg {
     position: absolute;
@@ -39,23 +61,29 @@
 }
 
 .hero-title {
+    font-family: 'ElMessiri-SemiBold';
     font-size: 3rem;
-    font-weight: 800;
+    font-weight: 80 0;
     line-height: 1.2;
     margin-bottom: 2rem;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
+.hero-title-emphasis {
+    color: #ff6600;
+}
+
 .btn-primary {
-    background-color: #ff6600;
+    background: linear-gradient(135deg, #F73E03 0%, #FA710E 52%, #F89117 94%);
     color: white;
     border: none;
     padding: 15px 40px;
     font-size: 1.1rem;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 90px;
     cursor: pointer;
     transition: all 0.3s ease;
+    font-family: 'LTInternet-Bold';
 }
 
 .btn-primary:hover {
@@ -77,52 +105,73 @@
     grid-template-columns: 1fr 1fr;
     gap: 60px;
     align-items: center;
-    margin-bottom: 80px;
+    margin-bottom: 80px;    
 }
 
 .about-grid-reverse {
     direction: rtl;
 }
 
-.about-grid-reverse > * {
+.about-grid > * {
     direction: ltr;
 }
 
 .about-text h2, .about-text h3 {
-    color: #1d3557;
+    color: #000000;
     margin-bottom: 20px;
     font-size: 2.2rem;
 }
 
-.about-text h3 {
-    font-size: 1.8rem;
-}
 
 .about-text p {
-    color: #555;
-    line-height: 1.7;
+    font-family: 'LTInternet-Regular';
+    line-height: 28px;
+    letter-spacing: -0.4px;
     margin-bottom: 15px;
-    font-size: 1.05rem;
+    font-size: 20px;
+    color: #000000;
+    text-transform: capitalize;
+}
+
+.about-text p::first-letter {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #ff6600;
 }
 
 .about-image img, .about-image-large img {
     width: 100%;
-    height: 400px;
-    object-fit: cover;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    height: 100%;
+
+
 }
 
-.about-image-large img {
-    height: 500px;
+.btn-about {
+    background: linear-gradient(135deg, #F73E03 0%, #FA710E 52%, #F89117 94%);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 90px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'LTInternet-Bold';
 }
+
+.btn-about:hover {
+    background-color: #e55a00;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
 
 /* ============================================
    STATISTICS SECTION
    ============================================ */
 .stats-section {
-    padding: 60px 0;
-    background: linear-gradient(135deg, #fff8f2 0%, #fff2e8 100%);
+    padding: -20px 0;
+    background: white;
 }
 
 .stats-grid {
@@ -130,31 +179,46 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 40px;
     text-align: center;
+    align-items: center;
+    max-width: 980px;
+    margin: 0 auto;
 }
 
 .stat-card {
-    padding: 30px;
-    background: white;
+    padding: 0;
+    background: transparent;
     border-radius: 12px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
 .stat-icon {
-    font-size: 3rem;
-    margin-bottom: 15px;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #ff6600;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    margin: 0 auto 18px auto;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
 }
 
 .stat-number {
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: #ff6600;
-    margin-bottom: 10px;
+    font-size: 64px;
+    font-weight: 700;
+    color: #000000;
+    margin: 32px 0 -10px 0;
+    font-family: 'ElMessiri-Semibold';
+    letter-spacing: -0.3px;
 }
 
 .stat-label {
-    font-size: 1.1rem;
-    color: #555;
-    font-weight: 600;
+    font-family: 'LTInternet-Regular';
+    font-size: 24px;
+    color: #000000;
+    font-weight: normal;
+    line-height: 22px;
 }
 
 /* ============================================

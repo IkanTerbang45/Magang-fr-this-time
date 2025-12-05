@@ -17,7 +17,7 @@
 }
 
 @font-face {
-    font-family: 'ElMessiri';
+    font-family: 'ElMessiri-Medium';
     src: url('/Resources/ElMessiri-Medium.woff') format('woff');
     font-weight: 500;
     font-style: normal;
@@ -25,7 +25,7 @@
 }
 
 @font-face {
-    font-family: 'ElMessiri';
+    font-family: 'ElMessiri-SemiBold';
     src: url('/Resources/ElMessiri-SemiBold.woff') format('woff');
     font-weight: 600;
     font-style: normal;
@@ -33,7 +33,7 @@
 }
 
 @font-face {
-    font-family: 'ElMessiri';
+    font-family: 'ElMessiri-Bold';
     src: url('/Resources/ElMessiri-Bold.woff') format('woff');
     font-weight: 700;
     font-style: normal;
@@ -41,7 +41,7 @@
 }
 
 @font-face {
-    font-family: 'LTInternet';
+    font-family: 'LTInternet-Regular';
     src: url('/Resources/LTInternet-Regular.ttf') format('truetype');
     font-weight: 400;
     font-style: normal;
@@ -49,7 +49,7 @@
 }
 
 @font-face {
-    font-family: 'LTInternet';
+    font-family: 'LTInternet-Bold';
     src: url('/Resources/LTInternet-Bold.ttf') format('truetype');
     font-weight: 700;
     font-style: normal;

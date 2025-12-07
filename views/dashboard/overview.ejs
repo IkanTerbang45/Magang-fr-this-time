@@ -27,6 +27,12 @@
             <a href="/dashboard/tambah-berita" class="sidebar-item" onclick="showSection('tambahberita', event)">
                   Tambah Berita
             </a>
+            <a href="/dashboard/tambah-data" class="sidebar-item" onclick="showSection('manageberita', event)">
+                  Tambah Data Anak Asuh/Pengurus
+            </a>
+            <a href="/dashboard/data-donasi" class="sidebar-item" onclick="showSection('manageberita', event)">
+                  Tambah Data Donasi
+            </a>
             </nav>
         </aside>
 
@@ -45,28 +51,28 @@
                         <div class="stat-icon" style="background: #4CAF50;">📰</div>
                         <div class="stat-info">
                             <h3>Total Berita</h3>
-                            <p class="stat-number">124</p>
+                            <p class="stat-number"><%= postCount %></p>
                         </div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-icon" style="background: #2196F3;">👥</div>
                         <div class="stat-info">
                             <h3>Total User</h3>
-                            <p class="stat-number">89</p>
+                            <p class="stat-number"><%= userCount %></p>
                         </div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-icon" style="background: #FF9800;">💰</div>
                         <div class="stat-info">
                             <h3>Total Donasi</h3>
-                            <p class="stat-number">Rp 45.2M</p>
+                            <p class="stat-number"><%= donationCount %></p>
                         </div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-icon" style="background: #9C27B0;">👨‍👩‍👧‍👦</div>
                         <div class="stat-info">
                             <h3>Anak Asuh</h3>
-                            <p class="stat-number">156</p>
+                            <p class="stat-number"><%= childrenCount %></p>
                         </div>
                     </div>
                 </div>
@@ -75,8 +81,19 @@
                 <div class="content-card">
                     <h2>Aktivitas Terbaru</h2>
                     <div class="activity-list">
-                        <div class="activity-item">
-                        </div>
+                        <% if (typeof adminLogs !== 'undefined' && adminLogs.length) { %>
+                            <% adminLogs.forEach(function(log) { %>
+                                <div class="activity-item">
+                                    <div class="activity-meta">
+                                        <strong><%= log.AdminUsername %></strong>
+                                        <span> — <%= log.SubAction %> <%= log.Action %></span>
+                                    </div>
+                                    <div class="activity-date"><%= new Date(log.ActionDate).toLocaleString('id-ID') %></div>
+                                </div>
+                            <% }) %>
+                        <% } else { %>
+                            <div class="activity-item">Belum ada aktivitas.</div>
+                        <% } %>
                     </div>
                 </div>
             </section>

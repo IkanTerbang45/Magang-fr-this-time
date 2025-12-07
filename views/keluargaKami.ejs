@@ -25,6 +25,7 @@
           <div class="keluarga-photo"><img src="/photo/pengasuh/<%= post.ID %>" alt="<%= post.Name %>"/></div>
           <h3 class="keluarga-name profile-name"><%= post.Name %></h3>
           <p class="keluarga-role profile-role"><%= post.Position %></p>
+          <a href="/single-pengasuh/<%= post.ID %>" class="keluarga-link">Lihat Profil →</a>
         </div>
         <% }) %>
       </div>
@@ -43,6 +44,7 @@
           <div class="keluarga-photo"><img src="/photo/anak/<%= post.ID %>" alt="<%= post.Name %>"/></div>
           <h3 class="keluarga-name profile-name"><%= post.Name %></h3>
           <p class="keluarga-role profile-role"><%= post.School %></p>
+          <a href="/single-anak/<%= post.ID %>" class="keluarga-link">Lihat Profil →</a>
         </div>
         <% }) %>
       </div>

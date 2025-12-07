@@ -242,6 +242,9 @@ header nav {
 
 .sidebar-nav {
     padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .sidebar-item {
@@ -253,6 +256,8 @@ header nav {
     text-decoration: none;
     transition: all 0.3s;
     border-left: 3px solid transparent;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .sidebar-item:hover {

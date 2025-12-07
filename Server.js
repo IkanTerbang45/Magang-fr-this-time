@@ -89,6 +89,29 @@ const CreateTables = db.transaction(() => {
         )
     `).run();
 
+    db.prepare(`
+        CREATE TABLE IF NOT EXISTS PostComments(
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            PostID INTEGER NOT NULL,
+            CommenterUsername TEXT NOT NULL,
+            CommentText TEXT NOT NULL,
+            CommentDate TEXT NOT NULL,
+            FOREIGN KEY (PostID) REFERENCES Posts(ID),
+            FOREIGN KEY (CommenterUsername) REFERENCES Users(Username)
+        )
+    `).run();
+
+    db.prepare(`   
+        CREATE TABLE IF NOT EXISTS AdminLogs(
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            AdminUsername TEXT NOT NULL,
+            Action TEXT CHECK(Action IN('Kabar', 'Donasi', 'Keluarga', 'Undefined')) NOT NULL DEFAULT 'Undefined',
+            SubAction TEXT CHECK(SubAction IN('Tambah', 'Edit', 'Hapus', 'Undefined')) NOT NULL DEFAULT 'Undefined',
+            ActionDate TEXT NOT NULL,
+            FOREIGN KEY (AdminUsername) REFERENCES Users(Username)
+        )
+    `).run();
+
 })
     
 
@@ -111,6 +134,24 @@ ensureColumn('Posts', 'UpdateDate', 'UpdateDate TEXT')
 ensureColumn('Posts', 'Updater', 'Updater STRING')
 ensureColumn('Donations', 'DonorUserID', 'DonorUserID INTEGER')
 //DB Setup Ends Here
+// Admin logging helper
+function addAdminLog(adminUsername, action = 'Undefined', subaction = 'Undefined') {
+    try {
+        const allowedActions = ['Kabar', 'Donasi', 'Keluarga', 'Undefined']
+        const allowedSubactions = ['Tambah', 'Edit', 'Hapus', 'Undefined']
+
+        const safeAction = allowedActions.includes(action) ? action : 'Undefined'
+        const safeSubaction = allowedSubactions.includes(subaction) ? subaction : 'Undefined'
+
+        const InsertLog = db.prepare(`
+            INSERT INTO AdminLogs (AdminUsername, Action, SubAction, ActionDate)
+            VALUES (?, ?, ?, ?)
+        `)
+        InsertLog.run(adminUsername || 'Unknown', safeAction, safeSubaction, new Date().toISOString())
+    } catch (e) {
+        console.error('Failed to write AdminLog:', e)
+    }
+}
 app.set("view engine", "ejs")
 // Disable view caching in non-production so edits show immediately
 app.set('view cache', process.env.NODE_ENV === 'production')
@@ -189,7 +230,33 @@ app.get("/contact-us", (req, res) => {
 // userprofile route will be defined after `isLoggedIn` middleware is declared
 
 app.get("/dashboard/overview", (req, res) => {
-    res.render("dashboard/overview")
+    try {
+        const GetDonationCount = db.prepare("SELECT COUNT(*) as count FROM Donations")
+        const donationCountResult = GetDonationCount.get()
+        const donationCount = donationCountResult ? donationCountResult.count : 0
+
+        const GetPostCount = db.prepare("SELECT COUNT(*) as count FROM Posts")
+        const postCountResult = GetPostCount.get()
+        const postCount = postCountResult ? postCountResult.count : 0
+
+        const GetUserCount = db.prepare("SELECT COUNT(*) as count FROM Users")
+        const userCountResult = GetUserCount.get()
+        const userCount = userCountResult ? userCountResult.count : 0
+
+        const GetChildrenCount = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak")
+        const childrenCountResult = GetChildrenCount.get()
+        const childrenCount = childrenCountResult ? childrenCountResult.count : 0
+
+        // Fetch recent admin logs to show in the Overview -> Recent Activity
+        const GetAdminLogs = db.prepare("SELECT * FROM AdminLogs ORDER BY ActionDate DESC LIMIT 10")
+        const adminLogs = GetAdminLogs.all() || []
+
+        return res.render("dashboard/overview", { donationCount, postCount, userCount, childrenCount, adminLogs })
+
+    } catch (err) {
+        console.error("Error loading dashboard overview:", err)
+        return res.render("dashboard/overview", { donationCount: 0, postCount: 0, userCount: 0, childrenCount: 0, adminLogs: [] })
+    }
 })
 
 // User profile route will be declared after middleware definitions
@@ -302,6 +369,8 @@ app.post("/dashboard/tambah-data", isAdmin, upload.single('photo'), (req, res) =
             )
         }
 
+        // Log admin action: added family data (anak or pengasuh)
+        try { addAdminLog(req.user && req.user.username, 'Keluarga', 'Tambah') } catch (e) { /* ignore */ }
         res.redirect("/keluargaKami")
     } catch (err) {
         console.error("Database error:", err)
@@ -383,8 +452,37 @@ app.get("/Kabar/:id", (req, res) => {
     if (!Post) {
         return res.redirect("/kabar")
     }
+    // Fetch comments for this post
+    const GetComments = db.prepare("SELECT * FROM PostComments WHERE PostID = ? ORDER BY CommentDate ASC")
+    const Comments = GetComments.all(req.params.id)
 
-    res.render("single-kabar", {Post})
+    res.render("single-kabar", { Post, Comments })
+})
+
+// Handle posting a new comment (requires login)
+app.post('/Kabar/:id/comment', isLoggedIn, (req, res) => {
+    try {
+        const commentText = (req.body.comment || '').toString()
+        if (!commentText.trim()) {
+            return res.redirect(`/Kabar/${req.params.id}`)
+        }
+
+        // Sanitize comment to plain text (no tags allowed)
+        const safeComment = SanitizeHTML(commentText.trim(), { allowedTags: [], allowedAttributes: {} })
+
+        const InsertComment = db.prepare(`
+            INSERT INTO PostComments (PostID, CommenterUsername, CommentText, CommentDate)
+            VALUES (?, ?, ?, ?)
+        `)
+
+        InsertComment.run(req.params.id, req.user.username, safeComment, new Date().toISOString())
+
+        // Redirect back to the post and jump to comments
+        return res.redirect(`/Kabar/${req.params.id}#comments`)
+    } catch (err) {
+        console.error('Error saving comment:', err)
+        return res.redirect(`/Kabar/${req.params.id}`)
+    }
 })
 
 function postValidation(req) {
@@ -436,9 +534,7 @@ app.post("/dashboard/tambah-berita", isAdmin, (req, res) => {
         req.user.username
     )
 
-    const LookUpPostStatement = db.prepare("SELECT * FROM Posts WHERE ROWID = ?")
-    const NewPost = LookUpPostStatement.get(result.lastInsertRowid)
-    res.redirect(`/Kabar/${NewPost.ID}`) //Redirect to the newly created post
+    
 })
 
 app.get("/edit-kabar/:id", isAdmin, (req, res) => {
@@ -489,11 +585,48 @@ app.post("/edit-kabar/:id", isAdmin, (req, res) => {
             req.params.id
         )
 
+        try { addAdminLog(req.user && req.user.username, 'Kabar', 'Edit') } catch (e) { /* ignore */ }
         res.redirect(`/Kabar/${req.params.id}`)
     } catch (err) {
         console.error("Database error:", err)
         errors.push("Terjadi kesalahan saat memperbarui berita.")
         res.render("dashboard/edit-kabar", { errors, Post })
+    }
+})
+
+
+// Delete post (and its comments). Allowed for the original poster or an admin.
+app.post('/delete-kabar/:id', isLoggedIn, (req, res) => {
+    try {
+        const LookUpPostStatement = db.prepare("SELECT * FROM Posts WHERE ID = ?")
+        const Post = LookUpPostStatement.get(req.params.id)
+
+        if (!Post) {
+            return res.redirect('/kabar')
+        }
+
+        // Only allow deletion by the poster or by an admin
+        if (Post.Poster !== req.user.username && String(req.user.isadmin || '').toUpperCase() !== 'YES') {
+            return res.redirect('/kabar')
+        }
+
+        const DeleteComments = db.prepare("DELETE FROM PostComments WHERE PostID = ?")
+        const DeletePost = db.prepare("DELETE FROM Posts WHERE ID = ?")
+
+        // Use a transaction to ensure both deletes apply together
+        const runDelete = db.transaction((id) => {
+            DeleteComments.run(id)
+            DeletePost.run(id)
+        })
+
+        runDelete(req.params.id)
+
+        try { addAdminLog(req.user && req.user.username, 'Kabar', 'Hapus') } catch (e) { /* ignore */ }
+
+        return res.redirect('/kabar')
+    } catch (err) {
+        console.error('Error deleting post:', err)
+        return res.redirect(`/Kabar/${req.params.id}`)
     }
 })
 
@@ -591,6 +724,8 @@ app.post('/dashboard/data-donasi', isAdmin, upload.single('photo'), (req, res) =
             photoBuffer
         );
 
+        try { addAdminLog(req.user && req.user.username, 'Donasi', 'Tambah') } catch (e) { /* ignore */ }
+
         // Redirect back with a success flag
         return res.redirect('/dashboard/overview?donation=success');
     } catch (err) {
@@ -605,6 +740,7 @@ app.get("/keluargaKami", (req, res) => {
     const Fetch10Pengasuh = db.prepare("SELECT * FROM BiodataPengasuh ORDER BY ID DESC LIMIT 10")
     const AnakList = Fetch10Anak.all()
     const PengasuhList = Fetch10Pengasuh.all()
+    
     res.render("keluargaKami", { AnakList, PengasuhList })
 })
 
@@ -630,6 +766,20 @@ app.get("/photo/pengasuh/:id", (req, res) => {
     
     res.setHeader('Content-Type', 'image/jpeg')
     res.send(result.PHOTO)
+})
+
+app.get("/single-anak/:id", (req, res) => {
+    const GetChildStatement = db.prepare("SELECT * FROM BiodataAnak WHERE ID = ?")
+    const Child = GetChildStatement.get(req.params.id)
+    if (!Child) return res.status(404).send("Child not found")
+    res.render("single-anak", { Child })
+})
+
+app.get("/single-pengasuh/:id", (req, res) => {
+    const GetCaretakerStatement = db.prepare("SELECT * FROM BiodataPengasuh WHERE ID = ?")
+    const Caretaker = GetCaretakerStatement.get(req.params.id)
+    if (!Caretaker) return res.status(404).send("Caretaker not found")
+    res.render("single-pengasuh", { Caretaker })
 })
 
 app.get("/login", (req, res) => {

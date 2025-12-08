@@ -25,7 +25,7 @@
    ============================================ */
 .hero {
     position: relative;
-    height: 720px;  
+    height: 500px;  
     overflow: hidden;   
 }   
 
@@ -51,6 +51,7 @@
     height: 100%;
     display: flex;
     align-items: center;
+    justify-content: center;
     background: rgba(0, 0, 0, 0.5); /* Overlay gelap untuk kontras teks */
 }
 
@@ -58,6 +59,37 @@
     max-width: 800px;
     color: white;
     text-align: center;
+}
+
+.hero-logo-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.hero-logo {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.hero-organization-name {
+    font-family: 'ElMessiri-SemiBold';
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    margin: 0;
+}
+
+.hero-tagline {
+    font-family: 'LTInternet-Regular';
+    font-size: 1.1rem;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    margin: 0;
 }
 
 .hero-title {

@@ -10,29 +10,31 @@
 <body class="login-body">
   <!-- views/login.ejs - Admin login template -->
 
-  <div class="login-container">
+ <div class="login-container">
     <h1>Login</h1>
+
     <form action="/login" method="POST">
       <% errors.forEach(function(error) { %>
       <p class="notice"><%= error %></p>
       <% }) %>
 
-        <label for="username"><small>Username</small></label>
-        <input type="text" id="username" name="username" autocomplete="off" placeholder="Username" required>
+      <label for="username"><small>Username</small></label>
+      <input type="text" id="username" name="username" autocomplete="off" placeholder="Username" required>
 
-        <label for="password"><small>Password</small></label>
-        <input type="password" id="password" name="password" placeholder="Password" autocomplete="off" required>
+      <label for="password"><small>Password</small></label>
+      <input type="password" id="password" name="password" placeholder="Password" autocomplete="off" required>
 
-        <button type="submit">Login</button>
-        <button type="reset">Clear</button>
-        <button type="button" onclick="window.location.href='/'">Back</button>
+      <button type="submit">Login</button>
+      <button type="reset">Clear</button>
+      <button type="button" onclick="window.location.href='/'">Back</button>
     </form>
-    <p id="loginMessage"></p>
 
-  </div>
-  <p style="text-align: center; margin-top: 20px;">
-    <a href="/register">Belum Punya Akun?</a>
-  </p>
+    <!-- PINDAH ke sini biar rapi -->
+    <p class="login-link">
+      <a href="/register">Belum Punya Akun?</a>
+    </p>
+</div>
+
   
 </body>
 </html>

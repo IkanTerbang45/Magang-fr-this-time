@@ -10,8 +10,7 @@
 </head>
 <body>
 
-    <!-- views/register.ejs - Simple admin registration form -->
-
+  <div class="register-container">
     <h2>Buat Akun</h2>
 
     <form action="/register" method="POST">
@@ -21,20 +20,15 @@
 
         <button type="submit">Create User</button>
         <button type="reset">Clear</button>
+        <p class="bottom-link">
+          <a href="/login">Sudah Punya Akun?</a>
+        </p>
         <button type="button" onclick="window.location.href='/'">Back</button>
     </form>
 
-    <p style="text-align: center; margin-top: 20px;">
-    <a href="/login">Sudah Punya Akun?  </a>
-    </p>
-
-    <script>
-        // Add Font Awesome icons if CDN is available
-        document.addEventListener('DOMContentLoaded', function() {
-            // This is already handled by CSS pseudo-elements
-            // Add any additional JS functionality here
-        });
-    </script>
+    <p class="footer-text">Sistem Event Muhammadiyah - Admin Registration</p>
+  </div>
 
 </body>
+
 </html>

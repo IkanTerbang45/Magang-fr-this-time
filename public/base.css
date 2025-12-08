@@ -499,9 +499,10 @@ nav {
 
 .footer-content {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 40px;
+    grid-template-columns: 2fr 1.5fr 1.5fr 1.5fr;
+    gap: 60px;
     margin-bottom: 40px;
+    padding: 0 40px;
 }
 
 .footer-section h4 {
@@ -559,12 +560,37 @@ nav {
     color: white;
 }
 
+.footer .logo p {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: white;
+    margin: 5px 0 0 0;
+}
+
 .footer .social-media {
     display: flex;
     flex-direction: column;
     gap: 12px;
     margin-top: 10px;
     align-items: flex-start;
+    list-style: none;
+    padding: 0;
+}
+
+.footer .social-media li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.footer .social-media a {
+    color: white;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+}
+
+.footer .social-media a:hover {
+    opacity: 0.8;
 }
 
 .footer .social-media img {

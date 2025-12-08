@@ -273,9 +273,43 @@ form {
 .error-message.show {
     display: block;
     animation: fadeIn 0.3s ease-out;
+
 }
 
 @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
+}
+
+.login-container::after {
+    content: 'Sistem Event Muhammadiyah';
+    position: absolute;
+    bottom: 15px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #777;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.register-container {
+    width: 380px;
+    margin: 60px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+.bottom-link {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 15px;
+}
+
+.bottom-link a {
+    color: #333;
+    text-decoration: none;
 }

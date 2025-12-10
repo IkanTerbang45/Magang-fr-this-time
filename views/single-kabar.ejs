@@ -5,183 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= Post.Title %></title>
  
-    <style>
-        /* Reset & layout */
-        * { box-sizing: border-box; }
-        html,body { height: 100%; }
-        body {
-            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-            background: linear-gradient(180deg,#fbfbfd 0%, #f2f5ff 100%);
-            padding: 36px 20px;
-            color: #222;
-        }
-
-        .container {
-            max-width: 920px;
-            margin: 0 auto;
-            background: linear-gradient(180deg, rgba(255,255,255,0.95), #ffffff);
-            padding: 34px 36px 40px;
-            border-radius: 12px;
-            box-shadow: 0 18px 40px rgba(35,31,32,0.06);
-            position: relative;
-            overflow: visible;
-        }
-
-        /* Decorative header accent */
-        .container::before {
-            content: "";
-            position: absolute;
-            left: -40px;
-            top: -48px;
-            width: 140px;
-            height: 140px;
-            background: radial-gradient(circle at 30% 30%, #fff0d9 0%, #ffe6cc 35%, rgba(255,106,0,0.18) 100%);
-            border-radius: 50%;
-            filter: blur(8px);
-            z-index: 0;
-        }
-
-        .post-header {
-            margin-bottom: 26px;
-            padding-bottom: 8px;
-            border-bottom: none;
-            position: relative;
-            z-index: 2;
-        }
-
-        h1 {
-            color: #b84a00; /* deep orange */
-            margin: 0 0 8px 0;
-            font-size: 34px;
-            line-height: 1.03;
-            letter-spacing: -0.2px;
-            font-weight: 800;
-        }
-
-        .post-meta {
-            color: #7a7a8c;
-            font-size: 13px;
-            margin-bottom: 8px;
-        }
-
-        .category-pill {
-            display: inline-block;
-            background: linear-gradient(90deg,#ffffff,#ffffff 100%);
-            color: #dd9f42;
-            padding: 8px 12px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 13px;
-            box-shadow: 0 6px 18px rgba(255,106,0,0.08);
-        }
-
-        .post-content {
-            color: #2b2b34;
-            line-height: 1.75;
-            font-size: 17px;
-            margin-top: 18px;
-        }
-
-        /* Make images inside content responsive and rounded */
-        .post-content img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 8px;
-            display: block;
-            margin: 14px 0;
-        }
-
-        /* Accent blockquotes and code */
-        .post-content blockquote {
-            border-left: 4px solid rgba(255,106,0,0.12);
-            padding: 12px 16px;
-            background: linear-gradient(180deg, rgba(248, 248, 248, 0.8),rgba(232, 232, 232, 0.6));
-            border-radius: 6px;
-            color: #4b3b6b;
-        }
-
-        .post-content code {
-            background: #f9f9f9;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', monospace;
-        }
-
-        .back-link {
-            margin-top: 28px;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            color: rgb(255, 255, 255);
-            background: var(--gradient-red-orange-yellow);
-            padding: 10px 14px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-weight: 700;
-            box-shadow: 0 10px 28px rgba(255,106,0,0.14);
-        }
-
-        .back-link svg { transform: translateX(-2px); }
-
-        .back-link:hover {
-            transform: translateY(-2px);
-        }
-
-        @media (max-width: 760px) {
-            .container { padding: 22px; }
-            h1 { font-size: 26px; }
-            .post-content { font-size: 15px; }
-        }
-
-        /* Ensure buttons and back-link anchors render consistently
-           and avoid showing empty white rounded boxes. */
-        .back-link,
-        button,
-        .back-link[role],
-        form button,
-        input[type="submit"] {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            border: none;
-            color: #ffffff !important;
-            background: linear-gradient(90deg,#ff8a00,#ffb347) !important;
-            padding: 8px 12px;
-            border-radius: 8px;
-            text-decoration: none !important;
-            font-weight: 700;
-            box-shadow: 0 10px 28px rgba(255,106,0,0.14);
-            cursor: pointer;
-        }
-
-        /* Lighter variant used for the "Refresh" style in this page */
-        a.back-link[style*="ffd6a3"],
-        a.back-link[style*="fff0d9"] {
-            background: linear-gradient(90deg,#ffd6a3,#fff0d9) !important;
-            color: #b84a00 !important;
-            box-shadow: none !important;
-        }
-
-        /* Ensure delete button stays red when inline-styled */
-        button[style*="#ff4d4d"] {
-            background: #ff4d4d !important;
-            color: #fff !important;
-            box-shadow: 0 8px 22px rgba(255,77,77,0.12) !important;
-        }
-
-        /* Hide any truly empty inline elements that might appear
-           (prevents blank rounded boxes if an element has no content). */
-        .container *:empty {
-            display: none !important;
-        }
-    </style>
+    <link rel="stylesheet" href="single-kabar.css">
 </head>
 
 <body>
     <div class="container">
         <div class="post-header">
             <h1><%= Post.Title %></h1>
+           
             <div class="post-meta">
                 <p> 
                     <% const postDateObj = new Date(Post.PostDate);
@@ -206,6 +37,23 @@
                 <span class="category-pill"><%= Post.Category %></span>
             </div>
         </div>
+
+        <% if (Post.Thumbnail) { %>
+            <% 
+                // Server-side: convert Buffer (BLOB) to base64 data URI for <img src>
+                // Detect basic mime type by magic bytes (jpeg/png/gif fallback to jpeg)
+                let mime = 'image/jpeg';
+                if (Post.Thumbnail && Post.Thumbnail.length >= 2) {
+                    if (Post.Thumbnail[0] === 0x89 && Post.Thumbnail[1] === 0x50) mime = 'image/png';
+                    else if (Post.Thumbnail[0] === 0x47) mime = 'image/gif';
+                    else if (Post.Thumbnail[0] === 0xFF && Post.Thumbnail[1] === 0xD8) mime = 'image/jpeg';
+                }
+                const base64 = Buffer.isBuffer(Post.Thumbnail) ? Post.Thumbnail.toString('base64') : Buffer.from(Post.Thumbnail, 'binary').toString('base64');
+            %>
+            <div style="margin:14px 0;">
+                <img src="data:<%= mime %>;base64,<%= base64 %>" alt="thumbnail" style="width:100%;max-height:420px;object-fit:cover;border-radius:8px;" />
+            </div>
+        <% } %>
         
         <div class="post-content">
             <%- Post.Content %>

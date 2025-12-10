@@ -496,45 +496,103 @@ function postValidation(req) {
         errors.push("Isi berita wajib diisi.")
     }
 
-    //Sanitize HTML
-    req.body.judul = SanitizeHTML(req.body.judul.trim(), {
-        allowedTags: [],
-        allowedAttributes: {}
-    })
-
-    req.body.isi = SanitizeHTML(req.body.isi.trim(), {
-        allowedTags: ['b', 'i', 'em', 'strong', 'a', 'p', 'ul', 'ol', 'li', 'br'],
-        allowedAttributes: {}
-    })
+    // Sanitize title (strip tags)
+    req.body.judul = SanitizeHTML(req.body.judul.trim(), { allowedTags: [], allowedAttributes: {} })
+    
+        // Allow a small safe subset of tags including underline, span(font-size), and img.
+        // Images are allowed but their `src` is validated in transformTags to only permit
+        // data:image/* and http(s) sources.
+        req.body.isi = SanitizeHTML(req.body.isi.trim(), {
+            allowedTags: ['b', 'i', 'em', 'strong', 'a', 'p', 'ul', 'ol', 'li', 'br', 'u', 'span', 'img'],
+            allowedAttributes: {
+                'a': ['href', 'target', 'rel'],
+                'span': ['style'],
+                'img': ['src', 'alt', 'style']
+            },
+            allowedStyles: {
+                'span': {
+                    // allow only font-size values with px, em, rem or %
+                    'font-size': [/^\d+(?:px|em|rem|%)$/]
+                },
+                'img': {
+                    // allow width/height if specified explicitly
+                    'width': [/^\d+(?:px|%)?$/],
+                    'height': [/^\d+(?:px|%)?$/]
+                }
+            },
+            // Allow data: URIs for image src attributes so inline base64 images survive.
+            allowedSchemes: ['http', 'https', 'data'],
+            allowedSchemesAppliedToAttributes: ['src', 'href', 'cite'],
+            transformTags: {
+                'a': function(tagName, attribs) {
+                    // ensure href is safe-ish; if not present keep anchor but remove href
+                    if (attribs && attribs.href && !attribs.href.match(/^https?:\/\//)) {
+                        delete attribs.href
+                    }
+                    attribs.target = '_blank'
+                    attribs.rel = 'noopener noreferrer'
+                    return { tagName: 'a', attribs }
+                },
+                'img': function(tagName, attribs) {
+                    attribs = attribs || {}
+                    if (attribs.src) {
+                        // Allow data:image/* or http(s) urls. Otherwise strip src to avoid remote injection.
+                        if (!attribs.src.match(/^data:image\/[a-zA-Z0-9.+-]+;base64,/) && !attribs.src.match(/^https?:\/\//)) {
+                            delete attribs.src
+                        }
+                    }
+                    // add lazy loading attributes
+                    if (attribs.src) {
+                        attribs.loading = 'lazy'
+                        attribs.decoding = 'async'
+                    }
+                    return { tagName: 'img', attribs }
+                }
+            }
+        })
 
     return errors
 }
 
 
 
-app.post("/dashboard/tambah-berita", isAdmin, (req, res) => {
+app.post("/dashboard/tambah-berita", isAdmin, upload.single('thumbnail'), (req, res) => {
     const errors = postValidation(req)
 
     if (errors.length) {
         return res.render("dashboard/tambah-berita", {errors})
     }
 
-    //Save to DB
+    // Save to DB (thumbnail is optional; multer stores buffer)
     const InsertPostStatement = db.prepare("INSERT INTO Posts (Title, Content, Category, Thumbnail, PostDate, Poster) VALUES (?, ?, ?, ?, ?, ?)")
     // Set PostDate automatically (ISO 8601). Ignore any client-supplied tanggal.
     const postDate = new Date().toISOString();
 
+    const thumbnailBuffer = req.file ? req.file.buffer : null
+    // Debug: log whether content contains inline data URLs (helpful if images get stripped)
+    try {
+        const containsDataImage = typeof req.body.isi === 'string' && req.body.isi.indexOf('data:image') !== -1
+        console.log('/dashboard/tambah-berita content length:', typeof req.body.isi === 'string' ? req.body.isi.length : 0, 'contains data:image:', containsDataImage)
+    } catch (e) {
+        console.error('Failed to inspect post content for data:image', e)
+    }
 
     const result = InsertPostStatement.run(
         req.body.judul,
         req.body.isi,
         req.body.kategori,
-        req.body.Thumbnail,
+        thumbnailBuffer,
         postDate,
         req.user.username
     )
 
-    
+    try { addAdminLog(req.user && req.user.username, 'Kabar', 'Tambah') } catch (e) { /* ignore */ }
+
+    // Redirect to the new post if created, otherwise to the list page.
+    if (result && result.lastInsertRowid) {
+        return res.redirect(`/Kabar/${result.lastInsertRowid}`)
+    }
+    return res.redirect('/kabar')
 })
 
 app.get("/edit-kabar/:id", isAdmin, (req, res) => {
@@ -735,6 +793,79 @@ app.post('/dashboard/data-donasi', isAdmin, upload.single('photo'), (req, res) =
     }
 });
 
+// Get donation list (admin only)
+app.get('/dashboard/list-donasi', isAdmin, (req, res) => {
+    try {
+        const GetAllDonations = db.prepare("SELECT * FROM Donations ORDER BY DonationDate DESC");
+        const donations = GetAllDonations.all();
+
+        // Calculate stats
+        const GetTotalDonations = db.prepare("SELECT COUNT(*) as count FROM Donations");
+        const totalDonations = GetTotalDonations.get().count;
+
+        const GetTotalDonors = db.prepare("SELECT COUNT(DISTINCT DonorName) as count FROM Donations WHERE DonorName IS NOT NULL");
+        const totalDonors = GetTotalDonors.get().count;
+
+        const GetMonetaryDonations = db.prepare("SELECT COUNT(*) as count FROM Donations WHERE Category IN ('Transfer', 'Langsung')");
+        const monetaryDonations = GetMonetaryDonations.get().count;
+
+        res.render('dashboard/list-donasi', { 
+            donations, 
+            totalDonations, 
+            totalDonors, 
+            monetaryDonations 
+        });
+    } catch (err) {
+        console.error('Error fetching donations:', err);
+        return res.status(500).send('Terjadi kesalahan saat mengambil data donasi');
+    }
+});
+
+// Delete donation (admin only)
+app.delete('/dashboard/data-donasi/:id', isAdmin, (req, res) => {
+    try {
+        const { id } = req.params;
+        
+        // Verify donation exists
+        const GetDonation = db.prepare("SELECT * FROM Donations WHERE ID = ?");
+        const donation = GetDonation.get(id);
+
+        if (!donation) {
+            return res.status(404).json({ error: 'Donasi tidak ditemukan' });
+        }
+
+        // Delete the donation
+        const DeleteDonation = db.prepare("DELETE FROM Donations WHERE ID = ?");
+        DeleteDonation.run(id);
+
+        try { addAdminLog(req.user && req.user.username, 'Donasi', 'Hapus') } catch (e) { /* ignore */ }
+
+        return res.status(200).json({ success: true, message: 'Donasi berhasil dihapus' });
+    } catch (err) {
+        console.error('Error deleting donation:', err);
+        return res.status(500).json({ error: 'Terjadi kesalahan saat menghapus donasi' });
+    }
+});
+
+// Serve donation photos
+app.get('/photo/donation/:id', (req, res) => {
+    try {
+        const { id } = req.params;
+        const GetDonationPhoto = db.prepare("SELECT BuktiDonasi FROM Donations WHERE ID = ?");
+        const result = GetDonationPhoto.get(id);
+
+        if (!result || !result.BuktiDonasi) {
+            return res.status(404).send('Foto tidak ditemukan');
+        }
+
+        res.set('Content-Type', 'image/jpeg');
+        res.send(result.BuktiDonasi);
+    } catch (err) {
+        console.error('Error fetching donation photo:', err);
+        return res.status(500).send('Terjadi kesalahan saat mengambil foto');
+    }
+});
+
 app.get("/keluargaKami", (req, res) => {
     const Fetch10Anak = db.prepare("SELECT * FROM BiodataAnak ORDER BY ID DESC LIMIT 10")
     const Fetch10Pengasuh = db.prepare("SELECT * FROM BiodataPengasuh ORDER BY ID DESC LIMIT 10")
@@ -766,6 +897,30 @@ app.get("/photo/pengasuh/:id", (req, res) => {
     
     res.setHeader('Content-Type', 'image/jpeg')
     res.send(result.PHOTO)
+})
+// Serve post thumbnails (Posts.Thumbnail blobs)
+app.get('/photo/post/:id', (req, res) => {
+    try {
+        const stmt = db.prepare('SELECT Thumbnail FROM Posts WHERE ID = ?')
+        const result = stmt.get(req.params.id)
+        if (!result || !result.Thumbnail) return res.status(404).send('Thumbnail not found')
+
+        const raw = result.Thumbnail
+        const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(raw, 'binary')
+
+        let mime = 'image/jpeg'
+        if (buf.length >= 2) {
+            if (buf[0] === 0x89 && buf[1] === 0x50) mime = 'image/png'
+            else if (buf[0] === 0x47) mime = 'image/gif'
+            else if (buf[0] === 0xFF && buf[1] === 0xD8) mime = 'image/jpeg'
+        }
+
+        res.setHeader('Content-Type', mime)
+        res.send(buf)
+    } catch (err) {
+        console.error('Error serving post thumbnail:', err)
+        res.status(500).send('Internal Server Error')
+    }
 })
 
 app.get("/single-anak/:id", (req, res) => {

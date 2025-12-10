@@ -22,7 +22,11 @@
                    kabarPosts.forEach(post => { %>
                 <article class="news-card">
                     <div class="news-image">
-                        <div class="image-placeholder">👔</div>
+                        <% if (post.Thumbnail) { %>
+                            <img src="/photo/post/<%= post.ID %>" alt="thumbnail" style="width:100%;height:140px;object-fit:cover;border-radius:8px;display:block;" />
+                        <% } else { %>
+                            <div class="image-placeholder">👔</div>
+                        <% } %>
                     </div>
                     <div class="news-content">
                         <h3 class="news-title"><%= post.Title %></h3>
@@ -34,7 +38,8 @@
                     <%= weekday %>, <%= postDateObj.getDate()%> -
                     <%= postDateObj.getMonth() + 1 %> -
                     <%= postDateObj.getFullYear() %> By <%= post.Poster %></p>
-                        <p class="news-excerpt"><%= (post.Content || '').substring(0, 100) %>...</p>
+                        <% const excerpt = ((post.Content || '').replace(/<[^>]*>/g, '')).trim(); %>
+                        <p class="news-excerpt"><%= excerpt.length > 100 ? excerpt.substring(0,100) + '...' : excerpt %></p>
                         <a href="/Kabar/<%= post.ID %>" class="news-link">Baca Selengkapnya →</a>
                     </div>
                 </article>
@@ -55,11 +60,16 @@
                    artikelPosts.forEach(post => { %>
                 <article class="news-card">
                     <div class="news-image">
-                        <div class="image-placeholder">📝</div>
+                        <% if (post.Thumbnail) { %>
+                            <img src="/photo/post/<%= post.ID %>" alt="thumbnail" style="width:100%;height:140px;object-fit:cover;border-radius:8px;display:block;" />
+                        <% } else { %>
+                            <div class="image-placeholder">📝</div>
+                        <% } %>
                     </div>
                     <div class="news-content">
                         <h3 class="news-title"><%= post.Title %></h3>
-                        <p class="news-excerpt"><%= (post.Content || '').substring(0, 120) %>...</p>
+                        <% const excerpt = ((post.Content || '').replace(/<[^>]*>/g, '')).trim(); %>
+                        <p class="news-excerpt"><%= excerpt.length > 120 ? excerpt.substring(0,120) + '...' : excerpt %></p>
                         <a href="/Kabar/<%= post.ID %>" class="news-link">Baca Selengkapnya →</a>
                     </div>
                 </article>
@@ -102,11 +112,16 @@
                    lainnyaPosts.forEach(post => { %>
                 <article class="news-card">
                     <div class="news-image">
-                        <div class="image-placeholder">📌</div>
+                        <% if (post.Thumbnail) { %>
+                            <img src="/photo/post/<%= post.ID %>" alt="thumbnail" style="width:100%;height:140px;object-fit:cover;border-radius:8px;display:block;" />
+                        <% } else { %>
+                            <div class="image-placeholder">📌</div>
+                        <% } %>
                     </div>
                     <div class="news-content">
                         <h3 class="news-title"><%= post.Title %></h3>
-                        <p class="news-excerpt"><%= (post.Content || '').substring(0, 120) %>...</p>
+                        <% const excerpt = ((post.Content || '').replace(/<[^>]*>/g, '')).trim(); %>
+                        <p class="news-excerpt"><%= excerpt.length > 120 ? excerpt.substring(0,120) + '...' : excerpt %></p>
                         <a href="/Kabar/<%= post.ID %>" class="news-link">Baca Selengkapnya →</a>
                     </div>
                 </article>

@@ -42,7 +42,7 @@ body {
 }
 
 h1 {
-    color: #b84a00; /* deep orange */
+    color: #222222;
     margin: 0 0 8px 0;
     font-size: 34px;
     line-height: 1.03;
@@ -355,43 +355,6 @@ h1 {
     .btn {
         width: 100%;
     }
-}
-
-/* Ensure buttons and back-link anchors render consistently
-   and avoid showing empty white rounded boxes. */
-.back-link,
-button,
-.back-link[role],
-form button,
-input[type="submit"] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border: none;
-    color: #ffffff !important;
-    background: linear-gradient(90deg,#ff8a00,#ffb347) !important;
-    padding: 8px 12px;
-    border-radius: 8px;
-    text-decoration: none !important;
-    font-weight: 700;
-    box-shadow: 0 10px 28px rgba(255,106,0,0.14);
-    cursor: pointer;
-}
-
-/* Lighter variant used for the "Refresh" style in this page */
-a.back-link[style*="ffd6a3"],
-a.back-link[style*="fff0d9"] {
-    background: linear-gradient(90deg,#ffd6a3,#fff0d9) !important;
-    color: #b84a00 !important;
-    box-shadow: none !important;
-}
-
-/* Ensure delete button stays red when inline-styled */
-button[style*="#ff4d4d"] {
-    background: #ff4d4d !important;
-    color: #fff !important;
-    box-shadow: 0 8px 22px rgba(255,77,77,0.12) !important;
 }
 
 /* Hide any truly empty inline elements that might appear

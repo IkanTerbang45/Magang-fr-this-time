@@ -82,7 +82,7 @@
         </div>
     </section>
 
-    <!-- Media Section (driven by 'media' category) -->
+    <!-- Media Section (YouTube videos) -->
     <section class="video-section">
         <div class="container">
             <div class="section-header">
@@ -93,13 +93,16 @@
                    if (mediaPosts.length === 0) { %>
                     <p>Tidak ada konten media saat ini.</p>
                 <% } else {
-                   mediaPosts.forEach(post => { %>
+                   mediaPosts.forEach(video => { %>
                 <div class="video-card">
-                    <div class="video-thumbnail">
-                        <div class="video-play-icon">▶</div>
-                        <div class="image-placeholder video">🎥</div>
-                    </div>
-                    <h3 class="video-title"><%= post.Title %></h3>
+                    <a href="https://www.youtube.com/watch?v=<%= video.id %>" target="_blank" rel="noopener noreferrer" class="video-link">
+                        <div class="video-thumbnail">
+                            <img src="<%= video.thumbnail %>" alt="<%= video.title %>" class="video-thumbnail-img" />
+                            <div class="video-play-icon">▶</div>
+                        </div>
+                        <h3 class="video-title"><%= video.title %></h3>
+                        <p class="video-channel"><%= video.channelTitle %></p>
+                    </a>
                 </div>
                 <% }) } %>
             </div>

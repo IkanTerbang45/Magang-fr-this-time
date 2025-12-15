@@ -53,9 +53,9 @@
             <div class="form-group">
                 <label for="isi">Isi Berita</label>
                 <div class="toolbar" aria-hidden="false">
-                    <button type="button" onclick="formatWrap('<strong>','</strong>')" title="Bold"><strong>B</strong></button>
-                    <button type="button" onclick="formatWrap('<em>','</em>')" title="Italic"><em>I</em></button>
-                    <button type="button" onclick="formatWrap('<u>','</u>')" title="Underline"><span style="text-decoration:underline;">U</span></button>
+                    <button type="button" onclick="cmd('bold')"><b>B</b></button>
+                    <button type="button" onclick="cmd('italic')"><i>I</i></button>
+                    <button type="button" onclick="cmd('underline')"><u>U</u></button>
                     <label style="margin-left:6px;margin-right:6px;font-size:13px;color:#444">Size</label>
                     <select id="fontSize" onchange="applyFontSize()" title="Font size">
                         <option value="">Normal</option>
@@ -64,10 +64,16 @@
                         <option value="22px">X-Large</option>
                     </select>
                     <label style="margin-left:10px; font-size:13px; color:#444">Insert Image</label>
-                    <input id="inlineImage" type="file" accept="image/*" style="margin-left:6px" multiple />
+                    <input id="inlineImage" type="file" accept="image/*" />
                 </div>
                 <div id="inlinePreview" style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"></div>
-                <textarea id="isi" name="isi" placeholder="Masukkan isi berita" required></textarea>
+                <div id="editor"
+                contenteditable="true"
+                class="editor"
+                placeholder="Post's Content"></div>
+
+            <textarea id="isi" name="isi" hidden></textarea>
+
             </div>
 
             <div class="button-group">

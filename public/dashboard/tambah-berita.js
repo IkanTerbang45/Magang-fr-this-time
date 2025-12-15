@@ -1,3 +1,36 @@
+const inlineInput = document.getElementById('inlineImage');
+const editor = document.getElementById('editor');
+
+inlineInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    try {
+        const res = await fetch('/dashboard/upload-inline-image', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!res.ok) throw new Error('Upload failed');
+
+        const data = await res.json();
+
+        // Insert image at cursor
+        document.execCommand('insertImage', false, data.url);
+
+    } catch (err) {
+        alert('Image upload failed');
+        console.error(err);
+    }
+
+    // reset input
+    e.target.value = '';
+});
+
+
 function formatWrap(startTag, endTag) {
     const ta = document.getElementById('isi');
     const start = ta.selectionStart;
@@ -11,6 +44,16 @@ function formatWrap(startTag, endTag) {
     ta.selectionStart = start + startTag.length;
     ta.selectionEnd = start + startTag.length + selected.length;
 }
+
+function cmd(command) {
+    document.execCommand(command, false, null);
+}
+
+const form = document.querySelector('form');
+form.addEventListener('submit', () => {
+    document.getElementById('isi').value =
+        document.getElementById('editor').innerHTML;
+});
 
 function applyFontSize() {
     const size = document.getElementById('fontSize').value;
@@ -59,53 +102,6 @@ if (document.getElementById('thumbnail')) {
             preview.appendChild(img);
         };
         reader.readAsDataURL(file);
-    });
-}
-
-// Inline images preview and insertion
-if (document.getElementById('inlineImage')) {
-    document.getElementById('inlineImage').addEventListener('change', function (ev) {
-        const files = ev.target.files;
-        if (!files || !files.length) return;
-        const ta = document.getElementById('isi');
-        const start = ta.selectionStart || ta.value.length || 0;
-        const inlinePreview = document.getElementById('inlinePreview');
-        Array.from(files).forEach((file) => {
-            if (!file.type.startsWith('image/')) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const dataUrl = e.target.result;
-                const imgTag = `<img src="${dataUrl}" alt="inline-image" style="max-width:100%;height:auto;" />`;
-                // Insert into textarea value at cursor (for first file) or append for more
-                const before = ta.value.substring(0, start);
-                const after = ta.value.substring(start);
-                ta.value = before + imgTag + after;
-                // move cursor after inserted image for subsequent inserts
-                const newPos = before.length + imgTag.length;
-                ta.selectionStart = ta.selectionEnd = newPos;
-
-                // Create preview thumbnail
-                const thumb = document.createElement('img');
-                thumb.src = dataUrl;
-                thumb.style.width = '120px';
-                thumb.style.height = '80px';
-                thumb.style.objectFit = 'cover';
-                thumb.style.borderRadius = '6px';
-                thumb.style.cursor = 'pointer';
-                thumb.title = 'Click to insert again';
-                // clicking the preview will insert the image HTML at cursor
-                thumb.addEventListener('click', function () {
-                    const pos = ta.selectionStart || ta.value.length;
-                    const b = ta.value.substring(0, pos);
-                    const a = ta.value.substring(pos);
-                    ta.value = b + imgTag + a;
-                });
-                inlinePreview.appendChild(thumb);
-            };
-            reader.readAsDataURL(file);
-        });
-        // Clear input so same file can be reselected
-        ev.target.value = '';
     });
 }
 

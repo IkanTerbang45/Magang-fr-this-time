@@ -158,6 +158,7 @@ app.set('view cache', process.env.NODE_ENV === 'production')
 app.use(express.urlencoded({extended : false}))
 app.use(express.json())
 app.use(express.static(__dirname + '/public'));
+app.use(express.static("public"))
 // Serve assets placed in `Resources/` (kept at repo root) under the same URL path.
 // This keeps existing templates that reference `Resources/...` working without moving files.
 app.use('/Resources', express.static(__dirname + '/Resources'));
@@ -486,72 +487,66 @@ app.post('/Kabar/:id/comment', isLoggedIn, (req, res) => {
 })
 
 function postValidation(req) {
-    const errors = []
+    const errors = [];
 
     if (typeof req.body.judul !== "string" || !req.body.judul.trim()) {
-        errors.push("Judul wajib diisi.")
+        errors.push("Judul wajib diisi.");
     }
 
     if (typeof req.body.isi !== "string" || !req.body.isi.trim()) {
-        errors.push("Isi berita wajib diisi.")
+        errors.push("Isi berita wajib diisi.");
     }
 
-    // Sanitize title (strip tags)
-    req.body.judul = SanitizeHTML(req.body.judul.trim(), { allowedTags: [], allowedAttributes: {} })
-    
-        // Allow a small safe subset of tags including underline, span(font-size), and img.
-        // Images are allowed but their `src` is validated in transformTags to only permit
-        // data:image/* and http(s) sources.
-        req.body.isi = SanitizeHTML(req.body.isi.trim(), {
-            allowedTags: ['b', 'i', 'em', 'strong', 'a', 'p', 'ul', 'ol', 'li', 'br', 'u', 'span', 'img'],
-            allowedAttributes: {
-                'a': ['href', 'target', 'rel'],
-                'span': ['style'],
-                'img': ['src', 'alt', 'style']
-            },
-            allowedStyles: {
-                'span': {
-                    // allow only font-size values with px, em, rem or %
-                    'font-size': [/^\d+(?:px|em|rem|%)$/]
-                },
-                'img': {
-                    // allow width/height if specified explicitly
-                    'width': [/^\d+(?:px|%)?$/],
-                    'height': [/^\d+(?:px|%)?$/]
-                }
-            },
-            // Allow data: URIs for image src attributes so inline base64 images survive.
-            allowedSchemes: ['http', 'https', 'data'],
-            allowedSchemesAppliedToAttributes: ['src', 'href', 'cite'],
-            transformTags: {
-                'a': function(tagName, attribs) {
-                    // ensure href is safe-ish; if not present keep anchor but remove href
-                    if (attribs && attribs.href && !attribs.href.match(/^https?:\/\//)) {
-                        delete attribs.href
-                    }
-                    attribs.target = '_blank'
-                    attribs.rel = 'noopener noreferrer'
-                    return { tagName: 'a', attribs }
-                },
-                'img': function(tagName, attribs) {
-                    attribs = attribs || {}
-                    if (attribs.src) {
-                        // Allow data:image/* or http(s) urls. Otherwise strip src to avoid remote injection.
-                        if (!attribs.src.match(/^data:image\/[a-zA-Z0-9.+-]+;base64,/) && !attribs.src.match(/^https?:\/\//)) {
-                            delete attribs.src
-                        }
-                    }
-                    // add lazy loading attributes
-                    if (attribs.src) {
-                        attribs.loading = 'lazy'
-                        attribs.decoding = 'async'
-                    }
-                    return { tagName: 'img', attribs }
-                }
-            }
-        })
+    if (errors.length) return errors;
 
-    return errors
+    // sanitize title: plain text only
+    req.body.judul = SanitizeHTML(req.body.judul.trim(), {
+        allowedTags: [],
+        allowedAttributes: {}
+    });
+
+    // sanitize content: controlled HTML
+    req.body.isi = sanitizePostContent(req.body.isi.trim());
+
+    return errors;
+}
+
+function sanitizePostContent(html) {
+    return SanitizeHTML(html, {
+        allowedTags: [
+            'p', 'br',
+            'b', 'i', 'em', 'strong', 'u',
+            'span',
+            'ul', 'ol', 'li',
+            'img',
+            'h1','h2','h3','h4'
+        ],
+        allowedAttributes: {
+            'span': ['style'],
+            'img': ['src', 'alt', 'loading', 'decoding']
+        },
+        allowedStyles: {
+            'span': {
+                'font-size': [/^\d+(px|em|rem)$/]
+            }
+        },
+        transformTags: {
+            img: (tagName, attribs) => {
+                attribs = attribs || {};
+
+                // ONLY allow images from your uploads folder
+                if (!attribs.src || !attribs.src.startsWith('/uploads/posts/')) {
+                    return { tagName: 'img', attribs: {} };
+                }
+
+                attribs.loading = 'lazy';
+                attribs.decoding = 'async';
+
+                return { tagName: false };
+
+            }
+        }
+    });
 }
 
 
@@ -594,6 +589,51 @@ app.post("/dashboard/tambah-berita", isAdmin, upload.single('thumbnail'), (req, 
     }
     return res.redirect('/kabar')
 })
+
+
+const path = require('path');
+const inlineStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, 'public/uploads/posts');
+    },
+    filename: (req, file, cb) => {
+        const ext = path.extname(file.originalname);
+        const name = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        cb(null, name + ext);
+    }
+});
+
+const uploadInline = multer({
+    storage: inlineStorage,
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+    fileFilter: (req, file, cb) => {
+        if (!file.mimetype.startsWith('image/')) {
+            return cb(new Error('Only images allowed'));
+        }
+        cb(null, true);
+    }
+});
+
+app.post(
+    '/dashboard/upload-inline-image',
+    isAdmin,
+    uploadInline.single('image'),
+    (req, res) => {
+        if (!req.file) {
+            return res.status(400).json({ error: 'No image uploaded' });
+        }
+
+        res.json({
+            url: `/uploads/posts/${req.file.filename}`
+        });
+    }
+);
+
+
+
+
+
+
 
 app.get("/edit-kabar/:id", isAdmin, (req, res) => {
     const LookUpPostStatement = db.prepare("SELECT * FROM Posts WHERE ID = ?")

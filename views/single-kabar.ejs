@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= Post.Title %></title>
- 
-    <link rel="stylesheet" href="single-kabar.css">
+    <link rel="stylesheet" href="/single-kabar.css">
 </head>
 
 <body>
@@ -50,52 +49,61 @@
                 }
                 const base64 = Buffer.isBuffer(Post.Thumbnail) ? Post.Thumbnail.toString('base64') : Buffer.from(Post.Thumbnail, 'binary').toString('base64');
             %>
-            <div style="margin:14px 0;">
-                <img src="data:<%= mime %>;base64,<%= base64 %>" alt="thumbnail" style="width:100%;max-height:420px;object-fit:cover;border-radius:8px;" />
-            </div>
+            <figure class="post-figure">
+                <img src="data:<%= mime %>;base64,<%= base64 %>" alt="Post thumbnail for <%= Post.Title %>" class="post-thumbnail" />
+            </figure>
         <% } %>
         
-        <div class="post-content">
+        <article class="post-content">
             <%- Post.Content %>
-        </div>
+        </article>
 
-        <div id="comments" style="margin-top:24px;">
-            <h3 style="margin-bottom:10px; color:#444;">Comments</h3>
+        <section id="comments" class="comments-section">
+            <h2 class="comments-heading">Comments</h2>
             <% if (typeof Comments !== 'undefined' && Comments && Comments.length) { %>
-                <% Comments.forEach(function(c){ %>
-                    <div style="padding:12px; border-radius:8px; background:#fff; box-shadow:0 6px 18px rgba(35,31,32,0.04); margin-bottom:10px;">
-                        <p style="margin:0 0 6px 0; color:#6b6b75; font-size:13px;"><strong><%= c.CommenterUsername %></strong> • <%= new Date(c.CommentDate).toLocaleString() %></p>
-                        <p style="margin:0; color:#222;"><%= c.CommentText %></p>
-                    </div>
-                <% }) %>
+                <div class="comments-list">
+                    <% Comments.forEach(function(c){ %>
+                        <article class="comment-item">
+                            <footer class="comment-meta">
+                                <strong class="comment-author"><%= c.CommenterUsername %></strong>
+                                <time class="comment-date"><%= new Date(c.CommentDate).toLocaleString() %></time>
+                            </footer>
+                            <p class="comment-text"><%= c.CommentText %></p>
+                        </article>
+                    <% }) %>
+                </div>
             <% } else { %>
-                <p style="color:#6b6b75;">No comments yet. Be the first to comment!</p>
+                <p class="no-comments-message">No comments yet. Be the first to comment!</p>
             <% } %>
 
             <% if (user) { %>
-                <form action="/Kabar/<%= Post.ID %>/comment" method="POST" style="margin-top:12px;">
-                    <textarea name="comment" required rows="4" style="width:100%; padding:10px; border-radius:8px; border:1px solid #e5e7eb; resize:vertical; font-family:inherit;"> </textarea>
-                    <div style="margin-top:8px; display:flex; gap:8px;">
-                        <button type="submit" class="back-link" style="background:linear-gradient(90deg,#ff8a00,#ffb347); padding:8px 12px; border-radius:8px; font-weight:700;">Post Comment</button>
-                        <a href="/Kabar/<%= Post.ID %>#comments" class="back-link" style="background:linear-gradient(90deg,#ffd6a3,#fff0d9); color:#b84a00; padding:8px 12px; border-radius:8px; font-weight:700;">Refresh</a>
+                <form action="/Kabar/<%= Post.ID %>/comment" method="POST" class="comment-form">
+                    <textarea name="comment" required rows="4" placeholder="Write your comment here..." aria-label="Comment text"></textarea>
+                    <div class="comment-actions">
+                        <button type="submit" class="btn btn-primary">Post Comment</button>
+                        <a href="/Kabar/<%= Post.ID %>#comments" class="btn btn-secondary">Refresh</a>
                     </div>
                 </form>
             <% } else { %>
-                <p style="margin-top:10px; color:#6b6b75;">Please <a href="/login">log in</a> to post a comment.</p>
+                <p class="login-prompt">Please <a href="/login">log in</a> to post a comment.</p>
             <% } %>
-        </div>
+        </section>
 
         <% if (user && String(user.isadmin || '').toUpperCase() === 'YES') { %>
-            <div style="margin-top: 20px;">
-                <a href="/edit-kabar/<%= Post.ID %>" class="back-link">Edit Post</a>
-            </div>
-            <div style="margin-top: 10px;">
-                <form action="/delete-kabar/<%= Post.ID %>" method="POST" onsubmit="return confirm('Konfirmasi Hapus Postingan?(Tidak Bisa Di-Undo)');">
-                    <button type="submit" class="back-link" style="background: #ff4d4d; padding: 10px 14px; border-radius: 10px; font-weight: 700;">Delete Post</button>
-                </form>
+            <section class="admin-actions">
+                <h2 class="admin-actions-heading">Post Management</h2>
+                <div class="admin-buttons">
+                    <a href="/edit-kabar/<%= Post.ID %>" class="btn btn-primary">Edit Post</a>
+                    <form action="/delete-kabar/<%= Post.ID %>" method="POST" onsubmit="return confirm('Konfirmasi Hapus Postingan?(Tidak Bisa Di-Undo)');" class="delete-form">
+                        <button type="submit" class="btn btn-danger">Delete Post</button>
+                    </form>
+                </div>
+            </section>
         <% } %>
 
-        <a href="/kabar" class="back-link">← Back to News</a>
+        <nav class="post-navigation">
+            <a href="/kabar" class="btn btn-secondary">← Back to News</a>
+        </nav>
     </div>
 </body>
 </html>

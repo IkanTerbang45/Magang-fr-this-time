@@ -76,16 +76,21 @@ h1 {
 
 /* Post figure and thumbnail - responsive and accessible */
 .post-figure {
-    margin: 24px 0;
+    margin: 20px 0;
     padding: 0;
+    display: flex;
+    justify-content: center;
 }
 
 .post-thumbnail {
-    max-width: 100%;
-    height: auto;
-    border-radius: 8px;
+    width: 100%;
+    max-width: 760px; /* limit full-bleed images to a readable measure */
+    max-height: 420px; /* prevent overly tall images */
+    object-fit: cover;
+    border-radius: 10px;
     display: block;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 6px 18px rgba(20, 20, 35, 0.06);
+    border: 1px solid #eef2f6; /* subtle formal border */
 }
 
 /* Make images inside content responsive and rounded */

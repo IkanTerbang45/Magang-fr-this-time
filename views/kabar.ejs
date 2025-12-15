@@ -16,7 +16,9 @@
     <!-- Kabar Panti Section (Per-category, max 10 posts each) -->
     <section class="news-section">
         <div class="container">
-            <h2 class="section-title">Kabar Panti</h2>
+            <div class="section-header">
+                <h2 class="section-title">Kabar Panti</h2>
+            </div>
             <div class="news-grid">
                 <% const kabarPosts = (postsByCategory && postsByCategory.kabar) || [];
                    kabarPosts.forEach(post => { %>
@@ -51,7 +53,9 @@
     <!-- Artikel Section (driven by 'artikel' category) -->
     <section class="articles-section">
         <div class="container">
-            <h2 class="section-title">Artikel</h2>
+            <div class="section-header">
+                <h2 class="section-title">Artikel</h2>
+            </div>
             <div class="news-grid">
                 <% const artikelPosts = (postsByCategory && postsByCategory.artikel) || [];
                    if (artikelPosts.length === 0) { %>
@@ -81,7 +85,9 @@
     <!-- Media Section (driven by 'media' category) -->
     <section class="video-section">
         <div class="container">
-            <h2 class="section-title">Media</h2>
+            <div class="section-header">
+                <h2 class="section-title">Media</h2>
+            </div>
             <div class="video-grid">
                 <% const mediaPosts = (postsByCategory && postsByCategory.media) || [];
                    if (mediaPosts.length === 0) { %>
@@ -103,7 +109,9 @@
     <!-- Lainnya Section (driven by 'lainnya' category) -->
     <section class="articles-section">
         <div class="container">
-            <h2 class="section-title">Lainnya</h2>
+            <div class="section-header">
+                <h2 class="section-title">Lainnya</h2>
+            </div>
             <div class="news-grid">
                 <% const lainnyaPosts = (postsByCategory && postsByCategory.lainnya) || [];
                    if (lainnyaPosts.length === 0) { %>

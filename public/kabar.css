@@ -1,6 +1,60 @@
 /* ============================================
    NEWS & ARTICLES
    ============================================ */
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.section-header .section-title {
+    margin: 0;
+    z-index: 2;
+    color: #333;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.section-header::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    background: #e9e9e9;
+    align-self: center;
+}
+
+/* Place the grey rule slightly below the label and add a short orange accent under the title */
+.section-header {
+    align-items: flex-start;
+}
+
+.section-header .section-title {
+    position: relative;
+    padding-bottom: 8px;
+}
+
+.section-header .section-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 64px;
+    height: 4px;
+    background: var(--primary-orange);
+    border-radius: 2px;
+}
+
+.section-header::after {
+    margin-top: 10px;
+    align-self: flex-start;
+}
+
+/* Big centered hero title for the top Kabar section */
+/* All section headers now use the unified small label style (no special hero title) */
+
 .news-section,
 .articles-section {
     padding: 4rem 0;

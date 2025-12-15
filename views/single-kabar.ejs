@@ -38,19 +38,8 @@
         </div>
 
         <% if (Post.Thumbnail) { %>
-            <% 
-                // Server-side: convert Buffer (BLOB) to base64 data URI for <img src>
-                // Detect basic mime type by magic bytes (jpeg/png/gif fallback to jpeg)
-                let mime = 'image/jpeg';
-                if (Post.Thumbnail && Post.Thumbnail.length >= 2) {
-                    if (Post.Thumbnail[0] === 0x89 && Post.Thumbnail[1] === 0x50) mime = 'image/png';
-                    else if (Post.Thumbnail[0] === 0x47) mime = 'image/gif';
-                    else if (Post.Thumbnail[0] === 0xFF && Post.Thumbnail[1] === 0xD8) mime = 'image/jpeg';
-                }
-                const base64 = Buffer.isBuffer(Post.Thumbnail) ? Post.Thumbnail.toString('base64') : Buffer.from(Post.Thumbnail, 'binary').toString('base64');
-            %>
             <figure class="post-figure">
-                <img src="data:<%= mime %>;base64,<%= base64 %>" alt="Post thumbnail for <%= Post.Title %>" class="post-thumbnail" />
+                <img src="/photo/post/<%= Post.ID %>" alt="Post thumbnail for <%= Post.Title %>" class="post-thumbnail" />
             </figure>
         <% } %>
         

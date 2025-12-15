@@ -536,13 +536,13 @@ function sanitizePostContent(html) {
 
                 // ONLY allow images from your uploads folder
                 if (!attribs.src || !attribs.src.startsWith('/uploads/posts/')) {
-                    return { tagName: 'img', attribs: {} };
+                    return { tagName: false };
                 }
 
                 attribs.loading = 'lazy';
                 attribs.decoding = 'async';
 
-                return { tagName: false };
+                return { tagName: 'img', attribs: attribs };
 
             }
         }
@@ -592,6 +592,14 @@ app.post("/dashboard/tambah-berita", isAdmin, upload.single('thumbnail'), (req, 
 
 
 const path = require('path');
+const fs = require('fs');
+
+// Ensure uploads directory exists
+const uploadsDir = path.join(__dirname, 'public', 'uploads', 'posts');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
 const inlineStorage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, 'public/uploads/posts');
@@ -623,9 +631,13 @@ app.post(
             return res.status(400).json({ error: 'No image uploaded' });
         }
 
-        res.json({
-            url: `/uploads/posts/${req.file.filename}`
-        });
+        const fileUrl = `/uploads/posts/${req.file.filename}`;
+        console.log('Image uploaded successfully:', fileUrl);
+        res.json({ url: fileUrl });
+    },
+    (err, req, res, next) => {
+        console.error('Upload error:', err);
+        res.status(400).json({ error: err.message || 'Upload failed' });
     }
 );
 
@@ -651,7 +663,7 @@ app.get("/edit-kabar/:id", isAdmin, (req, res) => {
     res.render("dashboard/edit-kabar", { Post })
 })
 
-app.post("/edit-kabar/:id", isAdmin, (req, res) => {
+app.post("/edit-kabar/:id", isAdmin, upload.single('thumbnail'), (req, res) => {
     const LookUpPostStatement = db.prepare("SELECT * FROM Posts WHERE ID = ?")
     const Post = LookUpPostStatement.get(req.params.id)
 
@@ -673,11 +685,13 @@ app.post("/edit-kabar/:id", isAdmin, (req, res) => {
     try {
         const UpdatePostStatement = db.prepare("UPDATE Posts SET Title = ?, Content = ?, Category = ?, Thumbnail = ?, UpdateDate = ?, Updater = ? WHERE ID = ?")
         const updateDate = new Date().toISOString();
+        // Use new thumbnail if uploaded, otherwise keep existing one
+        const thumbnailBuffer = req.file ? req.file.buffer : Post.Thumbnail;
         UpdatePostStatement.run(
             req.body.judul,
             req.body.isi,
             req.body.kategori,
-            req.body.Thumbnail,
+            thumbnailBuffer,
             updateDate,
             req.user.username,
             req.params.id

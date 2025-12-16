@@ -212,15 +212,69 @@ app.get("/about", (req, res) => {
     res.render("about")
 })
 
+// YouTube API configuration
+const YOUTUBE_API_KEY = 'AIzaSyC9HvOSitn-ZpTjSKwN0IoFWV6cRwlFcS0'
+const YOUTUBE_CHANNEL_ID = 'UCruejKcDbKZfQU6Ub-mZqiw'
 
-app.get("/kabar", (req, res) => {
+// Function to fetch YouTube videos
+async function fetchYouTubeVideos() {
+    try {
+        const url = `https://www.googleapis.com/youtube/v3/search?key=${YOUTUBE_API_KEY}&channelId=${YOUTUBE_CHANNEL_ID}&part=snippet&order=date&maxResults=10&type=video`
+        
+        // Use built-in fetch or fallback to node-fetch
+        const fetchFn = typeof globalThis !== 'undefined' && globalThis.fetch ? globalThis.fetch : require('node-fetch')
+        const response = await fetchFn(url)
+        
+        if (!response.ok) {
+            console.error('[YouTube] API request failed:', response.status, response.statusText)
+            return []
+        }
+        
+        const data = await response.json()
+        
+        if (data.error) {
+            console.error('[YouTube] API Error:', data.error.message)
+            return []
+        }
+        
+        if (data.items && data.items.length > 0) {
+            const videos = data.items.map(item => ({
+                id: item.id.videoId,
+                title: item.snippet.title,
+                description: item.snippet.description,
+                thumbnail: item.snippet.thumbnails.medium.url,
+                publishedAt: item.snippet.publishedAt,
+                channelTitle: item.snippet.channelTitle
+            }))
+            console.log(`[YouTube] Fetched ${videos.length} videos successfully`)
+            return videos
+        } else {
+            console.log('[YouTube] No videos found in response')
+            return []
+        }
+    } catch (error) {
+        console.error('[YouTube] Error fetching videos:', error.message)
+        return []
+    }
+}
+
+app.get("/kabar", async (req, res) => {
+    // Prevent caching to ensure fresh YouTube data
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate')
+    res.set('Pragma', 'no-cache')
+    res.set('Expires', '0')
+    
     // Fetch up to 10 most recent posts per category
-    const categories = ['kabar', 'artikel', 'media', 'lainnya']
+    const categories = ['kabar', 'artikel', 'lainnya']
     const postsByCategory = {}
     const GetPostsByCategory = db.prepare("SELECT * FROM Posts WHERE Category = ? ORDER BY PostDate DESC LIMIT 10")
     for (const cat of categories) {
         postsByCategory[cat] = GetPostsByCategory.all(cat)
     }
+    
+    // Fetch YouTube videos for media section
+    const youtubeVideos = await fetchYouTubeVideos()
+    postsByCategory.media = youtubeVideos
 
     res.render("kabar", { postsByCategory })
 })
@@ -1089,6 +1143,15 @@ app.post("/register", (req, res) => {
     }
 })  
 
+
+// Global error handlers
+process.on('uncaughtException', (error) => {
+    console.error('[ERROR] Uncaught Exception:', error.message);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('[ERROR] Unhandled Rejection:', reason);
+});
 
 app.listen("3000", () => {
     console.log("Server's Up and Running");

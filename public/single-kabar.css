@@ -75,6 +75,22 @@ h1 {
     margin-top: 18px;
 }
 
+/* Support styled spans from editor (font-size, font-family) */
+.post-content span[style*="font-size"],
+.post-content span[style*="font-family"] {
+    display: inline;
+}
+
+.post-content p {
+    margin: 16px 0;
+}
+
+.post-content br {
+    display: block;
+    content: "";
+    margin: 6px 0;
+}
+
 /* Post figure and thumbnail - responsive and accessible */
 .post-figure {
     margin: 20px 0;

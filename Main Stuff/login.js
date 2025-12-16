@@ -1,32 +1,45 @@
-// DEVELOPMENT SCRIPT (Main Stuff/login.js)
-// NOTE: This file is for development only. Keep as reference; production should use server-side handling.
-document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
+/**
+ * LOGIN FORM HANDLER (Development Reference)
+ * NOTE: For production, use server-side handling via Express routes
+ * This is kept as a reference for client-side authentication flow
+ */
 
-  const username = document.getElementById("username").value.trim();
-  const password = document.getElementById("password").value.trim();
-  const errorEl = document.getElementById("loginError");
+document.addEventListener('DOMContentLoaded', function() {
+  const loginForm = document.getElementById('loginForm');
+  if (!loginForm) return;
 
-  errorEl.textContent = "";
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-  try {
-    // Kirim ke backend Node.js kamu
-    const res = await fetch("http://localhost:3000/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-    });
+    const username = document.getElementById('username')?.value.trim();
+    const password = document.getElementById('password')?.value.trim();
+    const errorEl = document.getElementById('loginError');
 
-    const data = await res.json();
-
-    if (res.ok) {
-      // Simpan token di localStorage
-      localStorage.setItem("authToken", data.token);
-      window.location.href = "index.html";
-    } else {
-      errorEl.textContent = data.message || "Login gagal!";
+    if (!username || !password) {
+      if (errorEl) errorEl.textContent = 'Username dan password harus diisi!';
+      return;
     }
-  } catch (err) {
-    errorEl.textContent = "Gagal terhubung ke server!";
-  }
+
+    if (errorEl) errorEl.textContent = '';
+
+    try {
+      const res = await fetch('http://localhost:3000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem('authToken', data.token);
+        window.location.href = 'index.html';
+      } else {
+        if (errorEl) errorEl.textContent = data.message || 'Login gagal!';
+      }
+    } catch (err) {
+      console.error('Login error:', err);
+      if (errorEl) errorEl.textContent = 'Gagal terhubung ke server!';
+    }
+  });
 });

@@ -1,17 +1,93 @@
-// Combined site script for public usage (Production)
-// Canonical file: This is the script that the server serves from /script.js
-// Smooth scrolling for anchor links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', function (e) {
-    e.preventDefault();
-    const target = document.querySelector(this.getAttribute('href'));
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  });
-});
+/**
+ * MAIN SITE SCRIPT (Production)
+ * Canonical file served from /public/script.js
+ * Organizes all client-side functionality with clear separation of concerns
+ */
 
-// Dropdown toggle - support both base.css (.active) and overview.css (.show)
+// ============================================
+// UTILITY FUNCTIONS
+// ============================================
+
+/**
+ * Validates email format
+ * @param {string} email - Email address to validate
+ * @returns {boolean} - True if valid email format
+ */
+function validateEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+/**
+ * Shows notification toast
+ * @param {string} message - Notification message
+ * @param {string} type - 'success' or 'error'
+ */
+function showNotification(message, type = 'success') {
+  // Remove existing notification
+  const existingNotification = document.querySelector('.notification');
+  if (existingNotification) existingNotification.remove();
+
+  // Create notification
+  const notification = document.createElement('div');
+  notification.className = `notification notification-${type}`;
+  notification.textContent = message;
+  notification.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: ${type === 'success' ? '#4CAF50' : '#f44336'};
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 10000;
+    animation: slideInRight 0.3s ease-out;
+    font-weight: 500;
+    max-width: 300px;
+  `;
+
+  // Add animations if not already present
+  if (!document.querySelector('#notification-styles')) {
+    const style = document.createElement('style');
+    style.id = 'notification-styles';
+    style.textContent = `
+      @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  document.body.appendChild(notification);
+
+  // Auto dismiss
+  setTimeout(() => {
+    notification.style.animation = 'slideOutRight 0.3s ease-out';
+    setTimeout(() => notification.remove(), 300);
+  }, 3000);
+}
+
+/**
+ * Placeholder image generator (stub for future implementation)
+ */
+function initImagePlaceholders() {
+  // TODO: Add image placeholder logic if needed
+  // Currently a stub for future image optimization
+}
+
+// ============================================
+// NAVIGATION & DROPDOWN
+// ============================================
+
+/**
+ * Toggle user profile dropdown menu
+ */
 window.toggleDropdown = function(event) {
   if (event && event.stopPropagation) event.stopPropagation();
   const menu = document.getElementById('dropdown-menu');
@@ -21,7 +97,9 @@ window.toggleDropdown = function(event) {
   menu.classList.toggle('active', !isOpen);
 };
 
-// Close dropdown when clicking outside
+/**
+ * Close dropdown when clicking outside
+ */
 document.addEventListener('click', function(event) {
   const menu = document.getElementById('dropdown-menu');
   const profileEl = document.querySelector('.user-profile');
@@ -32,7 +110,24 @@ document.addEventListener('click', function(event) {
   }
 });
 
-// Mobile menu toggle (shared)
+/**
+ * Smooth scroll for anchor links
+ */
+function initSmoothScroll() {
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+}
+
+/**
+ * Mobile menu toggle
+ */
 function initMobileMenu() {
   const hamburgerMenu = document.querySelector('.hamburger-menu');
   const navRight = document.querySelector('.nav-right');
@@ -44,7 +139,21 @@ function initMobileMenu() {
   }
 }
 
-// Search overlay from keluargaKami
+/**
+ * Login button redirect
+ */
+function initLoginRedirect() {
+  const loginBtn = document.querySelector('.login-btn');
+  if (loginBtn) loginBtn.addEventListener('click', () => window.location.href = '/login');
+}
+
+// ============================================
+// SEARCH FUNCTIONALITY
+// ============================================
+
+/**
+ * Creates search overlay modal
+ */
 function createSearchOverlay() {
   const searchOverlay = document.createElement('div');
   searchOverlay.className = 'search-overlay';
@@ -85,7 +194,9 @@ function createSearchOverlay() {
   return searchOverlay;
 }
 
-// Init search button listeners
+/**
+ * Initialize search functionality
+ */
 function initSearchFunctionality() {
   const searchBtns = document.querySelectorAll('.icon-btn[aria-label="Search"]');
   searchBtns.forEach(searchBtn => {
@@ -97,51 +208,136 @@ function initSearchFunctionality() {
       input.focus();
 
       overlay.querySelector('.close-search').addEventListener('click', () => overlay.remove());
-      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
-      document.addEventListener('keydown', function closeOnEscape(e) { if (e.key === 'Escape') { overlay.remove(); document.removeEventListener('keydown', closeOnEscape); } });
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.remove();
+      });
 
-      function performSearch() {
+      // Close on Escape key
+      const closeOnEscape = (e) => {
+        if (e.key === 'Escape') {
+          overlay.remove();
+          document.removeEventListener('keydown', closeOnEscape);
+        }
+      };
+      document.addEventListener('keydown', closeOnEscape);
+
+      // Perform search
+      const performSearch = () => {
         const query = input.value.toLowerCase().trim();
         const results = [];
+
         if (query) {
           document.querySelectorAll('.profile-card').forEach(card => {
             const name = card.querySelector('.profile-name').textContent.toLowerCase();
             const role = card.querySelector('.profile-role').textContent.toLowerCase();
-            if (name.includes(query) || role.includes(query)) results.push({ name: card.querySelector('.profile-name').textContent, role: card.querySelector('.profile-role').textContent, element: card });
+            if (name.includes(query) || role.includes(query)) {
+              results.push({
+                name: card.querySelector('.profile-name').textContent,
+                role: card.querySelector('.profile-role').textContent,
+                element: card
+              });
+            }
           });
         }
+
+        // Display results
         if (results.length > 0) {
-          resultsEl.innerHTML = results.map(r => `<div class="search-result-item"><h4>${r.name}</h4><p>${r.role}</p></div>`).join('');
-          resultsEl.querySelectorAll('.search-result-item').forEach((item, index) => { item.style.cursor = 'pointer'; item.addEventListener('click', () => { results[index].element.scrollIntoView({ behavior: 'smooth', block: 'center' }); overlay.remove(); results[index].element.style.boxShadow = '0 0 0 3px var(--primary-orange)'; setTimeout(() => { results[index].element.style.boxShadow = ''; }, 2000); }); });
+          resultsEl.innerHTML = results.map(r =>
+            `<div class="search-result-item"><h4>${r.name}</h4><p>${r.role}</p></div>`
+          ).join('');
+
+          resultsEl.querySelectorAll('.search-result-item').forEach((item, index) => {
+            item.style.cursor = 'pointer';
+            item.addEventListener('click', () => {
+              results[index].element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              overlay.remove();
+              results[index].element.style.boxShadow = '0 0 0 3px var(--primary-orange)';
+              setTimeout(() => {
+                results[index].element.style.boxShadow = '';
+              }, 2000);
+            });
+          });
         } else if (query) {
           resultsEl.innerHTML = '<p style="text-align:center;color:var(--text-light);">Tidak ada hasil ditemukan.</p>';
         } else {
           resultsEl.innerHTML = '';
         }
-      }
+      };
+
       submit.addEventListener('click', performSearch);
-      input.addEventListener('keypress', (e) => { if (e.key === 'Enter') performSearch(); });
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') performSearch();
+      });
     });
   });
 }
 
-// Profile cards interactions
+// ============================================
+// PROFILE CARDS
+// ============================================
+
+/**
+ * Initialize profile card interactions
+ */
 function initProfileCards() {
   const profileCards = document.querySelectorAll('.profile-card');
   profileCards.forEach(card => {
-    card.addEventListener('click', function () { const name = this.querySelector('.profile-name').textContent; const role = this.querySelector('.profile-role').textContent; console.log(`Clicked on ${name} - ${role}`); this.style.transform = 'scale(0.98)'; setTimeout(() => { this.style.transform = ''; }, 150); });
+    // Card click animation
+    card.addEventListener('click', function () {
+      const name = this.querySelector('.profile-name').textContent;
+      const role = this.querySelector('.profile-role').textContent;
+      console.log(`Clicked on ${name} - ${role}`);
+      this.style.transform = 'scale(0.98)';
+      setTimeout(() => {
+        this.style.transform = '';
+      }, 150);
+    });
+
+    // Social icon hover effects
     const socialIcons = card.querySelectorAll('.social-icon');
-    socialIcons.forEach(icon => { icon.addEventListener('mouseenter', function () { this.style.transform = 'scale(1.15) rotate(5deg)'; }); icon.addEventListener('mouseleave', function () { this.style.transform = 'scale(1) rotate(0deg)'; }); });
+    socialIcons.forEach(icon => {
+      icon.addEventListener('mouseenter', function () {
+        this.style.transform = 'scale(1.15) rotate(5deg)';
+      });
+      icon.addEventListener('mouseleave', function () {
+        this.style.transform = 'scale(1) rotate(0deg)';
+      });
+    });
   });
 }
 
-// Login redirect
-function initLoginRedirect() {
-  const loginBtn = document.querySelector('.login-btn');
-  if (loginBtn) loginBtn.addEventListener('click', () => window.location.href = '/login');
+/**
+ * Intersection Observer animations for cards
+ */
+function initIntersectionAnimations() {
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  };
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.profile-card').forEach(card => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(card);
+  });
 }
 
-// Subscribe form handling (from Main Stuff/keluargaKami.js)
+// ============================================
+// FORMS
+// ============================================
+
+/**
+ * Initialize newsletter subscribe form
+ */
 function initSubscribeForm() {
   const subscribeForm = document.getElementById('subscribeForm');
   if (subscribeForm) {
@@ -161,10 +357,13 @@ function initSubscribeForm() {
   }
 }
 
-// Donation form handling
+/**
+ * Initialize donation form
+ */
 function initDonationForm() {
   const donationForm = document.getElementById('donationForm');
   if (!donationForm) return;
+
   donationForm.addEventListener('submit', function(e) {
     e.preventDefault();
     const fullname = this.querySelector('#fullname')?.value.trim();
@@ -173,27 +372,41 @@ function initDonationForm() {
     const purpose = this.querySelector('#purpose')?.value || 'umum';
     const message = this.querySelector('#message')?.value.trim();
 
-    if (!fullname) { showNotification('Nama lengkap harus diisi', 'error'); return; }
-    if (!validateEmail(email)) { showNotification('Email tidak valid', 'error'); return; }
-    if (!amount || amount <= 0 || !isFinite(amount)) { showNotification('Masukkan nominal donasi yang valid', 'error'); return; }
+    // Validation
+    if (!fullname) {
+      showNotification('Nama lengkap harus diisi', 'error');
+      return;
+    }
+    if (!validateEmail(email)) {
+      showNotification('Email tidak valid', 'error');
+      return;
+    }
+    if (!amount || amount <= 0 || !isFinite(amount)) {
+      showNotification('Masukkan nominal donasi yang valid', 'error');
+      return;
+    }
 
-    // In a real app, send donation data to server here (POST /donasi)
+    // Submit donation
     const payload = { fullname, email, amount, purpose, message };
     const submitBtn = donationForm.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
-    fetch('/donasi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+
+    fetch('/donasi', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
       .then(response => response.json())
       .then(json => {
         if (json && json.success) {
           showNotification(json.message || 'Terima kasih atas donasi Anda!', 'success');
           donationForm.reset();
-          // After 1.2s redirect to the thank you page with encoded parameters
+
+          // Redirect to WhatsApp after success
           setTimeout(() => {
-            // Redirect to WhatsApp number (Indonesia) - 085330745126 => 6285330745126
             const phone = '6285330745126';
             const msg = `Halo, saya ${fullname} ingin berdonasi sebesar Rp ${Number(amount).toLocaleString('id-ID')}, tujuan: ${purpose}. ${message ? 'Pesan: ' + message : ''}`;
             const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-            // Redirect to WhatsApp (same tab)
             window.location.href = waUrl;
           }, 1200);
         } else {
@@ -204,46 +417,21 @@ function initDonationForm() {
         console.error('Donation submit error', err);
         showNotification('Gagal mengirim donasi. Silakan coba lagi.', 'error');
       })
-      .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+      .finally(() => {
+        if (submitBtn) submitBtn.disabled = false;
+      });
   });
 }
 
-// Email validation
-function validateEmail(email) {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-}
+// ============================================
+// INITIALIZATION
+// ============================================
 
-// Notification system
-function showNotification(message, type = 'success') {
-  const existingNotification = document.querySelector('.notification');
-  if (existingNotification) existingNotification.remove();
-  const notification = document.createElement('div');
-  notification.className = `notification notification-${type}`;
-  notification.textContent = message;
-  notification.style.cssText = `position: fixed; top: 20px; right: 20px; background: ${type === 'success' ? '#4CAF50' : '#f44336'}; color: white; padding: 1rem 1.5rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10000; animation: slideInRight 0.3s ease-out; font-weight: 500; max-width: 300px;`;
-  if (!document.querySelector('#notification-styles')) {
-    const style = document.createElement('style');
-    style.id = 'notification-styles';
-    style.textContent = `@keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } } @keyframes slideOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }`;
-    document.head.appendChild(style);
-  }
-  document.body.appendChild(notification);
-  setTimeout(() => {
-    notification.style.animation = 'slideOutRight 0.3s ease-out';
-    setTimeout(() => notification.remove(), 300);
-  }, 3000);
-}
-
-// Intersection animations for cards
-function initIntersectionAnimations() {
-  const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
-  const observer = new IntersectionObserver(function (entries) { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.style.opacity = '1'; entry.target.style.transform = 'translateY(0)'; } }); }, observerOptions);
-  document.querySelectorAll('.profile-card').forEach(card => { card.style.opacity = '0'; card.style.transform = 'translateY(20px)'; card.style.transition = 'opacity 0.6s ease, transform 0.6s ease'; observer.observe(card); });
-}
-
-// Initialize on DOMContentLoaded
+/**
+ * Initialize all components on page load
+ */
 document.addEventListener('DOMContentLoaded', function () {
+  initSmoothScroll();
   initMobileMenu();
   initProfileCards();
   initSearchFunctionality();
@@ -254,5 +442,5 @@ document.addEventListener('DOMContentLoaded', function () {
   initImagePlaceholders();
 });
 
-console.log('public/script.js loaded');
+console.log('✓ public/script.js loaded successfully');
 

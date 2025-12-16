@@ -49,6 +49,14 @@ function cmd(command) {
     document.execCommand(command, false, null);
 }
 
+function undo() {
+    document.execCommand('undo', false, null);
+}
+
+function redo() {
+    document.execCommand('redo', false, null);
+}
+
 const form = document.querySelector('form');
 form.addEventListener('submit', () => {
     document.getElementById('isi').value =
@@ -56,31 +64,74 @@ form.addEventListener('submit', () => {
 });
 
 function applyFontSize() {
-    const size = document.getElementById('fontSize').value;
-    if (!size) return; // normal
-    const ta = document.getElementById('isi');
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    if (start === end) { // nothing selected
-        // insert span with placeholder
-        const insert = '<span style="font-size:' + size + '">Your text</span>';
-        const before = ta.value.substring(0, start);
-        const after = ta.value.substring(end);
-        ta.value = before + insert + after;
-        ta.focus();
-        ta.selectionStart = start + insert.indexOf('Your text');
-        ta.selectionEnd = ta.selectionStart + 'Your text'.length;
+    const sizeInput = document.getElementById('fontSizeInput').value;
+    if (!sizeInput) return; // no size entered
+    const size = isNaN(sizeInput) ? sizeInput : sizeInput + 'px';
+    const editor = document.getElementById('editor');
+    editor.focus();
+    
+    const selection = window.getSelection();
+    if (selection.toString().length === 0) {
+        // nothing selected, insert placeholder span
+        const span = document.createElement('span');
+        span.style.fontSize = size;
+        span.textContent = 'Your text';
+        editor.appendChild(span);
+        // position cursor inside the span
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        selection.removeAllRanges();
+        selection.addRange(range);
     } else {
-        const selected = ta.value.substring(start, end);
-        const before = ta.value.substring(0, start);
-        const after = ta.value.substring(end);
-        ta.value = before + '<span style="font-size:' + size + '">' + selected + '</span>' + after;
-        ta.focus();
-        ta.selectionStart = start + ('<span style="font-size:' + size + '">').length;
-        ta.selectionEnd = ta.selectionStart + selected.length;
+        // wrap selected text
+        const range = selection.getRangeAt(0);
+        const span = document.createElement('span');
+        span.style.fontSize = size;
+        span.appendChild(range.extractContents());
+        range.insertNode(span);
+        // move cursor after span
+        range.setStartAfter(span);
+        range.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(range);
     }
-    // reset select to Normal
-    document.getElementById('fontSize').value = '';
+    // reset input
+    document.getElementById('fontSizeInput').value = '';
+}
+
+function applyFontFamily() {
+    const family = document.getElementById('fontFamily').value;
+    if (!family) return; // no family selected
+    const editor = document.getElementById('editor');
+    editor.focus();
+    
+    const selection = window.getSelection();
+    if (selection.toString().length === 0) {
+        // nothing selected, insert placeholder span
+        const span = document.createElement('span');
+        span.style.fontFamily = family;
+        span.textContent = 'Your text';
+        editor.appendChild(span);
+        // position cursor inside the span
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    } else {
+        // wrap selected text
+        const range = selection.getRangeAt(0);
+        const span = document.createElement('span');
+        span.style.fontFamily = family;
+        span.appendChild(range.extractContents());
+        range.insertNode(span);
+        // move cursor after span
+        range.setStartAfter(span);
+        range.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+    // reset select
+    document.getElementById('fontFamily').value = '';
 }
 
 // Thumbnail preview
@@ -116,7 +167,7 @@ if (tambahBeritaForm) {
         if (!raw) return;
         // If content already contains HTML tags, skip auto-paragraphing to avoid mangling user HTML
         if (!/<[^>]+>/.test(raw)) {
-            // Split by two or more newlines into paragraphs
+            // Split by two or more newlines into paragraphs, preserve single newlines as <br>
             const paras = raw.split(/\n{2,}/).map(p => p.replace(/\n/g, '<br>'));
             ta.value = paras.map(p => `<p>${p}</p>`).join('');
         }

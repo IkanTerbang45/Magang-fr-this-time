@@ -47,15 +47,24 @@
             <div class="form-group">
                 <label for="isi">Isi Berita</label>
                 <div class="toolbar" aria-hidden="false">
+                    <button type="button" onclick="undo()" title="Undo">↶ Undo</button>
+                    <button type="button" onclick="redo()" title="Redo">↷ Redo</button>
+                    <span style="margin: 0 6px; color: #ddd;">|</span>
                     <button type="button" onclick="cmd('bold')"><b>B</b></button>
                     <button type="button" onclick="cmd('italic')"><i>I</i></button>
                     <button type="button" onclick="cmd('underline')"><u>U</u></button>
-                    <label style="margin-left:6px;margin-right:6px;font-size:13px;color:#444">Size</label>
-                    <select id="fontSize" onchange="applyFontSize()" title="Font size">
-                        <option value="">Normal</option>
-                        <option value="14px">Small</option>
-                        <option value="18px">Large</option>
-                        <option value="22px">X-Large</option>
+                    <label style="margin-left:6px;margin-right:6px;font-size:13px;color:#444">Font Size</label>
+                    <input id="fontSizeInput" type="number" min="8" max="72" placeholder="px" title="Font size in pixels" style="width:50px; padding:4px;">
+                    <button type="button" onclick="applyFontSize()" style="margin-left:4px;">Apply Size</button>
+                    <label style="margin-left:10px; font-size:13px; color:#444">Font</label>
+                    <select id="fontFamily" onchange="applyFontFamily()" title="Font family">
+                        <option value="">Default</option>
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                        <option value="Calibri, sans-serif">Calibri</option>
+                        <option value="Georgia, serif">Georgia</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
                     </select>
                     <label style="margin-left:10px; font-size:13px; color:#444">Insert Image</label>
                     <input id="inlineImage" type="file" accept="image/*" />
@@ -66,7 +75,7 @@
                 class="editor"
                 placeholder="Post's Content"></div>
 
-            <textarea id="isi" name="isi" hidden></textarea>
+            <textarea id="isi" name="isi" hidden><%= Post.Content || '' %></textarea>
 
             </div>
 

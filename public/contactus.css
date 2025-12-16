@@ -234,6 +234,31 @@
   font-weight: 600;
 }
 
+/* Quick Donate Section */
+.quick-donate-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  text-align: center;
+}
+
+.btn-quick-donate {
+  background: white;
+  color: var(--primary-orange);
+  padding: 12px 32px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.btn-quick-donate:hover {
+  background: #f8f8f8;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
 /* Donation Info Section */
 .donation-info {
   padding: 3rem 0;

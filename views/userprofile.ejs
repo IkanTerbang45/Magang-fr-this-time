@@ -86,7 +86,7 @@
                             <span class="info-icon">💖</span>
                             Total Donasi
                             </div>
-                            <div class="info-value">Rp <%= (userInfo && userInfo.donationTotal) %></div>
+                            <div class="info-value">Rp <span class="format-number"><%= (userInfo && userInfo.donationTotal) %></span></div>
                         <% } %>
                     </div>
 
@@ -152,7 +152,21 @@
         </div>
     </div>
     <script>
+        // Format numbers with thousand separators
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        // Apply formatting to all elements with class format-number
         document.addEventListener('DOMContentLoaded', function() {
+            const currencyElements = document.querySelectorAll('.format-number');
+            currencyElements.forEach(el => {
+                const value = el.textContent.trim();
+                if (value && !isNaN(value)) {
+                    el.textContent = formatNumber(parseInt(value));
+                }
+            });
+
             const optionalForm = document.getElementById('optional-form');
             const addInfoBtn = document.createElement('button');
             addInfoBtn.type = 'button';

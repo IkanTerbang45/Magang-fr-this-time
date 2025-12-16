@@ -85,7 +85,8 @@ const CreateTables = db.transaction(() => {
             Message TEXT,
             DonationDate TEXT NOT NULL,
             Category TEXT CHECK(Category IN ('Transfer', 'Langsung', 'BarangFisik', 'Lainnya')),
-            BuktiDonasi BLOB
+            BuktiDonasi BLOB,
+            IsVerified TEXT CHECK(IsVerified IN ('YES','NO')) DEFAULT 'NO'
         )
     `).run();
 
@@ -133,6 +134,7 @@ ensureColumn('Posts', 'Thumbnail', 'Thumbnail TEXT')
 ensureColumn('Posts', 'UpdateDate', 'UpdateDate TEXT')
 ensureColumn('Posts', 'Updater', 'Updater STRING')
 ensureColumn('Donations', 'DonorUserID', 'DonorUserID INTEGER')
+ensureColumn('Donations', 'IsVerified', "IsVerified TEXT DEFAULT 'NO'")
 //DB Setup Ends Here
 // Admin logging helper
 function addAdminLog(adminUsername, action = 'Undefined', subaction = 'Undefined') {
@@ -246,7 +248,16 @@ app.get("/", (req, res) => {
  * Homepage
  */
 app.get("/homepage", (req, res) => {
-  res.render("homepage")
+  // Get statistics from database
+  const totalAnak = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak").get().count
+  const lulusAnak = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak WHERE Grade = 'Lulus'").get().count
+  const nonAdminUsers = db.prepare("SELECT COUNT(*) as count FROM Users WHERE IsAdmin = 'No'").get().count
+  
+  res.render("homepage", {
+    totalAnak,
+    lulusAnak,
+    nonAdminUsers
+  })
 })
 
 /**
@@ -254,6 +265,10 @@ app.get("/homepage", (req, res) => {
  */
 app.get("/about", (req, res) => {
   res.render("about")
+})
+
+app.get("/dashboard/data-donasi", isAdmin, (req, res) => {
+  res.render("dashboard/data-donasi") 
 })
 
 /**
@@ -408,7 +423,28 @@ app.post('/Kabar/:id/comment', isLoggedIn, (req, res) => {
  * Contact us page (form view)
  */
 app.get("/contact-us", (req, res) => {
-  res.render("contact-us")
+  let userInfo = {};
+  if (req.user) {
+    try {
+      const GetUserInfo = db.prepare("SELECT * FROM UserInfo WHERE UserID = ?")
+      userInfo = GetUserInfo.get(req.user.userid) || {}
+    } catch (e) { /* ignore */ }
+  }
+  res.render("contact-us", { userInfo })
+})
+
+/**
+ * Quick donate page (pre-filled donation form)
+ */
+app.get("/quickdonate", (req, res) => {
+  let userInfo = {};
+  if (req.user) {
+    try {
+      const GetUserInfo = db.prepare("SELECT * FROM UserInfo WHERE UserID = ?")
+      userInfo = GetUserInfo.get(req.user.userid) || {}
+    } catch (e) { /* ignore */ }
+  }
+  res.render("quickdonate", { userInfo })
 })
 
 // ============================================
@@ -439,7 +475,7 @@ app.get('/userprofile', isLoggedIn, (req, res) => {
         END
       ) as totalDonation
       FROM Donations
-      WHERE DonorEmail = ?
+      WHERE DonorEmail = ? AND IsVerified = 'YES'
     `)
 
     const donorEmail = (userInfo && userInfo.Email) ? userInfo.Email : null
@@ -529,7 +565,11 @@ app.post("/login", (req, res) => {
     maxAge: 1000 * 60 * 60 * 24
   })
 
-  res.redirect("/dashboard/overview")
+  if (String(userChecked.IsAdmin || 'NO').toUpperCase() === 'YES') {
+    res.redirect("/dashboard/overview")
+  } else {
+    res.redirect("/homepage")
+  }
 })
 
 /**
@@ -1105,6 +1145,86 @@ app.post('/contact-us', (req, res) => {
 })
 
 /**
+ * Accept donation submission (from quickdonate or public form) - Login required
+ */
+app.post('/donate', isLoggedIn, upload.single('photo'), (req, res) => {
+    const errors = [];
+    const { name, tanggal, email, phone, kategori, jumlah, barang, notes } = req.body || {};
+    const photoBuffer = req.file ? req.file.buffer : null;
+
+    // Basic validation
+    if (typeof name !== 'string' || !name.trim()) errors.push('Nama donatur wajib diisi.');
+    if (!tanggal) errors.push('Tanggal donasi wajib diisi.');
+    const validCategories = ['Transfer', 'Langsung', 'BarangFisik', 'Lainnya'];
+    if (!kategori || !validCategories.includes(kategori)) errors.push('Kategori tidak valid.');
+
+    if (kategori === 'Transfer' || kategori === 'Langsung') {
+        const num = parseFloat(jumlah);
+        if (isNaN(num) || num <= 0) errors.push('Jumlah donasi harus angka lebih besar dari 0.');
+    }
+
+    if (kategori === 'BarangFisik') {
+        if (typeof barang !== 'string' || !barang.trim()) errors.push('Jenis barang donasi wajib diisi.');
+    }
+
+    if (errors.length) {
+        // Return JSON error response for AJAX or redirect for form submission
+        if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
+            return res.status(400).json({ errors });
+        }
+        return res.redirect('/quickdonate?error=' + encodeURIComponent(errors.join(', ')));
+    }
+
+    // Sanitize inputs
+    const safeName = SanitizeHTML((name || '').trim(), { allowedTags: [], allowedAttributes: {} });
+    const safeEmail = SanitizeHTML((email || '').trim(), { allowedTags: [], allowedAttributes: {} });
+    const safePhone = SanitizeHTML((phone || '').trim(), { allowedTags: [], allowedAttributes: {} });
+    const safeBarang = SanitizeHTML((barang || '').trim(), { allowedTags: [], allowedAttributes: {} });
+
+    // Compose DonationContent depending on category
+    let donationContent = '';
+    if (kategori === 'Transfer' || kategori === 'Langsung') {
+        donationContent = `Jumlah: ${jumlah}`;
+    } else if (kategori === 'BarangFisik') {
+        donationContent = safeBarang;
+    } else {
+        donationContent = (jumlah && String(jumlah).trim()) || safeBarang || '';
+    }
+
+    const message = SanitizeHTML((notes || '').trim(), { allowedTags: [], allowedAttributes: {} });
+
+    const donationDate = tanggal || new Date().toISOString();
+
+    try {
+        const InsertDonation = db.prepare(`
+            INSERT INTO Donations (DonationContent, DonorName, DonorEmail, DonorPhone, Message, DonationDate, Category, BuktiDonasi, IsVerified)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+
+        InsertDonation.run(
+            donationContent || null,
+            safeName || null,
+            safeEmail || null,
+            safePhone || null,
+            message || null,
+            donationDate,
+            kategori,
+            photoBuffer,
+            'NO'
+        );
+
+        // Redirect with success message
+        return res.redirect('/quickdonate?success=true');
+    } catch (err) {
+        console.error('Error saving donation:', err);
+        if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
+            return res.status(500).json({ error: 'Terjadi kesalahan saat menyimpan data donasi.' });
+        }
+        return res.redirect('/quickdonate?error=' + encodeURIComponent('Terjadi kesalahan saat menyimpan data donasi.'));
+    }
+});
+
+/**
  * Admin: Save donation record from dashboard
  */
 app.post('/dashboard/data-donasi', isAdmin, upload.single('photo'), (req, res) => {
@@ -1153,8 +1273,8 @@ app.post('/dashboard/data-donasi', isAdmin, upload.single('photo'), (req, res) =
 
     try {
         const InsertDonation = db.prepare(`
-            INSERT INTO Donations (DonationContent, DonorName, DonorEmail, DonorPhone, Message, DonationDate, Category, BuktiDonasi)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO Donations (DonationContent, DonorName, DonorEmail, DonorPhone, Message, DonationDate, Category, BuktiDonasi, IsVerified)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
         InsertDonation.run(
@@ -1165,7 +1285,8 @@ app.post('/dashboard/data-donasi', isAdmin, upload.single('photo'), (req, res) =
             message || null,
             donationDate,
             kategori,
-            photoBuffer
+            photoBuffer,
+            'NO'
         );
 
         try { addAdminLog(req.user && req.user.username, 'Donasi', 'Tambah') } catch (e) { /* ignore */ }
@@ -1207,6 +1328,7 @@ app.get('/dashboard/list-donasi', isAdmin, (req, res) => {
     }
 });
 
+
 // Delete donation (admin only)
 app.delete('/dashboard/data-donasi/:id', isAdmin, (req, res) => {
     try {
@@ -1230,6 +1352,73 @@ app.delete('/dashboard/data-donasi/:id', isAdmin, (req, res) => {
     } catch (err) {
         console.error('Error deleting donation:', err);
         return res.status(500).json({ error: 'Terjadi kesalahan saat menghapus donasi' });
+    }
+});
+
+/**
+ * View single donation details (admin only)
+ */
+app.get('/single-donasi/:id', isAdmin, (req, res) => {
+    try {
+        const GetDonation = db.prepare("SELECT * FROM Donations WHERE ID = ?");
+        const donation = GetDonation.get(req.params.id);
+
+        if (!donation) {
+            return res.redirect('/dashboard/list-donasi');
+        }
+
+        res.render('single-donasi', { donation });
+    } catch (err) {
+        console.error('Error fetching donation:', err);
+        return res.redirect('/dashboard/list-donasi');
+    }
+});
+
+/**
+ * Verify donation (admin only)
+ */
+app.post('/single-donasi/:id/verify', isAdmin, (req, res) => {
+    try {
+        const GetDonation = db.prepare("SELECT ID FROM Donations WHERE ID = ?");
+        const donation = GetDonation.get(req.params.id);
+
+        if (!donation) {
+            return res.status(404).json({ error: 'Donasi tidak ditemukan' });
+        }
+
+        const UpdateDonation = db.prepare("UPDATE Donations SET IsVerified = 'YES' WHERE ID = ?");
+        UpdateDonation.run(req.params.id);
+
+        try { addAdminLog(req.user && req.user.username, 'Donasi', 'Edit') } catch (e) { /* ignore */ }
+
+        return res.redirect('/single-donasi/' + req.params.id);
+    } catch (err) {
+        console.error('Error verifying donation:', err);
+        return res.redirect('/single-donasi/' + req.params.id);
+    }
+});
+
+/**
+ * Reject donation (admin only) - Delete the donation
+ */
+app.post('/single-donasi/:id/reject', isAdmin, (req, res) => {
+    try {
+        const GetDonation = db.prepare("SELECT ID FROM Donations WHERE ID = ?");
+        const donation = GetDonation.get(req.params.id);
+
+        if (!donation) {
+            return res.status(404).json({ error: 'Donasi tidak ditemukan' });
+        }
+
+        const DeleteDonation = db.prepare("DELETE FROM Donations WHERE ID = ?");
+        DeleteDonation.run(req.params.id);
+
+        try { addAdminLog(req.user && req.user.username, 'Donasi', 'Hapus') } catch (e) { /* ignore */ }
+
+        return res.redirect('/dashboard/list-donasi');
+    } catch (err) {
+        console.error('Error rejecting donation:', err);
+        return res.redirect('/dashboard/list-donasi');
     }
 });
 

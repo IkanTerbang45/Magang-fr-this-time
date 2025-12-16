@@ -174,6 +174,16 @@
             color: #f57c00;
         }
 
+        .badge-verified {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .badge-unverified {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+
         .action-buttons {
             display: flex;
             gap: 5px;
@@ -475,6 +485,7 @@
                                     <th>Kategori</th>
                                     <th>Konten Donasi</th>
                                     <th>Tanggal</th>
+                                    <th>Status</th>
                                     <th>Kontak</th>
                                     <th>Foto</th>
                                     <th>Aksi</th>
@@ -501,7 +512,7 @@
                                         </td>
                                         <td>
                                             <% if (donation.DonationContent) { %>
-                                                <span title="<%= donation.DonationContent %>">
+                                                <span class="format-number" title="<%= donation.DonationContent %>">
                                                     <%= donation.DonationContent.substring(0, 30) %>...
                                                 </span>
                                             <% } else { %>
@@ -514,6 +525,13 @@
                                                 month: '2-digit',
                                                 day: '2-digit'
                                             }) %>
+                                        </td>
+                                        <td>
+                                            <% if (donation.IsVerified === 'YES') { %>
+                                                <span class="status-badge badge-verified">✓ Terverifikasi</span>
+                                            <% } else { %>
+                                                <span class="status-badge badge-unverified">⚠ Menunggu</span>
+                                            <% } %>
                                         </td>
                                         <td>
                                             <small>
@@ -537,9 +555,9 @@
                                         </td>
                                         <td>
                                             <div class="action-buttons">
-                                                <button class="btn-action btn-sm btn-secondary" onclick="viewDetails('<%= donation.ID %>')">
+                                                <a href="/single-donasi/<%= donation.ID %>" class="btn-action btn-sm btn-secondary">
                                                     &#128065; Lihat
-                                                </button>
+                                                </a>
                                                 <button class="btn-action btn-sm btn-danger" onclick="deleteDonation('<%= donation.ID %>')">
                                                     &#128465; Hapus
                                                 </button>
@@ -562,33 +580,6 @@
         </main>
     </div>
 
-    <!-- MODAL FOR DONATION DETAILS -->
-    <div id="detailsModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span>Detail Donasi</span>
-                <button class="close-btn" onclick="closeModal('detailsModal')">&times;</button>
-            </div>
-            <div class="modal-body" id="modalBodyDetails">
-                <!-- Content will be loaded here -->
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL FOR PHOTO VIEW -->
-    <div id="photoModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span>Foto Donasi</span>
-                <button class="close-btn" onclick="closeModal('photoModal')">&times;</button>
-            </div>
-            <div class="modal-body">
-                <img id="photoImage" class="modal-image" src="" alt="Foto donasi">
-            </div>
-        </div>
-    </div>
-
-   
     <script>
         // Filter table based on category and search
         function filterTable() {
@@ -608,42 +599,6 @@
 
                 row.style.display = categoryMatch && nameMatch ? '' : 'none';
             }
-        }
-
-        // View donation details
-        function viewDetails(donationId) {
-            // In a real application, you would fetch details from the server
-            // For now, we'll read from the table
-            const row = document.querySelector(`button[onclick="viewDetails(${donationId})"]`).closest('tr');
-            
-            const name = row.cells[1].textContent.trim();
-            const category = row.cells[2].textContent.trim();
-            const content = row.cells[3].textContent.trim();
-            const date = row.cells[4].textContent.trim();
-            const contact = row.cells[5].innerHTML;
-
-            const modalBody = document.getElementById('modalBodyDetails');
-            modalBody.innerHTML = `
-                <p><strong>Nama Donatur:</strong> ${name}</p>
-                <p><strong>Kategori:</strong> ${category}</p>
-                <p><strong>Konten Donasi:</strong> ${content}</p>
-                <p><strong>Tanggal Donasi:</strong> ${date}</p>
-                <p><strong>Kontak:</strong><br>${contact}</p>
-            `;
-
-            document.getElementById('detailsModal').classList.add('active');
-        }
-
-        // View photo
-        function viewPhoto(donationId) {
-            const img = document.getElementById('photoImage');
-            img.src = `/photo/donation/${donationId}`;
-            document.getElementById('photoModal').classList.add('active');
-        }
-
-        // Close modal
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.remove('active');
         }
 
         // Delete donation
@@ -668,18 +623,23 @@
             }
         }
 
-        // Close modal when clicking outside
-        window.onclick = function(event) {
-            const detailsModal = document.getElementById('detailsModal');
-            const photoModal = document.getElementById('photoModal');
-            
-            if (event.target === detailsModal) {
-                detailsModal.classList.remove('active');
-            }
-            if (event.target === photoModal) {
-                photoModal.classList.remove('active');
-            }
+        // Format numbers with thousand separators
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
+
+        // Apply formatting to all elements with class format-number
+        document.addEventListener('DOMContentLoaded', function() {
+            const currencyElements = document.querySelectorAll('.format-number');
+            currencyElements.forEach(el => {
+                const text = el.textContent.trim();
+                // Extract numbers and format them
+                const formattedText = text.replace(/\d+/g, function(match) {
+                    return formatNumber(parseInt(match));
+                });
+                el.textContent = formattedText;
+            });
+        });
     </script>
 </body>
 </html>

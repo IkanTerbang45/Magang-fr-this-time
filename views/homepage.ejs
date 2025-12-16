@@ -19,11 +19,6 @@
         <div class="hero-overlay">
             <div class="container">
                 <div class="hero-content">
-                    <div class="hero-logo-section">
-                        <img src="/Resources/PAM_Logo.svg" alt="Logo PAM KH Achmad Dahlan" class="hero-logo">
-                        <h1 class="hero-organization-name">PAM KH Achmad Dahlan</h1>
-                        <p class="hero-tagline">Mengemban Amanah, Menebar Kasih Sayang Pada Sesama</p>
-                    </div>
                     <h1 class="hero-title">Mengemban <span class="hero-title-emphasis">Amanah</span>,<br>
                         Menebar Kasih Sayang Pada <span class="hero-title-emphasis">Sesama</span></h1>
                     <button class="btn btn-primary"><a href="/about">Pelajari Lebih Lanjut</a></button>
@@ -91,17 +86,17 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-icon" role="img" aria-hidden="true" style="background-image: url('/Resources/Family 1.svg');"></div>
-                    <div class="stat-number">124</div>
+                    <div class="stat-number"><%= totalAnak %></div>
                     <div class="stat-label">Anak Asuh<br> Terdaftar</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon" role="img" aria-hidden="true" style="background-image: url('/Resources/Students 1.svg');"></div>
-                    <div class="stat-number">92</div>
+                    <div class="stat-number"><%= lulusAnak %></div>
                     <div class="stat-label">Anak Asuh<br> Tamat Sekolah</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon" role="img" aria-hidden="true" style="background-image: url('/Resources/HS 1.svg');"></div>
-                    <div class="stat-number">36</div>
+                    <div class="stat-number"><%= nonAdminUsers %></div>
                     <div class="stat-label">Donatur Rutin</div>
                 </div>
             </div>

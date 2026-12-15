@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keluarga Kami - LKSA Panti Asuhan Muhammadiyah KH Achmad Dahlan</title>
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/keluargaKami.css" />
+</head>
+<body>
+  <!-- views/keluargaKami.ejs - Team & family page -->
+
+  <!-- Header (match homepage & about) -->
+  <%- include('include/header') %>
+
+  <!-- Tim Kami -->
+  <section class="keluarga-section">
+    <div class="keluarga-container">
+      <h2 class="keluarga-title">Tim Kami</h2>
+      <p class="keluarga-description">Tim yang berdedikasi untuk memberikan yang terbaik untuk anak-anak asuh kami.</p>
+      <div class="keluarga-grid">
+        <% const dataPengasuh = PengasuhList;
+        dataPengasuh.forEach(post => { %>
+          <div class="keluarga-card profile-card">
+          <div class="keluarga-photo"><img src="/photo/pengasuh/<%= post.ID %>" alt="<%= post.Name %>"/></div>
+          <h3 class="keluarga-name profile-name"><%= post.Name %></h3>
+          <p class="keluarga-role profile-role"><%= post.Position %></p>
+          <a href="/single-pengasuh/<%= post.ID %>" class="keluarga-link">Lihat Profil →</a>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Anak Asuh Kami -->
+  <section class="keluarga-section">
+    <div class="keluarga-container">
+      <h2 class="keluarga-title">Anak Asuh Kami</h2>
+      <p class="keluarga-description">Anak-anak yang berada dalam bimbingan dan asuhan kami.</p>
+      <div class="keluarga-grid">
+        <% const dataAnak = AnakList;
+        dataAnak.forEach(post => { %> 
+          <div class="keluarga-card profile-card">
+          <div class="keluarga-photo"><img src="/photo/anak/<%= post.ID %>" alt="<%= post.Name %>"/></div>
+          <h3 class="keluarga-name profile-name"><%= post.Name %></h3>
+          <p class="keluarga-role profile-role"><%= post.School %></p>
+          <a href="/single-anak/<%= post.ID %>" class="keluarga-link">Lihat Profil →</a>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Footer -->
+  <%- include('include/footer') %>
+
+  <script src="/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Anak - Yayasan Kasih Sayang</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/overview.css">
+    <link rel="stylesheet" href="/profile1.css">
+    <style>
+        /* Page-specific tweaks if any */
+    </style>
+</head>
+<body class="profile-page">
+    <%- include('include/header') %>
+
+    <div class="main-content">
+        <div class="profile-container">
+            <div class="profile-header">
+                <h1>Profil Anak Asuh</h1>
+                <p>Informasi lengkap mengenai anak asuh kami</p>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-top">
+                    <div class="profile-avatar">
+                        <% if (Child && Child.PHOTO) { %>
+                            <img src="/photo/anak/<%= Child.ID %>" alt="<%= Child.Name %>">
+                        <% } else { %>
+                            <%= (Child && Child.Name) ? Child.Name.charAt(0).toUpperCase() : '' %>
+                        <% } %>
+                    </div>
+                    <div class="profile-name-section">
+                        <h2><%= (Child && Child.Name) ? Child.Name : 'Unknown' %></h2>
+                        <span class="profile-role">
+                            <% if (Child && Child.School) { %>
+                                <%= Child.School %>
+                            <% } else { %>
+                                Pelajar
+                            <% } %>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="profile-info-grid">
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">👤</span>
+                            NAMA
+                        </div>
+                        <div class="info-value"><%= (Child && Child.Name) ? Child.Name : 'Belum Diisi' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">🧬</span>
+                            JENIS KELAMIN
+                        </div>
+                        <div class="info-value">
+                            <% if (Child && Child.Gender) { %>
+                                <%= Child.Gender === 'L' ? 'Laki-laki' : 'Perempuan' %>
+                            <% } else { %>
+                                Belum Diisi
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📅</span>
+                            TANGGAL LAHIR
+                        </div>
+                        <div class="info-value">
+                            <% if (Child && Child.Birthdate) { %>
+                                <%= new Date(Child.Birthdate).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                            <% } else { %>
+                                Belum Diisi
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">🏫</span>
+                            SEKOLAH
+                        </div>
+                        <div class="info-value"><%= (Child && Child.School) ? Child.School : 'Belum Diisi' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📚</span>
+                            KELAS
+                        </div>
+                        <div class="info-value"><%= (Child && Child.Grade) ? Child.Grade : 'Belum Diisi' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">👨‍👩‍👦</span>
+                            STATUS ORANG TUA
+                        </div>
+                        <div class="info-value">
+                            <% if (Child && Child.ParentStatus) { %>
+                                <% 
+                                    const statusMap = {
+                                        'YATIM': 'Yatim',
+                                        'PIATU': 'Piatu',
+                                        'DHUAFA': 'Dhuafa',
+                                        'YATIM_PIATU': 'Yatim Piatu'
+                                    };
+                                %>
+                                <%= statusMap[Child.ParentStatus] || Child.ParentStatus %>
+                            <% } else { %>
+                                Belum Diisi
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📍</span>
+                            ALAMAT
+                        </div>
+                        <div class="info-value"><%= (Child && Child.Address) ? Child.Address : 'Belum Diisi' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📱</span>
+                            NOMOR TELEPON
+                        </div>
+                        <div class="info-value"><%= (Child && Child.Phone) ? Child.Phone : 'Belum Diisi' %></div>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <a href="/keluargaKami" class="btn-back">← Kembali ke Keluarga Kami</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('include/footer') %>
+    
+    <script src="/script.js"></script>
+</body>
+</html>

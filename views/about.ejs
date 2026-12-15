@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tentang Kami - Yayasan Kasih Sayang</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/about.css">
+</head>
+<body>
+    <!-- Header -->
+    <%- include('include/header') %>
+
+    <!-- Hero (About) -->
+    <section class="about-hero">
+        <div class="container">
+            <div class="about-hero-header">
+                <div class="header-line"></div>
+                <span class="header-label">KENALI KAMI</span>
+            </div>
+            <div class="about-hero-grid">
+                <h1 class="about-hero-title">Kami adalah yayasan nirlaba yang peduli</h1>
+                <div class="about-hero-aside">
+                    <p>Yayasan Kasih Sayang berkomitmen untuk memberikan perhatian dan kasih sayang kepada mereka yang membutuhkan.</p>
+                    <p>Dengan dedikasi dan kerja keras, kami berusaha menciptakan perubahan positif dalam kehidupan anak-anak berkebutuhan khusus dan keluarga mereka di seluruh Indonesia.</p>
+                </div>
+            </div>
+            <div class="about-video">
+                <div class="video-frame">
+                    <!-- Gambar thumbnail video -->
+                    <img src="/images/about-video-thumbnail.jpg" alt="Video tentang kegiatan Yayasan Kasih Sayang" class="video-thumbnail">
+                    <button class="video-play">
+                        <span>▶</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission & Vision Section -->
+    <section class="mv-section">
+        <div class="container">
+            <div class="mv-content">
+                <!-- MISI CARD -->
+                <div class="mv-card mv-card-with-bg">
+                    <!-- Background image inside the card -->
+                    <div class="mv-card-bg">
+                        <img src="/images/mission-bg.jpg" alt="Background Misi Kami">
+                    </div>
+                    <!-- Content overlay -->
+                    <div class="mv-card-content">
+                        <h4 class="mv-label">MISI KAMI</h4>
+                        <h2 class="mv-title">Memberikan perawatan inklusif untuk anak-anak berkebutuhan khusus</h2>
+                        <p class="mv-text">Kami berkomitmen untuk menyediakan lingkungan yang mendukung dan layanan yang komprehensif bagi anak-anak berkebutuhan khusus, membantu mereka mencapai potensi maksimal mereka dalam suasana penuh kasih sayang.</p>
+                    </div>
+                </div>
+                
+                <!-- VISI CARD -->
+                <div class="mv-card mv-card-with-bg">
+                    <!-- Background image inside the card -->
+                    <div class="mv-card-bg">
+                        <img src="/images/vision-bg.jpg" alt="Background Visi Kami">
+                    </div>
+                    <!-- Content overlay -->
+                    <div class="mv-card-content">
+                        <h4 class="mv-label">VISI KAMI</h4>
+                        <h2 class="mv-title">Menyediakan perawatan inklusif untuk anak-anak di seluruh Indonesia</h2>
+                        <p class="mv-text">Kami bercita-cita untuk memperluas jangkauan pelayanan kami, membangun masyarakat yang lebih inklusif di mana setiap anak, tanpa terkecuali, mendapatkan kesempatan yang sama untuk berkembang dan bahagia.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <%- include('include/footer') %>
+
+    <script src="/script.js"></script>
+</body>
+</html>

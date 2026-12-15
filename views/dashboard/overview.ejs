@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Yayasan Kasih Sayang</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/overview.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <%- include('include/header') %>
+
+    <!-- DASHBOARD ADMIN -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Dashboard Admin</h3>
+            </div>
+            <nav class="sidebar-nav">
+             <a href="/dashboard/overview" class="sidebar-item active" onclick="showSection('overview', event)">
+                    <span class="sidebar-icon">📊</span>
+                    <span>Overview</span>
+                </a>
+            <a href="/dashboard/tambah-berita" class="sidebar-item" onclick="showSection('tambahberita', event)">
+                  Tambah Berita
+            </a>
+            <a href="/dashboard/tambah-data" class="sidebar-item" onclick="showSection('manageberita', event)">
+                  Tambah Data Anak Asuh/Pengurus
+            </a>
+            <a href="/dashboard/data-donasi" class="sidebar-item" onclick="showSection('manageberita', event)">
+                  Tambah Data Donasi
+            </a>
+
+            <a href="/dashboard/list-donasi" class="sidebar-item" onclick="showSection('manageberita', event)">
+                  List Data Donasi
+            </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="dashboard-section active">
+                <div class="section-header">
+                    <h1>Overview</h1>
+                    <p>Selamat datang di dashboard admin</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #4CAF50;">📰</div>
+                        <div class="stat-info">
+                            <h3>Total Berita</h3>
+                            <p class="stat-number"><%= postCount %></p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #2196F3;">👥</div>
+                        <div class="stat-info">
+                            <h3>Total User</h3>
+                            <p class="stat-number"><%= userCount %></p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #FF9800;">💰</div>
+                        <div class="stat-info">
+                            <h3>Total Donasi</h3>
+                            <p class="stat-number"><%= donationCount %></p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #9C27B0;">👨‍👩‍👧‍👦</div>
+                        <div class="stat-info">
+                            <h3>Anak Asuh</h3>
+                            <p class="stat-number"><%= childrenCount %></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="content-card">
+                    <h2>Aktivitas Terbaru</h2>
+                    <div class="activity-list">
+                        <% if (typeof adminLogs !== 'undefined' && adminLogs.length) { %>
+                            <% adminLogs.forEach(function(log) { %>
+                                <div class="activity-item">
+                                    <div class="activity-meta">
+                                        <strong><%= log.AdminUsername %></strong>
+                                        <span> — <%= log.SubAction %> <%= log.Action %></span>
+                                    </div>
+                                    <div class="activity-date"><%= new Date(log.ActionDate).toLocaleString('id-ID') %></div>
+                                </div>
+                            <% }) %>
+                        <% } else { %>
+                            <div class="activity-item">Belum ada aktivitas.</div>
+                        <% } %>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+    <script src="/script.js"></script>
+    <script src="/admindashboard2.js"></script>
+</body>
+</html>

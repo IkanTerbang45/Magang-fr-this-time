@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kabar - Yayasan Kasih Sayang</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/kabar.css">
+</head>
+<body>
+    <!-- views/kabar.ejs - News / updates page -->
+
+    <!-- Header -->
+    <%- include('include/header') %>
+
+    <!-- Kabar Panti Section (Per-category, max 10 posts each) -->
+    <section class="news-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Kabar Panti</h2>
+            </div>
+            <div class="news-grid">
+                <% const kabarPosts = (postsByCategory && postsByCategory.kabar) || [];
+                   kabarPosts.forEach(post => { %>
+                <article class="news-card">
+                    <div class="news-image">
+                        <% if (post.Thumbnail) { %>
+                            <img src="/photo/post/<%= post.ID %>" alt="thumbnail" class="thumb" />
+                        <% } else { %>
+                            <div class="image-placeholder">👔</div>
+                        <% } %>
+                    </div>
+                    <div class="news-content">
+                        <h3 class="news-title"><%= post.Title %></h3>
+                        <p class="news-date">
+                    <% const postDateObj = new Date(post.PostDate);
+                       const weekdays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                       const weekday = weekdays[postDateObj.getDay()];
+                    %>
+                    <%= weekday %>, <%= postDateObj.getDate()%> -
+                    <%= postDateObj.getMonth() + 1 %> -
+                    <%= postDateObj.getFullYear() %> By <%= post.Poster %></p>
+                        <% const excerpt = ((post.Content || '').replace(/<[^>]*>/g, '')).trim(); %>
+                        <p class="news-excerpt"><%= excerpt.length > 100 ? excerpt.substring(0,100) + '...' : excerpt %></p>
+                        <a href="/Kabar/<%= post.ID %>" class="news-link">Baca Selengkapnya →</a>
+                    </div>
+                </article>
+                <% }) %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Artikel Section (driven by 'artikel' category) -->
+    <section class="articles-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Artikel</h2>
+            </div>
+            <div class="news-grid">
+                <% const artikelPosts = (postsByCategory && postsByCategory.artikel) || [];
+                   if (artikelPosts.length === 0) { %>
+                    <p>Tidak ada artikel saat ini.</p>
+                <% } else {
+                   artikelPosts.forEach(post => { %>
+                <article class="news-card">
+                    <div class="news-image">
+                        <% if (post.Thumbnail) { %>
+                            <img src="/photo/post/<%= post.ID %>" alt="thumbnail" class="thumb" />
+                        <% } else { %>
+                            <div class="image-placeholder">📝</div>
+                        <% } %>
+                    </div>
+                    <div class="news-content">
+                        <h3 class="news-title"><%= post.Title %></h3>
+                        <% const excerpt = ((post.Content || '').replace(/<[^>]*>/g, '')).trim(); %>
+                        <p class="news-excerpt"><%= excerpt.length > 120 ? excerpt.substring(0,120) + '...' : excerpt %></p>
+                        <a href="/Kabar/<%= post.ID %>" class="news-link">Baca Selengkapnya →</a>
+                    </div>
+                </article>
+                <% }) } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Media Section (YouTube videos) -->
+    <section class="video-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Media</h2>
+            </div>
+            <div class="video-grid">
+                <% const mediaPosts = (postsByCategory && postsByCategory.media) || [];
+                   if (mediaPosts.length === 0) { %>
+                    <p>Tidak ada konten media saat ini.</p>
+                <% } else {
+                   mediaPosts.forEach(video => { %>
+                <div class="video-card">
+                    <a href="https://www.youtube.com/watch?v=<%= video.id %>" target="_blank" rel="noopener noreferrer" class="video-link">
+                        <div class="video-thumbnail">
+                            <img src="<%= video.thumbnail %>" alt="<%= video.title %>" class="video-thumbnail-img" />
+                            <div class="video-play-icon">▶</div>
+                        </div>
+                        <h3 class="video-title"><%= video.title %></h3>
+                        <p class="video-channel"><%= video.channelTitle %></p>
+                    </a>
+                </div>
+                <% }) } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lainnya Section (driven by 'lainnya' category) -->
+    <section class="articles-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Lainnya</h2>
+            </div>
+            <div class="news-grid">
+                <% const lainnyaPosts = (postsByCategory && postsByCategory.lainnya) || [];
+                   if (lainnyaPosts.length === 0) { %>
+                    <p>Tidak ada postingan lain saat ini.</p>
+                <% } else {
+                   lainnyaPosts.forEach(post => { %>
+                <article class="news-card">
+                    <div class="news-image">
+                        <% if (post.Thumbnail) { %>
+                            <img src="/photo/post/<%= post.ID %>" alt="thumbnail" class="thumb" />
+                        <% } else { %>
+                            <div class="image-placeholder">📌</div>
+                        <% } %>
+                    </div>
+                    <div class="news-content">
+                        <h3 class="news-title"><%= post.Title %></h3>
+                        <% const excerpt = ((post.Content || '').replace(/<[^>]*>/g, '')).trim(); %>
+                        <p class="news-excerpt"><%= excerpt.length > 120 ? excerpt.substring(0,120) + '...' : excerpt %></p>
+                        <a href="/Kabar/<%= post.ID %>" class="news-link">Baca Selengkapnya →</a>
+                    </div>
+                </article>
+                <% }) } %>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Footer -->
+    <%- include('include/footer') %>
+
+
+    <script src="/script.js"></script>
+        <script src="/script.js"></script>
+</body>
+</html>
+

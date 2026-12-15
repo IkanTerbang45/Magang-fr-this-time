@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Berita</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="date"],
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 200px;
+        }
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .btn-submit {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-submit:hover {
+            background-color: #45a049;
+        }
+        .btn-cancel {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn-cancel:hover {
+            background-color: #da190b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tambah Data Anak/Pengasuh</h1>
+        <form action="/dashboard/tambah-data" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="nama">Nama Lengkap</label>
+                <input type="text" id="nama" name="nama" placeholder="Masukkan Nama Lengkap" required>
+            </div>
+
+            <div class="form-group">
+                <label for="tanggal-lahir">Tanggal Lahir</label>
+                <input type="date" id="tanggal-lahir" name="tanggal-lahir" required>
+            </div>
+
+            <div class="form-group">
+                <label for="alamat">Alamat</label>
+                <input type="text" id="alamat" name="alamat" placeholder="Masukkan Alamat" required>
+            </div>
+
+            <div class="form-group">
+                <label for="no_hp">No. HP</label>
+                <input type="text" id="no_hp" name="no_hp" placeholder="08xxxx">
+            </div>
+
+            <div class="form-group">
+                <label for="photo">Foto</label>
+                <input type="file" id="photo" name="photo" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label for="kategori">Kategori</label>
+                <div>
+                    <select id="kategori" name="kategori" required>
+                        <option value="" disabled selected>Pilih kategori</option>
+                        <option value="anak">Anak Asuh</option>
+                        <option value="pengasuh">Pengasuh</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Fields for "Anak Asuh" -->
+            <div id="fields-anak" class="form-group" style="display:none;">
+                <label>Nik</label>
+                <input type="text" id="nik" name="nik" placeholder="Masukkan NIK">
+
+                <label style="margin-top:12px;" for="status_ortu">Status Orang Tua</label>
+                <select id="status_ortu" name="status_ortu">
+                    <option value="" disabled selected>Pilih status orang tua</option>
+                    <option value="lengkap">Lengkap</option>
+                    <option value="yatim">Yatim</option>
+                    <option value="piatu">Piatu</option>
+                    <option value="yapit">Yatim Piatu</option>
+                </select>
+
+                <div id="nama-orangtua" style="margin-top:12px;">
+                    <label>Nama Orang Tua</label>
+                    <input type="text" id="nama_orangtua" name="nama_orangtua" placeholder="Nama Orang Tua">
+                </div>
+
+                <label style="margin-top:12px;">Jenis Kelamin</label>
+                <select id="jenis_kelamin" name="jenis_kelamin">
+                    <option value="" disabled selected>Pilih jenis kelamin</option>
+                    <option value="laki-laki">Laki-laki</option>
+                    <option value="perempuan">Perempuan</option>
+                </select>
+
+                <label style="margin-top:12px;">Sekolah</label>
+                <input type="text" id="sekolah" name="sekolah" placeholder="Masukkan Sekolah">
+
+                <label style="margin-top:12px;">Kelas</label>
+                <input type="text" id="kelas" name="kelas" placeholder="Contoh: 7">
+            </div>
+
+            <script>
+            (function(){
+                const status = document.getElementById('status_ortu');
+                const namaInput = document.getElementById('nama_orangtua');
+                const namaWrapper = document.getElementById('nama-orangtua');
+
+                function toggleNama() {
+                    if (!status) return;
+                    const v = status.value;
+                    if (v === 'yapit') {
+                        namaWrapper.style.display = 'none';
+                        namaInput.removeAttribute('required');
+                    } else {
+                        namaWrapper.style.display = 'block';
+                        namaInput.setAttribute('required','required');
+                    }
+                }
+
+                status.addEventListener('change', toggleNama);
+                document.addEventListener('DOMContentLoaded', toggleNama);
+            })();
+            </script>
+
+            <!-- Fields for "Pengasuh" -->
+            <div id="fields-pengasuh" class="form-group" style="display:none;">
+                <label style="margin-top:12px;">Jabatan</label>
+                <input type="text" id="jabatan" name="jabatan" placeholder="Masukkan Jabatan">
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit">Simpan</button>
+                <button type="button" class="btn-cancel" onclick="history.back()">Batal</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        (function(){
+            const kategori = document.getElementById('kategori');
+            const anakSection = document.getElementById('fields-anak');
+            const pengasuhSection = document.getElementById('fields-pengasuh');
+
+            function setRequired(container, required) {
+                const controls = container.querySelectorAll('input, select, textarea');
+                controls.forEach(c => {
+                    if(required) c.setAttribute('required','required');
+                    else c.removeAttribute('required');
+                });
+            }
+
+            function updateFields() {
+                const val = kategori.value;
+                if (val === 'anak') {
+                    anakSection.style.display = 'block';
+                    pengasuhSection.style.display = 'none';
+                    setRequired(anakSection, true);
+                    setRequired(pengasuhSection, false);
+                } else if (val === 'pengasuh') {
+                    anakSection.style.display = 'none';
+                    pengasuhSection.style.display = 'block';
+                    setRequired(anakSection, false);
+                    setRequired(pengasuhSection, true);
+                } else {
+                    anakSection.style.display = 'none';
+                    pengasuhSection.style.display = 'none';
+                    setRequired(anakSection, false);
+                    setRequired(pengasuhSection, false);
+                }
+            }
+
+            kategori.addEventListener('change', updateFields);
+            document.addEventListener('DOMContentLoaded', updateFields);
+        })();
+    </script>
+</body>
+</html>

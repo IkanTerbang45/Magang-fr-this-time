@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - Yayasan Kasih Sayang</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/overview.css">
+    <link rel="stylesheet" href="/profile1.css">
+    <style>
+        /* Page-specific tweaks if any */
+    </style>
+</head>
+<body class="profile-page">
+    <%- include('include/header') %>
+
+    <div class="main-content">
+        <div class="profile-container">
+            <div class="profile-header">
+                <h1>Profil</h1>
+                <p>Kelola informasi profil Anda</p>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-top">
+                    <div class="profile-avatar">
+                        <% if (User && (User.ProfilePic || User.Avatar || User.Image)) { %>
+                            <img src="<%= User.ProfilePic || User.Avatar || User.Image %>" alt="Avatar">
+                        <% } else { %>
+                            <%= (User && User.Username) ? User.Username.charAt(0).toUpperCase() : '' %>
+                        <% } %>
+                    </div>
+                    <div class="profile-name-section">
+                        <h2><%= (User && User.Username) ? User.Username : 'Unknown' %></h2>
+                        <span class="profile-role">
+                            <% if (User && String(User.IsAdmin || '').toUpperCase() === 'YES') { %>
+                                Administrator
+                            <% } else { %>
+                                User
+                            <% } %>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="profile-info-grid">
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">👤</span>
+                            Nama Lengkap
+                        </div>
+                        <div class="info-value"><%= (userInfo && userInfo.Fullname) ? userInfo.Fullname : 'Belum Diisi' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📧</span>
+                            EMAIL
+                        </div>
+                        <div class="info-value"><%= (userInfo && userInfo.Email) ? userInfo.Email : 'Belum Diisi' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📍</span>
+                            ALAMAT
+                        </div>
+                        <div class="info-value"><%= (userInfo && userInfo.Address) ? userInfo.Address : 'Belum Diisi' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">📱</span>
+                            NOMOR TELEPON
+                        </div>
+                        <div class="info-value"><%= (userInfo && userInfo.Phone) ? userInfo.Phone : 'Belum Diisi' %></div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <% if (User && String(User.IsAdmin || '').toUpperCase() === 'YES') { %>
+                                <span class="info-icon">✏️</span>
+                                Postingan Dibuat
+                            </div>
+                            <div class="info-value"><%= (userInfo && userInfo.postCount) %></div>
+                        <% } else { %>
+                            <span class="info-icon">💖</span>
+                            Total Donasi
+                            </div>
+                            <div class="info-value">Rp <span class="format-number"><%= (userInfo && userInfo.donationTotal) %></span></div>
+                        <% } %>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">
+                            <span class="info-icon">🪪</span>
+                            Status
+                        </div>
+                        <div class="info-value">
+                            <% if (User && String(User.IsAdmin || '').toUpperCase() === 'YES') { %>
+                                Administrator
+                            <% } else { %>
+                                <%= (userInfo && userInfo.UserRole) ? userInfo.UserRole.charAt(0).toUpperCase() + userInfo.UserRole.slice(1) : 'Belum Diisi' %>
+                            <% } %>
+                        </div>
+                    </div>
+
+                <% if (User && String(User.IsAdmin || '').toUpperCase() === 'YES') { %>
+                <div class="profile-actions">
+                    <a href="/dashboard/tambah-berita" class="btn-add-news"> Tambah Berita</a>
+                    <a href="/dashboard/overview" class="btn-back">← Kembali ke Dashboard</a>
+                </div>
+                <% } %>
+        
+
+                <form id="optional-form" class="optional-info-form" method="POST" action="/userprofile">
+                    <h3>Informasi Tambahan (opsional)</h3>
+                    <div class="form-row">
+                        <label for="fullname">Nama Lengkap</label>
+                        <input id="fullname" name="fullname" type="text" value="<%= (userInfo && userInfo.Fullname) ? userInfo.Fullname : '' %>">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" value="<%= (userInfo && userInfo.Email) ? userInfo.Email : '' %>">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="phone">Nomor Telepon</label>
+                        <input id="phone" name="phone" type="text" value="<%= (userInfo && userInfo.Phone) ? userInfo.Phone : '' %>">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="address">Alamat</label>
+                        <input id="address" name="address" type="text" value="<%= (userInfo && userInfo.Address) ? userInfo.Address : '' %>">
+                    </div>
+
+                    <% if (User && String(User.IsAdmin || '').toUpperCase() === 'NO') { %>
+                    <div class="form-row">
+                        <label for="userrole">Status</label>
+                        <select id="userrole" name="userrole">
+                            <option value="perorangan" <%= (userInfo && userInfo.UserRole === 'perorangan') ? 'selected' : '' %>>Perorangan</option>
+                            <option value="organisasi" <%= (userInfo && userInfo.UserRole === 'organisasi') ? 'selected' : '' %>>Organisasi</option>
+                        </select>
+                    </div>
+                    <% } %>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">Simpan Informasi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Format numbers with thousand separators
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        // Apply formatting to all elements with class format-number
+        document.addEventListener('DOMContentLoaded', function() {
+            const currencyElements = document.querySelectorAll('.format-number');
+            currencyElements.forEach(el => {
+                const value = el.textContent.trim();
+                if (value && !isNaN(value)) {
+                    el.textContent = formatNumber(parseInt(value));
+                }
+            });
+
+            const optionalForm = document.getElementById('optional-form');
+            const addInfoBtn = document.createElement('button');
+            addInfoBtn.type = 'button';
+            addInfoBtn.className = 'btn-add-info';
+            addInfoBtn.textContent = ' Edit Informasi';
+            
+            optionalForm.parentNode.insertBefore(addInfoBtn, optionalForm);
+            optionalForm.style.display = 'none';
+            
+            addInfoBtn.addEventListener('click', function() {
+                if (optionalForm.style.display === 'none') {
+                    optionalForm.style.display = 'block';
+                    addInfoBtn.textContent = ' Sembunyikan Informasi';
+                } else {
+                    optionalForm.style.display = 'none';
+                    addInfoBtn.textContent = ' Edit Informasi';
+                }
+            });
+        });
+    </script>
+    <script src="/script.js"></script>
+    <script src="/admindashboard2.js"></script>
+</body>
+</html>

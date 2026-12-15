@@ -1,0 +1,371 @@
+/* ===== DONATION PAGE STYLES - IMPROVED ===== */
+
+/* Hero Section */
+.hero-donasi {
+  padding: 3rem 0 4rem;
+  background: #fff;
+}
+
+/* Header Styling */
+.donation-header {
+  background: var(--primary-orange);
+  color: var(--white);
+}
+
+.donation-header .logo-text {
+  color: var(--white);
+}
+
+.donation-header .logo-icon {
+  background: var(--white);
+  color: var(--primary-orange);
+}
+
+.donation-header .nav-link {
+  color: var(--white);
+}
+
+.donation-header .nav-link.active::after {
+  background: var(--white);
+}
+
+.donation-header .icon-btn {
+  color: var(--white);
+}
+
+/* Hero Layout - Improved */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 520px;
+  gap: 2.5rem;
+  align-items: start;
+  min-height: 0; /* Important for Firefox */
+}
+
+.hero-left {
+  padding-top: 1rem;
+}
+
+.hero-title {
+  font-size: 2.25rem;
+  color: #222;
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+
+.hero-sub {
+  color: #555;
+  margin-bottom: 1.5rem;
+  max-width: 580px;
+  line-height: 1.5;
+}
+
+.contact-info h4 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #333;
+  font-size: 1.1rem;
+}
+
+.contact-info p {
+  margin-bottom: 0.25rem;
+  color: #555;
+  line-height: 1.5;
+}
+
+/* Social Icons in Contact Info */
+.contact-info .social-icons.small {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.contact-info .social-icons.small .social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: #f0f0f0;
+  border-radius: 50%;
+  color: #666;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.contact-info .social-icons.small .social-icon:hover {
+  background: var(--primary-orange);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* Donation Panel - IMPROVED */
+.donation-panel {
+  background: var(--primary-orange);
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.donation-panel .contact-cta {
+  color: #fff;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.donation-panel .contact-cta h3 {
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+  color: white;
+  font-weight: 700;
+}
+
+.donation-panel .contact-cta > p {
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+/* Form Inside Panel - IMPROVED */
+.donation-panel form {
+  margin-top: 0.5rem;
+}
+
+.donation-panel .form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.25rem;
+}
+
+.donation-panel .form-group:last-of-type {
+  margin-bottom: 0;
+}
+
+.donation-panel .form-group label {
+  color: white;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.donation-panel input,
+.donation-panel textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.donation-panel input:focus,
+.donation-panel textarea:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+.donation-panel input,
+.donation-panel textarea {
+  background: rgba(255, 255, 255, 0.95);
+  color: #222;
+}
+
+.donation-panel textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.donation-panel input::placeholder,
+.donation-panel textarea::placeholder {
+  color: #888;
+}
+
+/* Form Actions - IMPROVED */
+.form-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-actions .btn {
+  padding: 14px 32px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  background: white;
+  color: var(--primary-orange);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 180px;
+}
+
+.form-actions .btn:hover {
+  background: #f8f8f8;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Support Note - IMPROVED */
+.support-note {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.support-note p {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.support-note strong {
+  color: white;
+  font-weight: 600;
+}
+
+/* Quick Donate Section */
+.quick-donate-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  text-align: center;
+}
+
+.btn-quick-donate {
+  background: white;
+  color: var(--primary-orange);
+  padding: 12px 32px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.btn-quick-donate:hover {
+  background: #f8f8f8;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Donation Info Section */
+.donation-info {
+  padding: 3rem 0;
+}
+
+.donation-info .donation-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.donation-grid.reverse {
+  grid-template-columns: 520px 1fr;
+}
+
+.donation-image .image-placeholder.large {
+  width: 100%;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  color: #ccc;
+}
+
+.donation-content h3 {
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+  color: #222;
+}
+
+.donation-content p {
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+
+.social-icons.small {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Responsive Design */
+@media (max-width: 980px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  
+  .donation-grid.reverse {
+    grid-template-columns: 1fr;
+  }
+  
+  .donation-panel {
+    margin-top: 1rem;
+  }
+  
+  .hero-title {
+    font-size: 1.8rem;
+  }
+  
+  .donation-info .donation-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .donation-image .image-placeholder.large {
+    height: 200px;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-donasi {
+    padding: 2rem 0 3rem;
+  }
+  
+  .donation-panel {
+    padding: 1.75rem;
+  }
+  
+  .donation-panel .contact-cta h3 {
+    font-size: 1.3rem;
+  }
+  
+  .donation-panel input,
+  .donation-panel textarea {
+    padding: 0.75rem;
+    font-size: 0.95rem;
+  }
+  
+  .form-actions .btn {
+    width: 100%;
+    padding: 12px;
+  }
+  
+  .contact-info .social-icons.small {
+    gap: 0.5rem;
+  }
+  
+  .contact-info .social-icons.small .social-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+  }
+}

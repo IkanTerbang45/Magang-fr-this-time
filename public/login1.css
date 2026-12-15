@@ -1,0 +1,310 @@
+/* base.css - Admin Login Styling */
+
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Fonts: primary 'ElMessiri' and secondary 'LT Internet' from local Resources folder */
+@font-face {
+    font-family: 'ElMessiri';
+    src: url('/Resources/ElMessiri-Regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'ElMessiri';
+    src: url('/Resources/ElMessiri-Medium.woff') format('woff');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'ElMessiri';
+    src: url('/Resources/ElMessiri-SemiBold.woff') format('woff');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'ElMessiri';
+    src: url('/Resources/ElMessiri-Bold.woff') format('woff');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'LTInternet';
+    src: url('/Resources/LTInternet-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'LTInternet';
+    src: url('/Resources/LTInternet-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Body Styling */
+.login-body {
+    font-family: 'ElMessiri', 'LTInternet', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #ff8c00 0%, #ffae42 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Login Container */
+.login-container {
+    background-color: white;
+    border-radius: 20px;
+    padding: 50px 40px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Decorative elements */
+.login-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: linear-gradient(to right, #ff8c00, #ffa726);
+}
+
+/* Header Styling */
+.login-container h1 {
+    color: #ff8c00;
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-align: center;
+    position: relative;
+    padding-bottom: 15px;
+}
+
+.login-container h1::after {
+    content: '';
+    position: absolute;
+    width: 80px;
+    height: 4px;
+    background-color: #ff8c00;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+/* Form Styling */
+.login-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Labels */
+.login-container label {
+    color: #333;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.login-container label small {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+/* Input Fields */
+.login-container input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s;
+    background-color: #f9f9f9;
+    color: #333;
+}
+
+.login-container input:focus {
+    outline: none;
+    border-color: #ff8c00;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+}
+
+.login-container input::placeholder {
+    color: #aaa;
+}
+
+/* Buttons */
+.login-container button {
+    padding: 15px 25px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* Login Button */
+.login-container button[type="submit"] {
+    background-color: #ff8c00;
+    color: white;
+    margin-top: 10px;
+}
+
+.login-container button[type="submit"]:hover {
+    background-color: #e67e00;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
+}
+
+/* Clear Button */
+.login-container button[type="reset"] {
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+.login-container button[type="reset"]:hover {
+    background-color: #e0e0e0;
+    transform: translateY(-3px);
+}
+
+/* Back Button */
+.login-container button[type="button"] {
+    background-color: transparent;
+    color: #ff8c00;
+    border: 2px solid #ff8c00;
+}
+
+.login-container button[type="button"]:hover {
+    background-color: #fff5e6;
+    transform: translateY(-3px);
+}
+
+/* Error Messages */
+.login-container .notice {
+    background-color: #fff2f2;
+    color: #d32f2f;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border-left: 4px solid #d32f2f;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+/* Login Message */
+#loginMessage {
+    text-align: center;
+    margin-top: 25px;
+    color: #666;
+    font-size: 0.95rem;
+    min-height: 24px;
+}
+
+/* Button Group Layout */
+.login-container form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+    .login-container {
+        padding: 40px 30px;
+        margin: 20px;
+    }
+    
+    .login-container h1 {
+        font-size: 1.8rem;
+    }
+    
+    .login-container input {
+        padding: 12px 15px;
+    }
+    
+    .login-container button {
+        padding: 14px 20px;
+    }
+}
+
+/* Animation for error messages */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.login-container .notice {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Focus styles for accessibility */
+.login-container input:focus-visible {
+    outline: 2px solid #ff8c00;
+    outline-offset: 2px;
+}
+
+.login-container button:focus-visible {
+    outline: 2px solid #ff8c00;
+    outline-offset: 2px;
+}
+
+/* Muhammadiyah branding */
+.login-container::after {
+    content: 'Sistem Event Muhammadiyah';
+    position: absolute;
+    bottom: 15px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #777;
+    font-size: 0.9rem;
+    font-weight: 500;
+.register-container {
+    width: 380px;
+    margin: 60px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+.bottom-link {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 15px;
+}
+
+.bottom-link a {
+    color: #333;
+    text-decoration: none;
+}
+}

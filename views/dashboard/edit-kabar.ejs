@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Berita</title>
+    <link rel="stylesheet" href="/dashboard/tambah-berita.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Edit Berita</h1>
+
+        <% if (typeof errors !== 'undefined' && Array.isArray(errors) && errors.length) { %>
+            <div class="errors">
+                <ul>
+                    <% errors.forEach(function(e){ %>
+                        <li><%= e %></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+
+        <form action="/edit-kabar/<%= Post.ID %>" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="judul">Judul</label>
+                <input type="text" id="judul" name="judul" placeholder="Masukkan judul berita" value="<%= Post.Title %>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="kategori">Kategori</label>
+                <select id="kategori" name="kategori" required>
+                    <option value="" disabled>Pilih kategori</option>
+                    <option value="kabar" <%= Post.Category === 'kabar' ? 'selected' : '' %>>Kabar Panti</option>
+                    <option value="artikel" <%= Post.Category === 'artikel' ? 'selected' : '' %>>Artikel</option>
+                    <option value="media" <%= Post.Category === 'media' ? 'selected' : '' %>>Media</option>
+                    <option value="lainnya" <%= Post.Category === 'lainnya' ? 'selected' : '' %>>Lainnya</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="thumbnail">Thumbnail (opsional)</label>
+                <input type="file" id="thumbnail" name="thumbnail" accept="image/*">
+                <div id="thumbnailPreview" style="margin-top:8px; display:flex; gap:8px; align-items:center;"></div>
+                <div class="note">Unggah gambar kecil untuk ditampilkan bersama berita.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="isi">Isi Berita</label>
+                <div class="toolbar" aria-hidden="false">
+                    <button type="button" onclick="undo()" title="Undo">↶ Undo</button>
+                    <button type="button" onclick="redo()" title="Redo">↷ Redo</button>
+                    <span style="margin: 0 6px; color: #ddd;">|</span>
+                    <button type="button" onclick="cmd('bold')"><b>B</b></button>
+                    <button type="button" onclick="cmd('italic')"><i>I</i></button>
+                    <button type="button" onclick="cmd('underline')"><u>U</u></button>
+                    <label style="margin-left:6px;margin-right:6px;font-size:13px;color:#444">Font Size</label>
+                    <input id="fontSizeInput" type="number" min="8" max="72" placeholder="px" title="Font size in pixels" style="width:50px; padding:4px;">
+                    <button type="button" onclick="applyFontSize()" style="margin-left:4px;">Apply Size</button>
+                    <label style="margin-left:10px; font-size:13px; color:#444">Font</label>
+                    <select id="fontFamily" onchange="applyFontFamily()" title="Font family">
+                        <option value="">Default</option>
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                        <option value="Calibri, sans-serif">Calibri</option>
+                        <option value="Georgia, serif">Georgia</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                    </select>
+                    <label style="margin-left:10px; font-size:13px; color:#444">Insert Image</label>
+                    <input id="inlineImage" type="file" accept="image/*" />
+                </div>
+                <div id="inlinePreview" style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+                <div id="editor"
+                contenteditable="true"
+                class="editor"
+                placeholder="Post's Content"></div>
+
+            <textarea id="isi" name="isi" hidden><%= Post.Content || '' %></textarea>
+
+            </div>
+
+            <div class="button-group">
+                <button type="submit">Update Berita</button>
+                <button type="button" class="btn-cancel" onclick="history.back()">Batal</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/dashboard/edit-kabar.js"></script>
+</body>
+</html>

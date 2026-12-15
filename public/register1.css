@@ -1,0 +1,315 @@
+/* register.css - Registration Page Styling */
+
+/* Body styling for register page */
+body {
+    background: var(--gradient-red-orange-yellow);
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px;
+}
+
+/* Main container */
+body > h2 {
+    color: white;
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    text-align: center;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    position: relative;
+    padding-bottom: 15px;
+}
+
+body > h2::after {
+    content: '';
+    position: absolute;
+    width: 80px;
+    height: 4px;
+    background-color: white;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+/* Form styling */
+form {
+    background-color: white;
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Decorative top bar */
+form::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: var(--gradient-red-orange-yellow);
+}
+
+/* Input styling */
+form input {
+    width: 100%;
+    padding: 16px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s;
+    background-color: #f9f9f9;
+    color: #333;
+    box-sizing: border-box;
+}
+
+form input:focus {
+    outline: none;
+    border-color: #ff8c00;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+}
+
+form input::placeholder {
+    color: #aaa;
+}
+
+/* Button container */
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+form button {
+    padding: 16px 25px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+/* Create User Button */
+form button[type="submit"] {
+    background-color: #ff8c00;
+    color: white;
+    order: 1;
+}
+
+form button[type="submit"]:hover {
+    background-color: #e67e00;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
+}
+
+/* Clear Button */
+form button[type="reset"] {
+    background-color: #f0f0f0;
+    color: #333;
+    order: 2;
+}
+
+form button[type="reset"]:hover {
+    background-color: #e0e0e0;
+    transform: translateY(-3px);
+}
+
+/* Back Button */
+form button[type="button"] {
+    background-color: transparent;
+    color: #ff8c00;
+    border: 2px solid #ff8c00;
+    order: 3;
+}
+
+form button[type="button"]:hover {
+    background-color: #fff5e6;
+    transform: translateY(-3px);
+}
+
+/* Add icons to buttons using pseudo-elements */
+form button[type="submit"]::before {
+    content: '\f234'; /* Font Awesome user-plus icon */
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 1.1rem;
+}
+
+form button[type="reset"]::before {
+    content: '\f12d'; /* Font Awesome eraser icon */
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 1.1rem;
+}
+
+form button[type="button"]::before {
+    content: '\f060'; /* Font Awesome arrow-left icon */
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 1.1rem;
+}
+
+/* Footer text */
+form::after {
+    content: 'Sistem Event Muhammadiyah - Admin Registration';
+    position: absolute;
+    bottom: 15px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #777;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+    
+    body > h2 {
+        font-size: 2rem;
+        margin-bottom: 25px;
+    }
+    
+    form {
+        padding: 30px 25px;
+        gap: 20px;
+    }
+    
+    form input {
+        padding: 14px 18px;
+    }
+    
+    form button {
+        padding: 14px 20px;
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 400px) {
+    body > h2 {
+        font-size: 1.8rem;
+    }
+    
+    form {
+        padding: 25px 20px;
+    }
+    
+    form button {
+        padding: 12px 15px;
+    }
+}
+
+/* Focus styles for accessibility */
+form input:focus-visible {
+    outline: 2px solid #ff8c00;
+    outline-offset: 2px;
+}
+
+form button:focus-visible {
+    outline: 2px solid #ff8c00;
+    outline-offset: 2px;
+}
+
+/* Animation for form appearance */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+form {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* Password strength indicator (optional enhancement) */
+.password-hint {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: -15px;
+    text-align: left;
+    padding-left: 5px;
+}
+
+/* Error message styling (if you add error messages later) */
+.error-message {
+    background-color: #fff2f2;
+    color: #d32f2f;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border-left: 4px solid #d32f2f;
+    font-size: 0.95rem;
+    text-align: center;
+    display: none;
+}
+
+.error-message.show {
+    display: block;
+    animation: fadeIn 0.3s ease-out;
+
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.login-container::after {
+    content: 'Sistem Event Muhammadiyah';
+    position: absolute;
+    bottom: 15px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #777;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.register-container {
+    width: 380px;
+    margin: 60px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+.bottom-link {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 15px;
+}
+
+.bottom-link a {
+    color: #333;
+    text-decoration: none;
+}

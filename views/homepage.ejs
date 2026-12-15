@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda - Yayasan Kasih Sayang</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/home.css">
+</head>
+<body>
+    <!-- Header -->
+    <%- include('include/header') %>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg">
+            <img src="/Resources/Home_Hero.jpg" alt="Kegiatan Yayasan Kasih Sayang membantu anak-anak">
+        </div>
+        <div class="hero-overlay">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 class="hero-title">Mengemban <span class="hero-title-emphasis">Amanah</span>,<br>
+                        Menebar Kasih Sayang Pada <span class="hero-title-emphasis">Sesama</span></h1>
+                    <button class="btn btn-primary"><a href="/about">Pelajari Lebih Lanjut</a></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section - Tentang Kami -->
+    <section class="about-section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-line"></div>
+                <span><h2 class="section-label">Tentang Kami</h2></span>
+            </div>
+            <div class="about-grid">
+                <div class="about-text">
+                    <p>Krisis Ekonomi Yang Berkepanjangan Membawah Dampak Yang<br> 
+                        Cukup Besar Terhadap Adanya Penurunantingkat<br>
+                        kesejahteraan bangsa Indonesia baik secara kualitas dan kuantitas.<br>
+                        Keadaan masyarakat yang hidup di bawah garis kemiskinan semakin memperihatinkan yang salah sebabnya sangat<br>
+                        mengancam kelangsungan hidup dan masa depan anak-anak<br> 
+                        yang terpaksa tidak dapat bersekolah dan sangat sulit<br>
+                        mendapatkan pendidikan serta gizi yang layak,<br> 
+                        sehingga banyak anak-anak usia sekolah yang terpaksa<br> 
+                        bekerja demi kelangsungan hidupnya dan demi keluarganya.</p>
+                </div>
+                <div class="about-images">
+                    <div class="about-image">
+                        <img src="/Resources/Home_About_Top.png" alt="Kegiatan yayasan membantu masyarakat">
+                    </div>
+                </div>
+            </div>
+             <div class="about-grid-reverse">
+                <div class="about-text">
+                    <p>Generasi muda sebagai pengemban tongkat estafet<br>
+                        pembangunan merupakan aset yang harus dibina supaya<br>
+                        berkualitas, cerdas, dan produktif. Sebab di tangan merekalah<br>
+                        keadaan bangsa dan negara ini kelak ditentukan, tetapi ironis<br>
+                        ketika sebagian dari mereka hidup serba kekurangan.<br>
+                        Jangankan berfikir akan membangun bangsa, untuk makan saja<br>
+                        mereka bersusah payah. Menyadari hal tersebut, dan diiringi rasa<br>
+                        tanggung jawab yang besar akan masa depan bangsa, maka<br>
+                        Pimpinan Cabang Muhammadiyah Krembangan Kota Surabaya<br>
+                        merasakan perlu adanya suatu tindakan riil melalui<br> 
+                        pengembangan Panti Asuhan Muhammadiyah KH. Achmad Dahlan</p>
+                    <button class="btn-about"><a href="/about">Tentang Kami</a></button>
+                </div>
+                 <div class="about-image-large">
+                    <img src="/Resources/Home_About_Down.png" alt="Anak-anak Yayasan Kasih Sayang belajar bersama"/>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Statistics Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-line"></div>
+                <span><h2 class="section-label">Pencapaian Kami</h2></span>
+            </div>
+            <div><br><br><br></div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" role="img" aria-hidden="true" style="background-image: url('/Resources/Family 1.svg');"></div>
+                    <div class="stat-number"><%= totalAnak %></div>
+                    <div class="stat-label">Anak Asuh<br> Terdaftar</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" role="img" aria-hidden="true" style="background-image: url('/Resources/Students 1.svg');"></div>
+                    <div class="stat-number"><%= lulusAnak %></div>
+                    <div class="stat-label">Anak Asuh<br> Tamat Sekolah</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" role="img" aria-hidden="true" style="background-image: url('/Resources/HS 1.svg');"></div>
+                    <div class="stat-number"><%= nonAdminUsers %></div>
+                    <div class="stat-label">Donatur Rutin</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-line"></div>
+                <span><h2 class="section-label">Kami Mungkin Tak Sedarah, Tapi Lebih Dari Saudara</h2></span>
+            </div>
+            <div class="cta-grid">
+                <article class="cta-card" style="background-image: url('/Resources/CTALeft.png')">
+                    <div class="cta-card-overlay"></div>
+                    <div class="cta-card-content">
+                        <h3 class="cta-card-title">Tim Pengurus</h3>
+                        <p class="cta-card-desc">Mengenal lebih dekat tim pengurus yang membimbing dan merawat anak-anak kami.</p>
+                        <a class="btn btn-small" href="/keluargaKami">Learn more</a>
+                    </div>
+                </article>
+
+                <article class="cta-card" style="background-image: url('/Resources/CTARight.png')">
+                    <div class="cta-card-overlay"></div>
+                    <div class="cta-card-content">
+                        <h3 class="cta-card-title">Anak-Anak Asuh</h3>
+                        <p class="cta-card-desc">Cerita, kegiatan, dan perkembangan anak-anak asuh kami dalam berbagai program.</p>
+                        <a class="btn btn-small" href="/keluargaKami">Learn more</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <%- include('include/footer') %>
+
+    <script src="/script.js"></script>
+</body>
+</html>

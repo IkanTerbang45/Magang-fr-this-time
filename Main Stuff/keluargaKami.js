@@ -1,0 +1,474 @@
+/**
+ * KELUARGA KAMI PAGE - DEVELOPMENT REFERENCE
+ * 
+ * STATUS: Development reference only
+ * PRODUCTION FILE: /public/script.js (contains all consolidated functionality)
+ * 
+ * PURPOSE: This file is maintained as a detailed, readable reference
+ * showing the original implementation. For production use, all features
+ * have been consolidated into the optimized public/script.js file.
+ * 
+ * FEATURES:
+ * - Mobile menu toggle
+ * - Profile card interactions
+ * - Newsletter subscription
+ * - Search functionality
+ * - Login redirect
+ * - Smooth scrolling
+ * 
+ * NOTE: Do not directly include this in production HTML.
+ * Use <script src="/script.js"></script> instead.
+ */
+
+document.addEventListener('DOMContentLoaded', function() {
+  initKeluargaKami();
+});
+
+/**
+ * Initialize all keluargaKami page features
+ */
+function initKeluargaKami() {
+  initMobileMenu();
+  initProfileCards();
+  initSubscribeForm();
+  initSmoothScroll();
+  initSearchFunctionality();
+  initLoginRedirect();
+}
+
+// ============================================
+// MOBILE MENU TOGGLE
+// ============================================
+
+/**
+ * Initialize mobile hamburger menu
+ */
+function initMobileMenu() {
+  const hamburgerMenu = document.querySelector('.hamburger-menu');
+  const navRight = document.querySelector('.nav-right');
+
+  if (hamburgerMenu && navRight) {
+    hamburgerMenu.addEventListener('click', function() {
+      navRight.classList.toggle('mobile-menu-active');
+      hamburgerMenu.classList.toggle('active');
+    });
+  }
+}
+
+// ============================================
+// PROFILE CARDS INTERACTION
+// ============================================
+
+/**
+ * Initialize profile card click and hover effects
+ */
+function initProfileCards() {
+  const profileCards = document.querySelectorAll('.profile-card');
+
+  profileCards.forEach(card => {
+    // Card click animation
+    card.addEventListener('click', function() {
+      const name = this.querySelector('.profile-name').textContent;
+      const role = this.querySelector('.profile-role').textContent;
+      console.log(`Clicked on ${name} - ${role}`);
+
+      // Scale animation
+      this.style.transform = 'scale(0.98)';
+      setTimeout(() => {
+        this.style.transform = '';
+      }, 150);
+    });
+
+    // Social icon hover effects
+    const socialIcons = card.querySelectorAll('.social-icon');
+    socialIcons.forEach(icon => {
+      icon.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.15) rotate(5deg)';
+      });
+
+      icon.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1) rotate(0deg)';
+      });
+    });
+  });
+}
+
+// ============================================
+// SUBSCRIBE FORM HANDLING
+// ============================================
+
+/**
+ * Initialize newsletter subscription form
+ */
+function initSubscribeForm() {
+  const subscribeForm = document.getElementById('subscribeForm');
+
+  if (subscribeForm) {
+    subscribeForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const emailInput = this.querySelector('input[type="email"]');
+      const email = emailInput.value.trim();
+
+      if (validateEmail(email)) {
+        console.log('Subscribing email:', email);
+        showNotification('Terima kasih! Email Anda telah berhasil didaftarkan.', 'success');
+        emailInput.value = '';
+      } else {
+        showNotification('Mohon masukkan email yang valid.', 'error');
+      }
+    });
+  }
+}
+
+// ============================================
+// UTILITY FUNCTIONS
+// ============================================
+
+/**
+ * Validate email format
+ */
+function validateEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+/**
+ * Show notification toast
+ */
+function showNotification(message, type = 'success') {
+  const existingNotification = document.querySelector('.notification');
+  if (existingNotification) {
+    existingNotification.remove();
+  }
+
+  const notification = document.createElement('div');
+  notification.className = `notification notification-${type}`;
+  notification.textContent = message;
+
+  notification.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: ${type === 'success' ? '#4CAF50' : '#f44336'};
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10000;
+    animation: slideInRight 0.3s ease-out;
+    font-weight: 500;
+    max-width: 300px;
+  `;
+
+  // Add animation styles if not present
+  if (!document.querySelector('#notification-styles')) {
+    const style = document.createElement('style');
+    style.id = 'notification-styles';
+    style.textContent = `
+      @keyframes slideInRight {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      @keyframes slideOutRight {
+        from {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  document.body.appendChild(notification);
+
+  // Auto dismiss
+  setTimeout(() => {
+    notification.style.animation = 'slideOutRight 0.3s ease-out';
+    setTimeout(() => {
+      notification.remove();
+    }, 300);
+  }, 3000);
+}
+
+// ============================================
+// SMOOTH SCROLL
+// ============================================
+
+/**
+ * Initialize smooth scrolling for anchor links
+ */
+function initSmoothScroll() {
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+}
+
+// ============================================
+// SEARCH FUNCTIONALITY
+// ============================================
+
+/**
+ * Initialize search functionality with modal overlay
+ */
+function initSearchFunctionality() {
+  const searchBtn = document.querySelector('.icon-btn[aria-label="Search"]');
+
+  if (searchBtn) {
+    searchBtn.addEventListener('click', function() {
+      // Create search overlay
+      const searchOverlay = document.createElement('div');
+      searchOverlay.className = 'search-overlay';
+      searchOverlay.innerHTML = `
+        <div class="search-modal">
+          <div class="search-header">
+            <h3>Cari</h3>
+            <button class="close-search" aria-label="Close">×</button>
+          </div>
+          <div class="search-input-container">
+            <input type="text" class="search-input" placeholder="Cari nama, peran, atau kategori...">
+            <button class="search-submit" aria-label="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="search-results"></div>
+        </div>
+      `;
+
+      // Add styles
+      if (!document.querySelector('#search-overlay-styles')) {
+        const style = document.createElement('style');
+        style.id = 'search-overlay-styles';
+        style.textContent = `
+          .search-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 100px;
+            animation: fadeIn 0.3s ease-out;
+          }
+          .search-modal {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+          }
+          .search-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+          }
+          .search-header h3 {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+          }
+          .close-search {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.3s;
+          }
+          .close-search:hover {
+            color: var(--primary-orange);
+          }
+          .search-input-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+          }
+          .search-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+          }
+          .search-input:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+          }
+          .search-submit {
+            padding: 0.75rem 1.5rem;
+            background: var(--gradient-red-orange-yellow);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s;
+          }
+          .search-submit:hover {
+            transform: scale(1.05);
+          }
+          @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+
+      document.body.appendChild(searchOverlay);
+
+      const searchInput = searchOverlay.querySelector('.search-input');
+      const searchSubmit = searchOverlay.querySelector('.search-submit');
+      const searchResults = searchOverlay.querySelector('.search-results');
+
+      searchInput.focus();
+
+      // Close handlers
+      searchOverlay.querySelector('.close-search').addEventListener('click', () => {
+        searchOverlay.remove();
+      });
+
+      searchOverlay.addEventListener('click', (e) => {
+        if (e.target === searchOverlay) {
+          searchOverlay.remove();
+        }
+      });
+
+      const closeOnEscape = (e) => {
+        if (e.key === 'Escape') {
+          searchOverlay.remove();
+          document.removeEventListener('keydown', closeOnEscape);
+        }
+      };
+      document.addEventListener('keydown', closeOnEscape);
+
+      // Perform search
+      const performSearch = () => {
+        const query = searchInput.value.toLowerCase().trim();
+        const results = [];
+
+        if (query) {
+          document.querySelectorAll('.profile-card').forEach(card => {
+            const name = card.querySelector('.profile-name').textContent.toLowerCase();
+            const role = card.querySelector('.profile-role').textContent.toLowerCase();
+
+            if (name.includes(query) || role.includes(query)) {
+              results.push({
+                name: card.querySelector('.profile-name').textContent,
+                role: card.querySelector('.profile-role').textContent,
+                element: card
+              });
+            }
+          });
+        }
+
+        // Display results
+        if (results.length > 0) {
+          searchResults.innerHTML = results.map(result => `
+            <div class="search-result-item">
+              <h4>${result.name}</h4>
+              <p>${result.role}</p>
+            </div>
+          `).join('');
+
+          searchResults.querySelectorAll('.search-result-item').forEach((item, index) => {
+            item.style.cursor = 'pointer';
+            item.addEventListener('click', () => {
+              results[index].element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              searchOverlay.remove();
+              results[index].element.style.boxShadow = '0 0 0 3px var(--primary-orange)';
+              setTimeout(() => {
+                results[index].element.style.boxShadow = '';
+              }, 2000);
+            });
+          });
+        } else if (query) {
+          searchResults.innerHTML = '<p style="text-align: center; color: var(--text-light);">Tidak ada hasil ditemukan.</p>';
+        } else {
+          searchResults.innerHTML = '';
+        }
+      };
+
+      searchSubmit.addEventListener('click', performSearch);
+      searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          performSearch();
+        }
+      });
+    });
+  }
+}
+
+// ============================================
+// LOGIN REDIRECT
+// ============================================
+
+/**
+ * Initialize login button redirect
+ */
+function initLoginRedirect() {
+  const loginBtn = document.querySelector('.login-btn');
+
+  if (loginBtn) {
+    loginBtn.addEventListener('click', function() {
+      window.location.href = '/login';
+    });
+  }
+}
+
+console.log('✓ keluargaKami.js development reference loaded');
+
+// ============================================
+// INTERSECTION OBSERVER FOR ANIMATIONS
+// ============================================
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+        }
+    });
+}, observerOptions);
+
+// Observe profile cards for scroll animations
+document.querySelectorAll('.profile-card').forEach(card => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(card);
+});
+
+console.log('Keluarga Kami page loaded successfully!');
+
+

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donasi - Yayasan Kasih Sayang</title>
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/contactus.css">
+</head>
+<body>
+  <!-- views/contact-us.ejs - Contact Us / Get Started page template -->
+
+  <!-- Header (same as other pages) -->
+  <%- include('include/header') %>
+
+  <!-- Page Hero / Contact (Mirrors screenshot) -->
+  <section class="hero hero-donasi">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <h1 class="hero-title">Kami Selalu Siap Menunggu Anda</h1>
+          <p class="hero-sub">Perjuangan pelayanan akan lebih mudah dengan bantuan Anda. Tidak perlu ragu, beri dukungan agar mereka tetap tumbuh dengan baik.</p>
+
+          <div class="contact-info">
+            <h4>Kontak</h4>
+            <p>+62 812-3456-789</p>
+            <p>info@yayasankasihsayang.org</p>
+            <h4>Kantor Utama</h4>
+            <p>Jl. Merdeka No. 123, Jakarta</p>
+            <div class="social-icons small"><a class="social-icon" href="#">f</a><a class="social-icon" href="#">t</a><a class="social-icon" href="#">ig</a></div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="donation-panel">
+            <div class="contact-cta">
+              <h3>Siap untuk membantu kami?</h3>
+              <p>Ada banyak cara Anda bisa berkontribusi dan menjadi bagian dari misi kami untuk mendukung anak-anak asuh kami.</p>
+              
+              <form id="contactForm" method="post" action="/contact-us">
+                <div class="form-group">
+                  <label for="fullname">Nama Lengkap</label>
+                  <input id="fullname" name="fullname" type="text" placeholder="John Doe" value="<%= (userInfo && userInfo.Fullname) ? userInfo.Fullname : '' %>" required />
+                </div>
+                <div class="form-group">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" placeholder="email@domain.com" value="<%= (userInfo && userInfo.Email) ? userInfo.Email : '' %>" required />
+                </div>
+                <div class="form-group full">
+                  <label for="message">Pesan / Pertanyaan Anda</label>
+                  <textarea id="message" name="message" placeholder="Tuliskan bagaimana Anda ingin membantu kami..." rows="4"></textarea>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Kirim Pesan</button>
+                </div>
+              </form>
+
+              <div class="support-note">
+                <p><strong>Catatan:</strong> Kami menerima berbagai bentuk dukungan - transfer bank, donasi langsung, atau barang fisik. Hubungi kami untuk mengetahui lebih lanjut!</p>
+              </div>
+
+              <% if (user) { %>
+                <div class="quick-donate-section">
+                  <p style="color: rgba(255, 255, 255, 0.9); margin-top: 1.5rem; font-size: 0.95rem;">
+                    <strong>Atau langsung lanjutkan dengan donasi?</strong>
+                  </p>
+                  <a href="/quickdonate" class="btn btn-quick-donate" style="display: inline-block; margin-top: 1rem;">Donasi Sekarang</a>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Info & Donation Use Section -->
+  <!-- Informational area about how donations are used -->
+  <section class="donation-info">
+    <div class="container">
+      <div class="donation-grid">
+        <div class="donation-content">
+          <h3>How you can contribute to caring for our kids</h3>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique.</p>
+          <p>Donasi Anda membantu kami mendukung pendidikan, kesehatan, dan kebutuhan dasar anak-anak asuh kami untuk masa depan yang lebih baik.</p>
+        </div>
+        <div class="donation-image">
+          <div class="image-placeholder large">📦</div>
+        </div>
+      </div>
+
+      <div class="donation-grid reverse">
+        <div class="donation-image">
+          <div class="image-placeholder large">🤝</div>
+        </div>
+        <div class="donation-content">
+          <h3>How we use your donation</h3>
+          <p>Rincian sederhana per penggunaan: 40% Pendidikan, 35% Kebutuhan sehari-hari, 25% Program khusus dan kesehatan.</p>
+          <p>Kami mengutamakan transparansi. Laporan penggunaan dana diumumkan secara berkala di halaman Kabar kami.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <!-- Footer -->
+  <%- include('include/footer') %>
+
+
+  <script src="/script.js"></script>
+</body>
+</html>

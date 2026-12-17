@@ -1,281 +1,384 @@
-/* ============================================
-   ABOUT HERO (PUTIH)
-   ============================================ */
-.about-hero {
-    padding: 3.5rem 0 2rem; /* kecilkan padding bawah */
-    background-color: var(--white);
+.about-page {
+    background: #fefdfc;
+    color: #1d2130;
+    font-family: 'LTInternet-Regular', sans-serif;
 }
 
-.about-hero-header {
+.about-page > .container,
+.about-page section > .container,
+.about-purpose > .container {
+    max-width: 1160px;
+}
+
+.about-page h2,
+.about-page strong {
+    font-family: 'LTInternet-Bold', sans-serif;
+    line-height: 1.2;
+}
+
+.about-page h2 {
+    font-size: var(--page-heading-size);
+}
+
+.about-section-label {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-}
-
-.about-hero-header .header-line {
-    width: 60px;
-    height: 2px;
-    background: var(--text-dark);
-    opacity: 0.4;
-}
-
-.about-hero-header .header-label {
-    font-size: 0.75rem;
+    gap: 1.5rem;
+    font: 700 var(--page-label-size)/1.3 'LTInternet-Bold', sans-serif;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--text-dark);
-    opacity: 0.8;
-    font-weight: 600;
+}
+
+.about-section-label img {
+    display: block;
+    width: 60px;
+    height: auto;
+}
+
+.about-hero {
+    padding-top: 3.5rem;
+    background: var(--site-gradient) bottom / 100% 7rem no-repeat;
 }
 
 .about-hero-grid {
     display: grid;
     grid-template-columns: 1.3fr 0.7fr;
     gap: 3rem;
-    align-items: start;
-    margin-bottom: 2rem;
+    align-items: center;
+    max-width: 1040px;
+    margin: 0 auto 3rem;
 }
 
-.about-hero-title {
-    font-size: 2.4rem;
-    font-weight: 800;
-    color: var(--text-dark);
-    line-height: 1.2;
+.about-hero h1 {
+    max-width: 545px;
+    font: 600 var(--page-title-size)/1.05 'ElMessiri-SemiBold', sans-serif;
 }
 
-.about-hero-aside p {
-    color: var(--text-light);
-    line-height: 1.7;
-    font-size: 0.95rem;
-    margin-bottom: 0.8rem;
+.about-hero-aside p + p {
+    margin-top: 0.8rem;
 }
 
-/* ============================================
-   VIDEO SECTION
-   ============================================ */
+.about-hero-aside p,
+.about-purpose section > p:not(.about-section-label),
+.about-impact-copy > p,
+.about-team > p {
+    font-size: var(--page-copy-size);
+    line-height: 1.4;
+}
+
 .about-video {
     position: relative;
-}
-
-.about-video .video-frame {
-    position: relative;
-    width: 100%;
-    max-width: 1280px;
-    height: 400px;
-    margin: 0 auto;
-    border-radius: 18px;
-    overflow: hidden;
-    margin-top: -40px;
-    z-index: 10;
-}
-
-.video-thumbnail {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.video-play {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 80px;
-    height: 80px;
-    background: rgba(255, 255, 255, 0.9);
-    border: none;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.video-play span {
-    font-size: 24px;
-    color: #ff6600;
-    margin-left: 5px;
-}
-
-.video-play:hover {
-    background: white;
-    transform: translate(-50%, -50%) scale(1.1);
-}
-
-/* ============================================
-   MISSION / VISION SECTION
-   ============================================ */
-.mv-section {
-    position: relative;
-    padding: 6rem 0 5rem;
-    background: linear-gradient(180deg, #fffaf5 0%, #fff8f0 100%);
-    z-index: 1;
-}
-
-/* Content container */
-.mv-content {
-    position: relative;
-    z-index: 1;
+    isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 40px;
-    margin-top: 40px;
-}
-
-/* Mission/Vision Cards with background image */
-.mv-card.mv-card-with-bg {
-    position: relative;
-    padding: 2.5rem;
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    place-items: center;
+    max-width: 1040px;
+    height: 400px;
+    margin-inline: auto;
     overflow: hidden;
-    min-height: 400px;
-    display: flex;
-    align-items: flex-end;
+    border-radius: 18px;
+    background: #333;
 }
 
-/* Background image container */
-.mv-card-bg {
+.about-video::before {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
+    z-index: -1;
+    inset: 0;
+    background: rgb(0 0 0 / 40%);
+    content: '';
 }
 
-.mv-card-bg img {
+.about-video-poster,
+.about-program-photo {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: brightness(0.9);
-    transition: transform 0.5s ease;
 }
 
-.mv-card.mv-card-with-bg:hover .mv-card-bg img {
-    transform: scale(1.05);
+.about-video-play {
+    width: 64px;
+    height: auto;
 }
 
-/* Content overlay */
-.mv-card-content {
-    position: relative;
-    z-index: 2;
-    background: rgba(255, 255, 255, 0.95);
-    padding: 2rem;
-    border-radius: 12px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    width: 100%;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+.about-video:hover .about-video-play {
+    transform: scale(1.1);
 }
 
-.mv-label {
-    font-size: 0.9rem;
-    letter-spacing: 1px;
-    font-weight: 700;
-    color: #ff6600;
-    margin-bottom: 0.5rem;
-    text-transform: uppercase;
+.about-purpose {
+    padding-block: 4.5rem 5.5rem;
+    background: var(--site-gradient);
+    color: #fff;
 }
 
-.mv-title {
-    font-size: 1.8rem;
+.about-purpose-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(32px, 6vw, 96px);
+}
+
+.about-purpose section {
+    max-width: 465px;
+}
+
+.about-purpose h2 {
+    margin: 0.65rem 0 0.75rem;
+    font-size: var(--page-card-title-size);
+}
+
+.about-impact {
+    padding-block: 4.5rem 0;
+}
+
+.about-impact-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(24px, 5vw, 72px);
+    min-height: 340px;
+    padding: clamp(24px, 5vw, 64px);
+    border-radius: 18px;
+    background: #fa710e;
+    color: var(--white);
+}
+
+.about-impact-copy > p {
+    margin-block: 0.8rem 1.25rem;
+}
+
+.about-impact-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+}
+
+.about-impact-stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+}
+
+.about-impact-stats dt {
+    font-size: var(--page-detail-size);
     line-height: 1.3;
-    margin-bottom: 1rem;
-    color: #1d3557;
 }
 
-.mv-text {
-    color: #555;
-    line-height: 1.6;
-    font-size: 0.95rem;
+.about-impact-stats dd {
+    font: 600 clamp(2rem, 3.5vw, var(--page-stat-size))/1 'ElMessiri-SemiBold', sans-serif;
 }
 
-/* ============================================
-   RESPONSIVE DESIGN
-   ============================================ */
+.about-impact-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 612 / 448;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.about-team {
+    padding-block: 5rem;
+    text-align: center;
+}
+
+.about-team > p {
+    margin-block: 0.65rem 2rem;
+    color: #525560;
+}
+
+.about-team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem 2rem;
+    max-width: 1020px;
+    margin: 0 auto 1.75rem;
+    list-style: none;
+}
+
+.about-team-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    height: 100%;
+    overflow-wrap: anywhere;
+}
+
+.about-team-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 4.3;
+    margin-bottom: 0.35rem;
+    object-fit: cover;
+    background: #f4e2d5;
+    border-radius: 14px;
+}
+
+.about-team-initial {
+    display: grid;
+    place-items: center;
+    color: #844120;
+    font: 700 3rem/1 'LTInternet-Bold', sans-serif;
+}
+
+.about-team-profile > span:not(.about-team-photo) {
+    color: #525560;
+    font-size: var(--page-detail-size);
+}
+
+.about-team-link {
+    font-family: 'LTInternet-Bold', sans-serif;
+}
+
+.about-support-banner {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1.25rem;
+    min-height: 300px;
+    max-width: 1040px;
+    margin-inline: auto;
+    padding: 2rem;
+    border-radius: 18px;
+    background:
+        url('/Resources/panti/about-support-tint.svg') center / cover no-repeat,
+        #29221e url('/Resources/panti/about-kajian.png') center 70% / cover no-repeat;
+    text-align: center;
+    color: #fff;
+}
+
+.about-support-banner h2 {
+    max-width: 650px;
+}
+
+.about-support-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.about-page .about-button {
+    padding: 10px 18px;
+    border-radius: 4px;
+    background: #fff;
+    color: #1d2130;
+    font: 700 var(--page-detail-size)/1.25 'LTInternet-Bold', sans-serif;
+}
+
+.about-page .about-button-primary {
+    background: var(--site-gradient);
+    color: #23130b;
+}
+
+.about-programs {
+    padding-block: 4.5rem 5rem;
+}
+
+.about-programs > h2 {
+    max-width: 610px;
+    margin: 1.25rem 0 42px 84px;
+}
+
+.about-programs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.about-program {
+    position: relative;
+    isolation: isolate;
+    min-height: 360px;
+    padding: clamp(18px, 2.5vw, 34px);
+    overflow: hidden;
+}
+
+.about-program::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--feature-shade);
+    content: '';
+}
+
+.about-program details p {
+    margin: 0.75rem 0 0;
+}
+
+.about-program summary {
+    list-style: none;
+}
+
+.about-program summary::-webkit-details-marker {
+    display: none;
+}
+
 @media (max-width: 968px) {
     .about-hero-grid {
         grid-template-columns: 1fr;
-        gap: 2rem;
+        gap: 1rem;
+        margin-top: 1.25rem;
     }
 
-    .about-hero-title {
-        font-size: 2rem;
-    }
-
-    .mv-content {
-        grid-template-columns: 1fr;
-        gap: 30px;
-    }
-
-    .mv-card.mv-card-with-bg {
-        min-height: 350px;
-        padding: 2rem;
-    }
-
-    .mv-card-content {
-        padding: 1.5rem;
-    }
-
-    .mv-title {
-        font-size: 1.6rem;
-    }
-
-    .about-video .video-frame {
+    .about-video {
         height: 300px;
-        margin-top: -20px;
     }
 
-    .video-play {
-        width: 60px;
-        height: 60px;
+    .about-program {
+        min-height: 320px;
+    }
+}
+
+@media (max-width: 768px) {
+    .about-programs > h2 {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 740px) {
+    .about-purpose,
+    .about-team,
+    .about-programs {
+        padding-block: 3.5rem;
     }
 
-    .video-play span {
-        font-size: 18px;
+    .about-impact {
+        padding-top: 3.5rem;
+    }
+
+    .about-purpose-grid,
+    .about-impact-panel,
+    .about-programs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1rem;
+    }
+
+    .about-support-banner {
+        padding-inline: 1.25rem;
     }
 }
 
 @media (max-width: 576px) {
     .about-hero {
-        padding: 2.5rem 0 1.5rem;
+        padding-top: 2.5rem;
     }
 
-    .about-hero-title {
-        font-size: 1.8rem;
-    }
-
-    .mv-section {
-        padding: 4rem 0 3rem;
-    }
-
-    .mv-card.mv-card-with-bg {
-        min-height: 300px;
-        padding: 1.5rem;
-    }
-
-    .mv-card-content {
-        padding: 1.25rem;
-    }
-
-    .mv-title {
-        font-size: 1.4rem;
-    }
-
-    .about-video .video-frame {
+    .about-video {
         height: 250px;
         border-radius: 12px;
     }
-}
 
-/* ============================================
-   UTILITY CLASSES
-   ============================================ */
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
+    .about-video-play {
+        width: 54px;
+    }
+
+    .about-impact-stats {
+        gap: 0.5rem;
+    }
+
 }

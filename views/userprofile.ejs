@@ -75,20 +75,12 @@
                         <div class="info-value"><%= (userInfo && userInfo.Phone) ? userInfo.Phone : 'Belum Diisi' %></div>
                     </div>
 
-                    <div class="info-box">
-                        <div class="info-label">
-                            <% if (User && String(User.IsAdmin || '').toUpperCase() === 'YES') { %>
-                                <span class="info-icon">✏️</span>
-                                Postingan Dibuat
-                            </div>
-                            <div class="info-value"><%= (userInfo && userInfo.postCount) %></div>
-                        <% } else { %>
-                            <span class="info-icon">💖</span>
-                            Total Donasi
-                            </div>
-                            <div class="info-value">Rp <span class="format-number"><%= (userInfo && userInfo.donationTotal) %></span></div>
-                        <% } %>
-                    </div>
+                    <% if (User && String(User.IsAdmin || '').toUpperCase() === 'YES') { %>
+                        <div class="info-box">
+                            <div class="info-label">Postingan Dibuat</div>
+                            <div class="info-value"><%= userInfo.postCount %></div>
+                        </div>
+                    <% } %>
 
                     <div class="info-box">
                         <div class="info-label">
@@ -152,21 +144,7 @@
         </div>
     </div>
     <script>
-        // Format numbers with thousand separators
-        function formatNumber(num) {
-            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-        }
-
-        // Apply formatting to all elements with class format-number
         document.addEventListener('DOMContentLoaded', function() {
-            const currencyElements = document.querySelectorAll('.format-number');
-            currencyElements.forEach(el => {
-                const value = el.textContent.trim();
-                if (value && !isNaN(value)) {
-                    el.textContent = formatNumber(parseInt(value));
-                }
-            });
-
             const optionalForm = document.getElementById('optional-form');
             const addInfoBtn = document.createElement('button');
             addInfoBtn.type = 'button';

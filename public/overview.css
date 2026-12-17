@@ -58,13 +58,11 @@ header nav {
     font-weight: 500;
     transition: opacity 0.3s;
     padding: 8px 0;
-    border-bottom: 2px solid transparent;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
     opacity: 0.9;
-    border-bottom-color: white;
 }
 
 /* Nav Icons */
@@ -452,7 +450,8 @@ header nav {
 /* Buttons */
 .btn-primary {
     background: var(--gradient-red-orange-yellow);
-    color: white;
+    color: var(--white);
+    text-decoration: none;
     border: none;
     padding: 10px 20px;
     border-radius: 8px;

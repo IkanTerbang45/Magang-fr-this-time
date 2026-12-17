@@ -1,72 +1,88 @@
-<% // Determine if user is admin and which profile link to use %>
-<% const rawIsAdmin = user && (user.isadmin || user.isAdmin || user.is_admin);
+<%
+    const rawIsAdmin = user && (user.isadmin || user.isAdmin || user.is_admin);
     const isAdminUser = user && (rawIsAdmin === true || String(rawIsAdmin || '').toUpperCase() === 'YES');
-    const profileLink = '/userprofile';
+    const activePage = typeof currentPage === 'string' ? currentPage : '';
+    const hasDirectorySearch = typeof directorySearch === 'string';
+    const primaryLinks = [
+        { href: '/homepage', label: 'Home' },
+        { href: '/about', label: 'Tentang Kami' },
+        { href: '/kabar', label: 'Kabar' },
+        { href: '/keluargaKami', label: 'Keluarga Kami' },
+        { href: '/contact-us', label: 'Hubungi Kami' }
+    ];
 %>
-<header>
-    <div class="container">
-        <nav class="nav">
-            <div class="logo">
-                <img src="/Resources/PAM_logo.svg" alt="PAM Logo" class="logo-image" />
-                <span class="logo-text">LKSA KH Ahmad Dahlan</span>
-            </div>
-            <div class="nav-links">
-                <a href="/homepage" class="nav-link">Beranda</a>
-                <a href="/about" class="nav-link">Tentang Kami</a>
-                <a href="/kabar" class="nav-link">Kabar</a>
-                <a href="/keluargaKami" class="nav-link">Keluarga Kami</a>
-                <a href="/contact-us" class="nav-link">Hubungi Kami</a>
-            </div>
-            <div class="nav-icons header-actions">
-                <!-- Search button: visually beside profile, opens overlay via existing JS -->
-                <button class="icon-btn search-btn" aria-label="Search">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="7"></circle>
-                        <path d="m21 21-4.35-4.35"></path>
-                    </svg>
-                </button>
-                <% if (user) { %>
-                <div class="user-profile">
-                    <span class="username"><%= user.username %></span>
-                    <button class="avatar-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu" onclick="toggleDropdown(event)" title="Lihat Profil">
-                        <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %>
-                    </button>
-                    <div class="dropdown-menu" id="dropdown-menu">
-                        <div class="dropdown-header">
-                            <div class="dropdown-avatar"><%= (user && user.username) ? user.username.charAt(0).toUpperCase() : 'U' %></div>
-                            <div class="dropdown-info">
-                                <div class="dropdown-name"><%= user.username %></div>
-                                <div class="dropdown-email"><%= user.email || '' %></div>
-                            </div>
-                        </div>
-                        <div class="dropdown-divider"></div>
-                        <a href="<%= profileLink %>" class="dropdown-item">
-                            <span class="dropdown-icon">👤</span>
-                            <span>Profil Saya</span>
-                        </a>
-                        <% if (isAdminUser) { %>
-                        <a href="/dashboard/overview" class="dropdown-item">
-                            <span class="dropdown-icon">📊</span>
-                            <span>Dashboard Admin</span>
-                        </a>
-                        <% } %>
-                        <div class="dropdown-divider"></div>
-                        <a href="/logout" class="dropdown-item logout">
-                            <span class="dropdown-icon">🚪</span>
-                            <span>Keluar</span>
-                        </a>
-                    </div>
-                </div>
-                <% } else { %>
-                <a href="/login" class="icon-btn" aria-label="Login">
-                    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                        <polyline points="10 17 15 12 10 7"></polyline>
-                        <line x1="15" y1="12" x2="3" y2="12"></line>
-                    </svg>
-                </a>
+<header class="site-header">
+    <nav class="site-navigation" aria-label="Navigasi utama">
+        <details class="site-menu">
+            <summary aria-label="Menu">
+                <img src="/Resources/panti/menu.svg" alt="">
+            </summary>
+            <ul class="site-menu-panel">
+                <% for (const link of primaryLinks) { %>
+                    <li class="site-menu-primary">
+                        <a href="<%= link.href %>"<% if (link.href === activePage) { %> aria-current="page"<% } %>><%= link.label %></a>
+                    </li>
                 <% } %>
+                <% if (!hasDirectorySearch) { %>
+                    <li><button type="button" class="icon-btn" aria-label="Search">Cari</button></li>
+                <% } %>
+            </ul>
+        </details>
+
+        <a class="site-brand" href="/homepage">
+            <img src="/Resources/panti/pam-logo.png" alt="" width="747" height="796">
+            <span>LKSA Panti Asuhan Muhammadiyah<br>KH Achmad Dahlan</span>
+        </a>
+
+        <ul class="site-nav-links">
+            <% for (const link of primaryLinks) { %>
+                <li>
+                    <a href="<%= link.href %>"<% if (link.href === activePage) { %> aria-current="page"<% } %>><%= link.label %></a>
+                </li>
+            <% } %>
+        </ul>
+
+        <% if (hasDirectorySearch) { %>
+            <details class="keluarga-search">
+                <summary aria-label="Cari di Keluarga Kami">
+                    <img src="/Resources/panti/directory-search.svg" alt="">
+                </summary>
+                <form action="/keluargaKami" method="get" role="search" class="keluarga-search-form">
+                    <label for="keluarga-search-input">Cari nama, peran, atau sekolah</label>
+                    <input type="search" id="keluarga-search-input" name="q" value="<%= directorySearch %>" maxlength="100" required>
+                    <button class="btn site-pill" type="submit">Cari</button>
+                </form>
+            </details>
+        <% } %>
+
+        <% if (user) { %>
+            <div class="user-profile site-account">
+                <span class="username"><%= user.username %></span>
+                <button class="avatar-btn" type="button" aria-controls="dropdown-menu" aria-expanded="false" aria-label="Buka menu profil" onclick="toggleDropdown(event)" title="Lihat Profil">
+                    <%= user.username ? user.username.charAt(0).toUpperCase() : 'U' %>
+                </button>
+                <div class="dropdown-menu" id="dropdown-menu">
+                    <div class="dropdown-header">
+                        <div class="dropdown-avatar"><%= user.username ? user.username.charAt(0).toUpperCase() : 'U' %></div>
+                        <div class="dropdown-info">
+                            <div class="dropdown-name"><%= user.username %></div>
+                            <div class="dropdown-email"><%= user.email || '' %></div>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="/userprofile" class="dropdown-item">Profil Saya</a>
+                    <% if (isAdminUser) { %>
+                        <a href="/dashboard/overview" class="dropdown-item">Dashboard Admin</a>
+                    <% } %>
+                    <div class="dropdown-divider"></div>
+                    <a href="/logout" class="dropdown-item logout">Keluar</a>
+                </div>
             </div>
-        </nav>
-    </div>
+        <% } else { %>
+            <a href="/login" class="site-login">
+                <img src="/Resources/panti/user.svg" alt="">
+                Login
+            </a>
+        <% } %>
+    </nav>
 </header>

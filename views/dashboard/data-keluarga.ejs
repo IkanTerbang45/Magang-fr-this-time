@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Keluarga</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/dashboard/data-keluarga.css">
+</head>
+<body>
+    <%- include('include/header') %>
+    <main class="family-admin container">
+        <a class="family-back" href="/dashboard/overview">Kembali ke Dashboard</a>
+        <h1>Data Keluarga</h1>
+        <nav class="family-tabs" aria-label="Jenis data keluarga">
+            <% for (const [key, option] of Object.entries(recordTypes)) { %>
+                <a href="/dashboard/data-keluarga?kategori=<%= key %>" <%= key === category ? 'aria-current=page' : '' %>><%= option.label %></a>
+            <% } %>
+        </nav>
+        <% if (saved) { %><p class="family-success" role="status">Data berhasil disimpan.</p><% } %>
+        <a class="btn site-pill" href="/dashboard/tambah-data?kategori=<%= category %>">Tambah <%= recordTypes[category].label %></a>
+
+        <% if (records.length) { %>
+            <ul class="family-records">
+                <% for (const record of records) { %>
+                    <li>
+                        <span><%= record.Name %></span>
+                        <a href="/dashboard/data-keluarga/<%= category %>/<%= record.ID %>/edit" aria-label="Edit <%= record.Name %>">Edit</a>
+                    </li>
+                <% } %>
+            </ul>
+        <% } else { %>
+            <p class="family-empty">Belum ada data <%= recordTypes[category].label.toLowerCase() %>.</p>
+        <% } %>
+    </main>
+    <script src="/script.js"></script>
+</body>
+</html>

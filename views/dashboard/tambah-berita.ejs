@@ -1,97 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Berita</title>
-    <link rel="stylesheet" href="/dashboard/tambah-berita.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Kabar</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/dashboard/data-keluarga.css">
+    <link rel="stylesheet" href="/dashboard/news-editor.css">
+    <script src="/dashboard/tambah-berita.js" defer></script>
 </head>
 <body>
-    <div class="container">
-        <h1>Tambah Berita</h1>
+    <%- include('include/header') %>
 
-        <% if (typeof errors !== 'undefined' && Array.isArray(errors) && errors.length) { %>
-            <div class="errors">
+    <main class="container family-admin news-admin">
+        <a class="family-back" href="/dashboard/overview">Kembali ke Dashboard</a>
+        <h1>Tambah Kabar</h1>
+
+        <% if (errors.length) { %>
+            <div class="family-errors" role="alert">
+                <p>Periksa kembali isian berikut.</p>
                 <ul>
-                    <% errors.forEach(function(e){ %>
-                        <li><%= e %></li>
-                    <% }) %>
+                    <% for (const error of errors) { %><li><%= error %></li><% } %>
                 </ul>
             </div>
         <% } %>
 
-        <form action="/dashboard/tambah-berita" method="POST" enctype="multipart/form-data">
-            <div class="form-group">
-                <label for="judul">Judul</label>
-                <input type="text" id="judul" name="judul" placeholder="Masukkan judul berita" required>
-            </div>
-
-            <div class="form-group">
-                <label for="tanggal">Tanggal</label>
-                <input type="date" id="tanggal" name="tanggal">
-                <div class="note">Tanggal akan digantikan oleh sistem (waktu server) saat disimpan.</div>
-            </div>
-
-            <div class="form-group">
-                <label for="kategori">Kategori</label>
-                <select id="kategori" name="kategori" required>
-                    <option value="" disabled selected>Pilih kategori</option>
-                    <option value="kabar">Kabar Panti</option>
-                    <option value="artikel">Artikel</option>
-                    <option value="media">Media</option>
-                    <option value="lainnya">Lainnya</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="thumbnail">Thumbnail (opsional)</label>
-                <input type="file" id="thumbnail" name="thumbnail" accept="image/*">
-                <div id="thumbnailPreview" style="margin-top:8px; display:flex; gap:8px; align-items:center;"></div>
-                <div class="note">Unggah gambar kecil untuk ditampilkan bersama berita.</div>
-            </div>
-
-            <div class="form-group">
-                <label for="isi">Isi Berita</label>
-                <div class="toolbar" aria-hidden="false">
-                    <button type="button" onclick="undo()" title="Undo">↶ Undo</button>
-                    <button type="button" onclick="redo()" title="Redo">↷ Redo</button>
-                    <span style="margin: 0 6px; color: #ddd;">|</span>
-                    <button type="button" onclick="cmd('bold')"><b>B</b></button>
-                    <button type="button" onclick="cmd('italic')"><i>I</i></button>
-                    <button type="button" onclick="cmd('underline')"><u>U</u></button>
-                    <label style="margin-left:6px;margin-right:6px;font-size:13px;color:#444">Font Size</label>
-                    <input id="fontSizeInput" type="number" min="8" max="72" placeholder="px" title="Font size in pixels" style="width:50px; padding:4px;">
-                    <button type="button" onclick="applyFontSize()" style="margin-left:4px;">Apply Size</button>
-                    <label style="margin-left:10px; font-size:13px; color:#444">Font</label>
-                    <select id="fontFamily" onchange="applyFontFamily()" title="Font family">
-                        <option value="">Default</option>
-                        <option value="Arial, sans-serif">Arial</option>
-                        <option value="'Times New Roman', Times, serif">Times New Roman</option>
-                        <option value="Calibri, sans-serif">Calibri</option>
-                        <option value="Georgia, serif">Georgia</option>
-                        <option value="'Courier New', monospace">Courier New</option>
-                        <option value="Verdana, sans-serif">Verdana</option>
-                    </select>
-                    <label style="margin-left:10px; font-size:13px; color:#444">Insert Image</label>
-                    <input id="inlineImage" type="file" accept="image/*" />
+        <form class="family-form" action="/dashboard/tambah-berita" method="post" enctype="multipart/form-data">
+            <fieldset class="family-group">
+                <legend>Informasi Publikasi</legend>
+                <div class="family-fields">
+                    <div class="family-field">
+                        <label for="judul">Judul</label>
+                        <input id="judul" name="judul" type="text" value="<%= draft.judul || '' %>" required>
+                    </div>
+                    <div class="family-field">
+                        <label for="kategori">Kategori</label>
+                        <select id="kategori" name="kategori" required>
+                            <option value="" disabled <%= !draft.kategori ? 'selected' : '' %>>Pilih kategori</option>
+                            <% for (const [value, label] of Object.entries(categories)) { %>
+                                <option value="<%= value %>" <%= draft.kategori === value ? 'selected' : '' %>><%= label %></option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <p class="news-note family-field-wide">Tanggal publikasi diisi otomatis saat kabar disimpan.</p>
                 </div>
-                <div id="inlinePreview" style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"></div>
-                <div id="editor"
-                contenteditable="true"
-                class="editor"
-                placeholder="Post's Content"></div>
+            </fieldset>
 
-            <textarea id="isi" name="isi" hidden></textarea>
+            <fieldset class="family-group">
+                <legend>Gambar Sampul</legend>
+                <label for="thumbnail">Gambar sampul (opsional)</label>
+                <input id="thumbnail" name="thumbnail" type="file" accept="image/*">
+                <img id="thumbnailPreview" class="news-preview" alt="Pratinjau gambar sampul" hidden>
+            </fieldset>
 
-            </div>
+            <fieldset class="family-group">
+                <legend id="news-content-label">Isi Kabar</legend>
+                <div class="news-toolbar" role="group" aria-label="Format isi kabar" hidden>
+                    <div class="news-toolbar-group">
+                        <button type="button" data-command="undo" aria-label="Urungkan">Urungkan</button>
+                        <button type="button" data-command="redo" aria-label="Ulangi">Ulangi</button>
+                        <button type="button" data-command="bold" aria-label="Tebal"><strong>B</strong></button>
+                        <button type="button" data-command="italic" aria-label="Miring"><em>I</em></button>
+                        <button type="button" data-command="underline" aria-label="Garis bawah"><u>U</u></button>
+                    </div>
+                    <div class="news-toolbar-group">
+                        <label for="fontSizeInput">Ukuran</label>
+                        <input id="fontSizeInput" type="number" min="8" max="72" placeholder="px">
+                        <button type="button" id="applyFontSize">Terapkan</button>
+                    </div>
+                    <div class="news-toolbar-group">
+                        <label for="fontFamily">Font</label>
+                        <select id="fontFamily">
+                            <option value="">Pilih font</option>
+                            <option value="Arial, sans-serif">Arial</option>
+                            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                            <option value="Calibri, sans-serif">Calibri</option>
+                            <option value="Georgia, serif">Georgia</option>
+                            <option value="'Courier New', monospace">Courier New</option>
+                            <option value="Verdana, sans-serif">Verdana</option>
+                        </select>
+                    </div>
+                    <div class="family-field news-inline-field">
+                        <label for="inlineImage">Sisipkan gambar</label>
+                        <input id="inlineImage" type="file" accept="image/*">
+                    </div>
+                </div>
+                <p id="news-editor-status" class="news-note" role="status" hidden></p>
+                <div id="editor" class="news-editor" contenteditable="true" role="textbox"
+                    aria-labelledby="news-content-label" aria-multiline="true" aria-required="true" hidden></div>
+                <textarea id="isi" name="isi" rows="9" aria-labelledby="news-content-label" required><%= draft.isi || '' %></textarea>
+            </fieldset>
 
-            <div class="button-group">
-                <button type="submit">Simpan</button>
-                <button type="button" class="btn-cancel" onclick="history.back()">Batal</button>
+            <div class="family-actions">
+                <button class="btn site-pill" type="submit">Simpan Kabar</button>
+                <a class="btn family-secondary" href="/dashboard/overview">Batal</a>
             </div>
         </form>
-    </div>
+    </main>
 
-    <script src="/dashboard/tambah-berita.js"></script>
+    <script src="/script.js"></script>
 </body>
 </html>

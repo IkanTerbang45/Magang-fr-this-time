@@ -1,0 +1,47 @@
+<% const items = Array.isArray(value) ? value : []; %>
+<div class="family-field<%= ['choices', 'list', 'textarea'].includes(field.type) ? ' family-field-wide' : '' %>"
+     <% if (field.when) { %>data-when="<%= JSON.stringify(field.when) %>"<% } %>
+     <% if (field.unless) { %>data-unless="<%= JSON.stringify(field.unless) %>"<% } %>>
+    <% if (field.type === 'list') { %>
+        <fieldset class="family-options" data-family-list>
+            <legend><%= field.label %></legend>
+            <% for (const item of items) { %>
+                <input type="text" name="<%= field.key %>" value="<%= item %>" maxlength="200" aria-label="<%= field.label %>">
+            <% } %>
+            <% if (items.length < 30) { %>
+                <input type="text" name="<%= field.key %>" maxlength="200" aria-label="<%= field.label %>">
+            <% } %>
+        </fieldset>
+    <% } else if (field.type === 'choices') { %>
+        <fieldset class="family-options">
+            <legend><%= field.label %></legend>
+            <div class="family-choice-grid">
+                <% for (const [key, label] of Object.entries(field.options)) { %>
+                    <label><input type="checkbox" name="<%= field.key %>" value="<%= key %>" <%= items.includes(key) ? 'checked' : '' %>> <%= label %></label>
+                <% } %>
+            </div>
+        </fieldset>
+    <% } else { %>
+        <label for="<%= field.key %>"><%= field.label %></label>
+        <% if (field.type === 'term') { %>
+            <select id="Term" name="Term" data-term-year <%= activeTerm ? 'hidden disabled' : '' %>>
+                <option value="">Pilih tahun</option>
+                <% for (let year = lastYear; year >= firstYear; year--) { %>
+                    <option value="<%= year %>" <%= value === String(year) ? 'selected' : '' %>><%= year %></option>
+                <% } %>
+            </select>
+            <input id="TermDefault" type="text" value="<%= managementTerm %>" aria-label="<%= field.label %>" data-term-default readonly <%= activeTerm ? '' : 'hidden' %>>
+        <% } else if (field.options) { %>
+            <select id="<%= field.key %>" name="<%= field.key %>">
+                <option value="">Pilih</option>
+                <% for (const [key, label] of Object.entries(field.options)) { %>
+                    <option value="<%= key %>" <%= value === key ? 'selected' : '' %>><%= label %></option>
+                <% } %>
+            </select>
+        <% } else if (field.type === 'textarea') { %>
+            <textarea id="<%= field.key %>" name="<%= field.key %>" rows="3" maxlength="2000"><%= value ?? '' %></textarea>
+        <% } else { %>
+            <input id="<%= field.key %>" name="<%= field.key %>" type="<%= field.type || 'text' %>" value="<%= value ?? '' %>" maxlength="254" <%= field.required ? 'required' : '' %>>
+        <% } %>
+    <% } %>
+</div>

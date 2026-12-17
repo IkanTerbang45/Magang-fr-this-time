@@ -1,60 +1,89 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Keluarga Kami - LKSA Panti Asuhan Muhammadiyah KH Achmad Dahlan</title>
-  <link rel="stylesheet" href="/base.css" />
-  <link rel="stylesheet" href="/keluargaKami.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Keluarga Kami - LKSA Panti Asuhan Muhammadiyah KH Achmad Dahlan</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/keluargaKami.css">
 </head>
 <body>
-  <!-- views/keluargaKami.ejs - Team & family page -->
+    <%- include('include/header', { currentPage: '/keluargaKami', directorySearch: search }) %>
 
-  <!-- Header (match homepage & about) -->
-  <%- include('include/header') %>
+    <main class="keluarga-page">
+        <% if (search) { %>
+            <div class="container keluarga-search-results">
+                <p>Hasil pencarian untuk <strong><%= search %></strong></p>
+                <a href="/keluargaKami">Hapus pencarian</a>
+            </div>
+        <% } %>
 
-  <!-- Tim Kami -->
-  <section class="keluarga-section">
-    <div class="keluarga-container">
-      <h2 class="keluarga-title">Tim Kami</h2>
-      <p class="keluarga-description">Tim yang berdedikasi untuk memberikan yang terbaik untuk anak-anak asuh kami.</p>
-      <div class="keluarga-grid">
-        <% const dataPengasuh = PengasuhList;
-        dataPengasuh.forEach(post => { %>
-          <div class="keluarga-card profile-card">
-          <div class="keluarga-photo"><img src="/photo/pengasuh/<%= post.ID %>" alt="<%= post.Name %>"/></div>
-          <h3 class="keluarga-name profile-name"><%= post.Name %></h3>
-          <p class="keluarga-role profile-role"><%= post.Position %></p>
-          <a href="/single-pengasuh/<%= post.ID %>" class="keluarga-link">Lihat Profil →</a>
-        </div>
-        <% }) %>
-      </div>
-    </div>
-  </section>
+        <% for (const section of sections) { %>
+            <section class="container keluarga-section" id="<%= section.anchor %>" aria-labelledby="<%= section.anchor %>-title">
+                <% if (section.category === 'pengasuh') { %>
+                    <h1 class="keluarga-title" id="<%= section.anchor %>-title"><%= section.title %></h1>
+                <% } else { %>
+                    <h2 class="keluarga-title" id="<%= section.anchor %>-title"><%= section.title %></h2>
+                <% } %>
+                <p class="keluarga-description"><%= section.description %></p>
 
-  <!-- Anak Asuh Kami -->
-  <section class="keluarga-section">
-    <div class="keluarga-container">
-      <h2 class="keluarga-title">Anak Asuh Kami</h2>
-      <p class="keluarga-description">Anak-anak yang berada dalam bimbingan dan asuhan kami.</p>
-      <div class="keluarga-grid">
-        <% const dataAnak = AnakList;
-        dataAnak.forEach(post => { %> 
-          <div class="keluarga-card profile-card">
-          <div class="keluarga-photo"><img src="/photo/anak/<%= post.ID %>" alt="<%= post.Name %>"/></div>
-          <h3 class="keluarga-name profile-name"><%= post.Name %></h3>
-          <p class="keluarga-role profile-role"><%= post.School %></p>
-          <a href="/single-anak/<%= post.ID %>" class="keluarga-link">Lihat Profil →</a>
-        </div>
-        <% }) %>
-      </div>
-    </div>
-  </section>
+                <% if (section.cards.length) { %>
+                    <ul class="keluarga-grid">
+                        <% for (const card of section.cards) { %>
+                            <li class="keluarga-card">
+                                <a class="keluarga-profile" href="/single-<%= section.category %>/<%= card.id %>">
+                                    <img class="keluarga-photo"
+                                        src="<%= card.hasPhoto ? '/photo/' + section.category + '/' + card.id : '/Resources/ref/avatar_placeholder.png' %>"
+                                        alt="" loading="lazy" width="296" height="<%= section.category === 'anak' ? 354 : 320 %>">
+                                    <h3 class="keluarga-name"><%= card.name %></h3>
+                                    <% if (card.attributes.length) { %>
+                                        <p class="keluarga-role"><%= card.attributes.join(' · ') %></p>
+                                    <% } %>
+                                    <% if (card.status) { %>
+                                        <p class="keluarga-role"><%= card.status %></p>
+                                    <% } %>
+                                </a>
+                                <% if (card.socials.length) { %>
+                                    <ul class="keluarga-socials" aria-label="Media sosial <%= card.name %>">
+                                        <% for (const social of card.socials) { %>
+                                            <li>
+                                                <a href="<%= social.url %>" aria-label="<%= social.label %> <%= card.name %>">
+                                                    <img src="/Resources/panti/directory-<%= social.icon %>.svg" alt="">
+                                                </a>
+                                            </li>
+                                        <% } %>
+                                    </ul>
+                                <% } %>
+                            </li>
+                        <% } %>
+                    </ul>
+                <% } else { %>
+                    <p class="keluarga-empty"><%= search ? 'Tidak ada profil yang cocok.' : 'Belum ada profil yang ditampilkan.' %></p>
+                <% } %>
 
+                <% if (section.pages > 1) { %>
+                    <nav class="keluarga-pagination" aria-label="Halaman <%= section.title %>">
+                        <% for (const [direction, label, url] of [
+                            ['previous', 'Halaman sebelumnya', section.previous],
+                            ['next', 'Halaman berikutnya', section.next]
+                        ]) { %>
+                            <% if (url) { %>
+                                <a class="keluarga-page-link keluarga-<%= direction %>" href="<%= url %>" aria-label="<%= label %>">
+                                    <img src="/Resources/panti/directory-next.svg" alt="">
+                                </a>
+                            <% } else { %>
+                                <button class="keluarga-page-link keluarga-<%= direction %>" type="button" disabled aria-label="<%= label %>">
+                                    <img src="/Resources/panti/directory-next.svg" alt="">
+                                </button>
+                            <% } %>
+                        <% } %>
+                    </nav>
+                <% } %>
+            </section>
+        <% } %>
+    </main>
 
-  <!-- Footer -->
-  <%- include('include/footer') %>
-
-  <script src="/script.js"></script>
+    <%- include('include/footer') %>
+    <script src="/script.js"></script>
 </body>
 </html>

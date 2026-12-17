@@ -1,153 +1,99 @@
+<%
+    const formatter = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
+    const displayDate = value => {
+        const date = value ? new Date(value) : null;
+        return date && !Number.isNaN(date.valueOf()) ? formatter.format(date) : '';
+    };
+%>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kabar - Yayasan Kasih Sayang</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kabar - LKSA Panti Asuhan Muhammadiyah KH Achmad Dahlan</title>
     <link rel="stylesheet" href="/base.css">
     <link rel="stylesheet" href="/kabar.css">
 </head>
 <body>
-    <!-- views/kabar.ejs - News / updates page -->
+    <%- include('include/header', { currentPage: '/kabar' }) %>
 
-    <!-- Header -->
-    <%- include('include/header') %>
-
-    <!-- Kabar Panti Section (Per-category, max 10 posts each) -->
-    <section class="news-section">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Kabar Panti</h2>
-            </div>
-            <div class="news-grid">
-                <% const kabarPosts = (postsByCategory && postsByCategory.kabar) || [];
-                   kabarPosts.forEach(post => { %>
-                <article class="news-card">
-                    <div class="news-image">
-                        <% if (post.Thumbnail) { %>
-                            <img src="/photo/post/<%= post.ID %>" alt="thumbnail" class="thumb" />
-                        <% } else { %>
-                            <div class="image-placeholder">👔</div>
-                        <% } %>
-                    </div>
-                    <div class="news-content">
-                        <h3 class="news-title"><%= post.Title %></h3>
-                        <p class="news-date">
-                    <% const postDateObj = new Date(post.PostDate);
-                       const weekdays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                       const weekday = weekdays[postDateObj.getDay()];
-                    %>
-                    <%= weekday %>, <%= postDateObj.getDate()%> -
-                    <%= postDateObj.getMonth() + 1 %> -
-                    <%= postDateObj.getFullYear() %> By <%= post.Poster %></p>
-                        <% const excerpt = ((post.Content || '').replace(/<[^>]*>/g, '')).trim(); %>
-                        <p class="news-excerpt"><%= excerpt.length > 100 ? excerpt.substring(0,100) + '...' : excerpt %></p>
-                        <a href="/Kabar/<%= post.ID %>" class="news-link">Baca Selengkapnya →</a>
-                    </div>
-                </article>
-                <% }) %>
-            </div>
-        </div>
-    </section>
-
-    <!-- Artikel Section (driven by 'artikel' category) -->
-    <section class="articles-section">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Artikel</h2>
-            </div>
-            <div class="news-grid">
-                <% const artikelPosts = (postsByCategory && postsByCategory.artikel) || [];
-                   if (artikelPosts.length === 0) { %>
-                    <p>Tidak ada artikel saat ini.</p>
-                <% } else {
-                   artikelPosts.forEach(post => { %>
-                <article class="news-card">
-                    <div class="news-image">
-                        <% if (post.Thumbnail) { %>
-                            <img src="/photo/post/<%= post.ID %>" alt="thumbnail" class="thumb" />
-                        <% } else { %>
-                            <div class="image-placeholder">📝</div>
-                        <% } %>
-                    </div>
-                    <div class="news-content">
-                        <h3 class="news-title"><%= post.Title %></h3>
-                        <% const excerpt = ((post.Content || '').replace(/<[^>]*>/g, '')).trim(); %>
-                        <p class="news-excerpt"><%= excerpt.length > 120 ? excerpt.substring(0,120) + '...' : excerpt %></p>
-                        <a href="/Kabar/<%= post.ID %>" class="news-link">Baca Selengkapnya →</a>
-                    </div>
-                </article>
-                <% }) } %>
-            </div>
-        </div>
-    </section>
-
-    <!-- Media Section (YouTube videos) -->
-    <section class="video-section">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Media</h2>
-            </div>
-            <div class="video-grid">
-                <% const mediaPosts = (postsByCategory && postsByCategory.media) || [];
-                   if (mediaPosts.length === 0) { %>
-                    <p>Tidak ada konten media saat ini.</p>
-                <% } else {
-                   mediaPosts.forEach(video => { %>
-                <div class="video-card">
-                    <a href="https://www.youtube.com/watch?v=<%= video.id %>" target="_blank" rel="noopener noreferrer" class="video-link">
-                        <div class="video-thumbnail">
-                            <img src="<%= video.thumbnail %>" alt="<%= video.title %>" class="video-thumbnail-img" />
-                            <div class="video-play-icon">▶</div>
-                        </div>
-                        <h3 class="video-title"><%= video.title %></h3>
-                        <p class="video-channel"><%= video.channelTitle %></p>
-                    </a>
+    <main class="kabar-page">
+        <% for (const section of sections) {
+            const videoSection = section.key === 'media';
+        %>
+            <section class="container kabar-section" id="<%= section.key %>" aria-labelledby="<%= section.key %>-title">
+                <div class="kabar-section-heading">
+                    <% if (section.key === 'berita') { %>
+                        <h1 id="<%= section.key %>-title"><%= section.title %></h1>
+                    <% } else { %>
+                        <h2 id="<%= section.key %>-title"><%= section.title %></h2>
+                    <% } %>
+                    <img src="/Resources/panti/news-section-rule.svg" alt="">
                 </div>
-                <% }) } %>
-            </div>
-        </div>
-    </section>
 
-    <!-- Lainnya Section (driven by 'lainnya' category) -->
-    <section class="articles-section">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Lainnya</h2>
-            </div>
-            <div class="news-grid">
-                <% const lainnyaPosts = (postsByCategory && postsByCategory.lainnya) || [];
-                   if (lainnyaPosts.length === 0) { %>
-                    <p>Tidak ada postingan lain saat ini.</p>
-                <% } else {
-                   lainnyaPosts.forEach(post => { %>
-                <article class="news-card">
-                    <div class="news-image">
-                        <% if (post.Thumbnail) { %>
-                            <img src="/photo/post/<%= post.ID %>" alt="thumbnail" class="thumb" />
-                        <% } else { %>
-                            <div class="image-placeholder">📌</div>
+                <% if (section.items.length) { %>
+                    <div class="kabar-results<%= videoSection ? ' kabar-video-results' : '' %>">
+                        <ul class="kabar-grid">
+                            <% for (const item of section.items) { %>
+                                <li>
+                                    <% if (videoSection) { %>
+                                        <a class="kabar-video-card" href="https://www.youtube.com/watch?v=<%= item.id %>" target="_blank" rel="noopener noreferrer">
+                                            <img class="kabar-video-thumbnail" src="<%= item.thumbnail %>" alt="" loading="lazy">
+                                            <img class="kabar-video-play" src="/Resources/panti/news-video-play.svg" alt="">
+                                            <div class="kabar-video-copy">
+                                                <h3><%= item.title %></h3>
+                                                <p class="kabar-meta"><%= [item.channelTitle, displayDate(item.publishedAt)].filter(Boolean).join(' · ') %></p>
+                                            </div>
+                                        </a>
+                                    <% } else { %>
+                                        <article class="kabar-post">
+                                            <a href="/Kabar/<%= item.ID %>">
+                                                <div class="kabar-post-thumbnail">
+                                                    <% if (item.hasThumbnail) { %>
+                                                        <img src="/photo/post/<%= item.ID %>" alt="" loading="lazy">
+                                                    <% } %>
+                                                </div>
+                                                <h3><%= item.Title %></h3>
+                                            </a>
+                                            <p class="kabar-meta">
+                                                <%= item.Poster %>
+                                                <% const published = displayDate(item.PostDate); %>
+                                                <% if (item.Poster && published) { %><span class="kabar-meta-divider" aria-hidden="true"></span><% } %>
+                                                <%= published %>
+                                            </p>
+                                        </article>
+                                    <% } %>
+                                </li>
+                            <% } %>
+                        </ul>
+
+                        <% if (section.pages > 1) { %>
+                            <nav class="kabar-pagination" aria-label="Halaman <%= section.title %>">
+                                <% for (const [direction, label, page] of [
+                                    ['previous', 'Halaman sebelumnya', section.page - 1],
+                                    ['next', 'Halaman berikutnya', section.page + 1]
+                                ]) { %>
+                                    <% if (page > 0 && page <= section.pages) { %>
+                                        <a class="kabar-arrow kabar-<%= direction %>" href="<%= pageHref(section, page) %>" aria-label="<%= label %>">
+                                            <img src="/Resources/panti/directory-next.svg" alt="">
+                                        </a>
+                                    <% } else { %>
+                                        <button class="kabar-arrow kabar-<%= direction %>" type="button" disabled aria-label="<%= label %>">
+                                            <img src="/Resources/panti/directory-next.svg" alt="">
+                                        </button>
+                                    <% } %>
+                                <% } %>
+                            </nav>
                         <% } %>
                     </div>
-                    <div class="news-content">
-                        <h3 class="news-title"><%= post.Title %></h3>
-                        <% const excerpt = ((post.Content || '').replace(/<[^>]*>/g, '')).trim(); %>
-                        <p class="news-excerpt"><%= excerpt.length > 120 ? excerpt.substring(0,120) + '...' : excerpt %></p>
-                        <a href="/Kabar/<%= post.ID %>" class="news-link">Baca Selengkapnya →</a>
-                    </div>
-                </article>
-                <% }) } %>
-            </div>
-        </div>
-    </section>
+                <% } else { %>
+                    <p class="kabar-empty"><%= videoSection ? 'Video dari channel kami belum tersedia.' : 'Belum ada publikasi di bagian ini.' %></p>
+                <% } %>
+            </section>
+        <% } %>
+    </main>
 
-
-    <!-- Footer -->
     <%- include('include/footer') %>
-
-
     <script src="/script.js"></script>
-        <script src="/script.js"></script>
 </body>
 </html>
-

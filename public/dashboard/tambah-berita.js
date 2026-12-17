@@ -1,175 +1,127 @@
-const inlineInput = document.getElementById('inlineImage');
+const form = document.querySelector('.news-admin form');
 const editor = document.getElementById('editor');
+const content = document.getElementById('isi');
+const toolbar = form.querySelector('.news-toolbar');
+const status = document.getElementById('news-editor-status');
+const inlineImage = document.getElementById('inlineImage');
+const fontFamily = document.getElementById('fontFamily');
+const fontSize = document.getElementById('fontSizeInput');
+const save = form.querySelector('button[type="submit"]');
 
-inlineInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
+let selectionRange;
+editor.innerHTML = content.value;
+editor.hidden = false;
+toolbar.hidden = false;
+content.hidden = true;
+content.required = false;
+
+function showStatus(message) {
+    status.textContent = message;
+    status.hidden = !message;
+}
+
+document.addEventListener('selectionchange', () => {
+    const selection = window.getSelection();
+    if (!selection.rangeCount) return;
+    const range = selection.getRangeAt(0);
+    if (editor.contains(range.commonAncestorContainer)) selectionRange = range.cloneRange();
+});
+
+function focusEditor(range = selectionRange) {
+    editor.focus();
+    const selection = window.getSelection();
+    if (!range || !editor.contains(range.commonAncestorContainer)) {
+        range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+    }
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return range;
+}
+
+for (const button of toolbar.querySelectorAll('[data-command]')) {
+    button.addEventListener('mousedown', event => event.preventDefault());
+    button.addEventListener('click', () => {
+        focusEditor();
+        document.execCommand(button.dataset.command);
+    });
+}
+
+function applyStyle(property, value) {
+    const range = focusEditor();
+    if (range.collapsed) {
+        showStatus('Pilih teks yang ingin diformat.');
+        return;
+    }
+    const span = document.createElement('span');
+    span.style[property] = value;
+    span.append(range.extractContents());
+    range.insertNode(span);
+    range.selectNodeContents(span);
+    focusEditor(range);
+    showStatus('');
+}
+
+document.getElementById('applyFontSize').addEventListener('click', () => {
+    if (fontSize.value && fontSize.reportValidity()) {
+        applyStyle('fontSize', fontSize.value + 'px');
+    }
+});
+fontFamily.addEventListener('change', () => {
+    if (fontFamily.value) applyStyle('fontFamily', fontFamily.value);
+    fontFamily.value = '';
+});
+
+inlineImage.addEventListener('change', async () => {
+    const file = inlineImage.files[0];
     if (!file) return;
-
-    const formData = new FormData();
-    formData.append('image', file);
-
+    const range = selectionRange?.cloneRange();
+    const data = new FormData();
+    data.append('image', file);
+    inlineImage.disabled = true;
+    save.disabled = true;
+    showStatus('Mengunggah gambar…');
     try {
-        const res = await fetch('/dashboard/upload-inline-image', {
-            method: 'POST',
-            body: formData
-        });
-
-        if (!res.ok) throw new Error('Upload failed');
-
-        const data = await res.json();
-
-        // Insert image at cursor
-        document.execCommand('insertImage', false, data.url);
-
-    } catch (err) {
-        alert('Image upload failed');
-        console.error(err);
+        const response = await fetch('/dashboard/upload-inline-image', { method: 'POST', body: data });
+        if (!response.ok) throw new Error('Upload failed');
+        const { url } = await response.json();
+        if (typeof url !== 'string' || !url.startsWith('/uploads/posts/')) throw new Error('Invalid image URL');
+        focusEditor(range);
+        document.execCommand('insertImage', false, url);
+        showStatus('Gambar ditambahkan.');
+    } catch {
+        showStatus('Gambar gagal diunggah. Silakan coba lagi.');
+    } finally {
+        inlineImage.value = '';
+        inlineImage.disabled = false;
+        save.disabled = false;
     }
-
-    // reset input
-    e.target.value = '';
 });
 
-
-function formatWrap(startTag, endTag) {
-    const ta = document.getElementById('isi');
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    const selected = ta.value.substring(start, end);
-    const before = ta.value.substring(0, start);
-    const after = ta.value.substring(end);
-    ta.value = before + startTag + selected + endTag + after;
-    // restore selection to inside tags
-    ta.focus();
-    ta.selectionStart = start + startTag.length;
-    ta.selectionEnd = start + startTag.length + selected.length;
-}
-
-function cmd(command) {
-    document.execCommand(command, false, null);
-}
-
-function undo() {
-    document.execCommand('undo', false, null);
-}
-
-function redo() {
-    document.execCommand('redo', false, null);
-}
-
-const form = document.querySelector('form');
-form.addEventListener('submit', () => {
-    document.getElementById('isi').value =
-        document.getElementById('editor').innerHTML;
+const thumbnail = document.getElementById('thumbnail');
+const preview = document.getElementById('thumbnailPreview');
+let previewUrl;
+thumbnail.addEventListener('change', () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    const file = thumbnail.files[0];
+    preview.hidden = !file?.type.startsWith('image/');
+    if (preview.hidden) {
+        preview.removeAttribute('src');
+        return;
+    }
+    previewUrl = URL.createObjectURL(file);
+    preview.src = previewUrl;
 });
 
-function applyFontSize() {
-    const sizeInput = document.getElementById('fontSizeInput').value;
-    if (!sizeInput) return; // no size entered
-    const size = isNaN(sizeInput) ? sizeInput : sizeInput + 'px';
-    const editor = document.getElementById('editor');
-    editor.focus();
-    
-    const selection = window.getSelection();
-    if (selection.toString().length === 0) {
-        // nothing selected, insert placeholder span
-        const span = document.createElement('span');
-        span.style.fontSize = size;
-        span.textContent = 'Your text';
-        editor.appendChild(span);
-        // position cursor inside the span
-        const range = document.createRange();
-        range.selectNodeContents(span);
-        selection.removeAllRanges();
-        selection.addRange(range);
-    } else {
-        // wrap selected text
-        const range = selection.getRangeAt(0);
-        const span = document.createElement('span');
-        span.style.fontSize = size;
-        span.appendChild(range.extractContents());
-        range.insertNode(span);
-        // move cursor after span
-        range.setStartAfter(span);
-        range.collapse(true);
-        selection.removeAllRanges();
-        selection.addRange(range);
+form.addEventListener('submit', event => {
+    if (!editor.textContent.trim() && !editor.querySelector('img')) {
+        event.preventDefault();
+        showStatus('Isi kabar wajib diisi.');
+        editor.focus();
+        return;
     }
-    // reset input
-    document.getElementById('fontSizeInput').value = '';
-}
-
-function applyFontFamily() {
-    const family = document.getElementById('fontFamily').value;
-    if (!family) return; // no family selected
-    const editor = document.getElementById('editor');
-    editor.focus();
-    
-    const selection = window.getSelection();
-    if (selection.toString().length === 0) {
-        // nothing selected, insert placeholder span
-        const span = document.createElement('span');
-        span.style.fontFamily = family;
-        span.textContent = 'Your text';
-        editor.appendChild(span);
-        // position cursor inside the span
-        const range = document.createRange();
-        range.selectNodeContents(span);
-        selection.removeAllRanges();
-        selection.addRange(range);
-    } else {
-        // wrap selected text
-        const range = selection.getRangeAt(0);
-        const span = document.createElement('span');
-        span.style.fontFamily = family;
-        span.appendChild(range.extractContents());
-        range.insertNode(span);
-        // move cursor after span
-        range.setStartAfter(span);
-        range.collapse(true);
-        selection.removeAllRanges();
-        selection.addRange(range);
-    }
-    // reset select
-    document.getElementById('fontFamily').value = '';
-}
-
-// Thumbnail preview
-if (document.getElementById('thumbnail')) {
-    document.getElementById('thumbnail').addEventListener('change', function (ev) {
-        const preview = document.getElementById('thumbnailPreview');
-        preview.innerHTML = '';
-        const file = ev.target.files && ev.target.files[0];
-        if (!file) return;
-        if (!file.type.startsWith('image/')) return;
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            const img = document.createElement('img');
-            img.src = e.target.result;
-            img.style.maxWidth = '160px';
-            img.style.maxHeight = '100px';
-            img.style.objectFit = 'cover';
-            img.style.borderRadius = '6px';
-            preview.appendChild(img);
-        };
-        reader.readAsDataURL(file);
-    });
-}
-
-// Convert plain-text newlines to paragraphs and <br> before submit
-var tambahBeritaForm = document.querySelector('form[action="/dashboard/tambah-berita"]');
-if (tambahBeritaForm) {
-    tambahBeritaForm.addEventListener('submit', function (e) {
-        const ta = document.getElementById('isi');
-        if (!ta) return;
-        let raw = ta.value || '';
-        raw = raw.trim();
-        if (!raw) return;
-        // If content already contains HTML tags, skip auto-paragraphing to avoid mangling user HTML
-        if (!/<[^>]+>/.test(raw)) {
-            // Split by two or more newlines into paragraphs, preserve single newlines as <br>
-            const paras = raw.split(/\n{2,}/).map(p => p.replace(/\n/g, '<br>'));
-            ta.value = paras.map(p => `<p>${p}</p>`).join('');
-        }
-    });
-}
+    const html = editor.innerHTML.trim();
+    content.value = /<[^>]+>/.test(html) ? html : html.split(/\n{2,}/)
+        .map(paragraph => '<p>' + paragraph.replace(/\n/g, '<br>') + '</p>').join('');
+});

@@ -1,4 +1,9 @@
-require("dotenv").config()
+const path = require("node:path")
+require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true })
+const jwtSecret = process.env.JWTOKENSECRET
+if (!jwtSecret?.trim()) {
+  throw new Error("Set JWTOKENSECRET in .env before starting the server.")
+}
 const { compile } = require("ejs")
 const jswebtoken = require("jsonwebtoken")
 const bcrypt = require("bcrypt")
@@ -6,7 +11,10 @@ const CookieParser = require("cookie-parser")
 const express = require("express")
 const multer = require("multer")
 const SanitizeHTML = require("sanitize-html")
-const db = require("better-sqlite3")("BackendTgs.db")
+const familyRecords = require("./lib/family-records")
+const { getFamilyDirectory } = require("./lib/family-directory")
+const { getFamilyProfile } = require("./lib/family-profile")
+const db = require("better-sqlite3")(path.join(__dirname, "BackendTgs.db"))
 db.pragma("journal_mode = WAL")
 const app = express()
 
@@ -71,22 +79,8 @@ const CreateTables = db.transaction(() => {
             Email TEXT,
             Phone TEXT,
             Address TEXT,
+            UserRole TEXT,
             FOREIGN KEY (UserID) REFERENCES Users(ID)
-        )
-    `).run();
-
-    db.prepare(`
-        CREATE TABLE IF NOT EXISTS Donations(
-            ID INTEGER PRIMARY KEY AUTOINCREMENT,
-            DonationContent TEXT NOT NULL,
-            DonorName TEXT,
-            DonorEmail TEXT,
-            DonorPhone TEXT,
-            Message TEXT,
-            DonationDate TEXT NOT NULL,
-            Category TEXT CHECK(Category IN ('Transfer', 'Langsung', 'BarangFisik', 'Lainnya')),
-            BuktiDonasi BLOB,
-            IsVerified TEXT CHECK(IsVerified IN ('YES','NO')) DEFAULT 'NO'
         )
     `).run();
 
@@ -106,10 +100,16 @@ const CreateTables = db.transaction(() => {
         CREATE TABLE IF NOT EXISTS AdminLogs(
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             AdminUsername TEXT NOT NULL,
-            Action TEXT CHECK(Action IN('Kabar', 'Donasi', 'Keluarga', 'Undefined')) NOT NULL DEFAULT 'Undefined',
+            Action TEXT CHECK(Action IN('Kabar', 'Keluarga', 'Undefined')) NOT NULL DEFAULT 'Undefined',
             SubAction TEXT CHECK(SubAction IN('Tambah', 'Edit', 'Hapus', 'Undefined')) NOT NULL DEFAULT 'Undefined',
             ActionDate TEXT NOT NULL,
             FOREIGN KEY (AdminUsername) REFERENCES Users(Username)
+        )
+    `).run();
+
+    db.prepare(`
+        CREATE TABLE IF NOT EXISTS NewsletterSubscribers(
+            Email TEXT PRIMARY KEY NOT NULL
         )
     `).run();
 
@@ -133,13 +133,13 @@ ensureColumn('Users', 'IsAdmin', "IsAdmin TEXT DEFAULT 'NO'")
 ensureColumn('Posts', 'Thumbnail', 'Thumbnail TEXT')
 ensureColumn('Posts', 'UpdateDate', 'UpdateDate TEXT')
 ensureColumn('Posts', 'Updater', 'Updater STRING')
-ensureColumn('Donations', 'DonorUserID', 'DonorUserID INTEGER')
-ensureColumn('Donations', 'IsVerified', "IsVerified TEXT DEFAULT 'NO'")
+ensureColumn('UserInfo', 'UserRole', 'UserRole TEXT')
+familyRecords.addFamilyColumns(db)
 //DB Setup Ends Here
 // Admin logging helper
 function addAdminLog(adminUsername, action = 'Undefined', subaction = 'Undefined') {
     try {
-        const allowedActions = ['Kabar', 'Donasi', 'Keluarga', 'Undefined']
+        const allowedActions = ['Kabar', 'Keluarga', 'Undefined']
         const allowedSubactions = ['Tambah', 'Edit', 'Hapus', 'Undefined']
 
         const safeAction = allowedActions.includes(action) ? action : 'Undefined'
@@ -159,14 +159,14 @@ function addAdminLog(adminUsername, action = 'Undefined', subaction = 'Undefined
 // ============================================
 
 app.set("view engine", "ejs")
+app.set("views", path.join(__dirname, "views"))
 // Disable view caching in non-production so edits show immediately
 app.set('view cache', process.env.NODE_ENV === 'production')
 
 // Middleware: Body parsing and static files
 app.use(express.urlencoded({ extended: false }))
 app.use(express.json())
-app.use(express.static(__dirname + '/public'))
-app.use(express.static('public'))
+app.use(express.static(path.join(__dirname, 'public')))
 
 // Serve assets placed in `Resources/` (kept at repo root) under the same URL path.
 // This keeps existing templates that reference `Resources/...` working without moving files.
@@ -192,14 +192,13 @@ app.use(function (req, res, next) {
 
   // Decode JWT from SimpleCookie
   try {
-    const decoded = jswebtoken.verify(req.cookies.SimpleCookie, process.env.JWTOKENSECRET)
+    const decoded = jswebtoken.verify(req.cookies.SimpleCookie, jwtSecret)
     req.user = decoded
   } catch (err) {
     req.user = false
   }
 
   res.locals.user = req.user
-  console.log(req.user)
   next()
 })
 
@@ -251,12 +250,10 @@ app.get("/homepage", (req, res) => {
   // Get statistics from database
   const totalAnak = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak").get().count
   const lulusAnak = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak WHERE Grade = 'Lulus'").get().count
-  const nonAdminUsers = db.prepare("SELECT COUNT(*) as count FROM Users WHERE IsAdmin = 'No'").get().count
   
   res.render("homepage", {
     totalAnak,
-    lulusAnak,
-    nonAdminUsers
+    lulusAnak
   })
 })
 
@@ -264,29 +261,42 @@ app.get("/homepage", (req, res) => {
  * About page
  */
 app.get("/about", (req, res) => {
-  res.render("about")
+  const caretakers = db.prepare(`
+    SELECT ID, Name, Position, (COALESCE(length(PHOTO), 0) > 0) AS hasPhoto
+    FROM BiodataPengasuh
+    ORDER BY ID DESC
+    LIMIT 8
+  `).all()
+  const impact = db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM BiodataAnak) AS children,
+      (SELECT COUNT(*) FROM BiodataAnak WHERE Grade = 'Lulus') AS graduates,
+      (SELECT COUNT(*) FROM BiodataPengasuh) AS caretakers
+  `).get()
+
+  res.render("about", { caretakers, impact, newsletterStatus: req.query.newsletter || '' })
 })
 
-app.get("/dashboard/data-donasi", isAdmin, (req, res) => {
-  res.render("dashboard/data-donasi") 
+app.post("/about/newsletter", (req, res) => {
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : ''
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.redirect(303, '/about?newsletter=invalid#langganan')
+  }
+
+  db.prepare('INSERT INTO NewsletterSubscribers (Email) VALUES (?) ON CONFLICT(Email) DO NOTHING').run(email)
+  return res.redirect(303, '/about?newsletter=registered#langganan')
 })
 
 /**
- * Contact form (redirect to WhatsApp)
+ * Open WhatsApp with the contact form message ready to send.
  */
 app.post('/contact-us', (req, res) => {
-  const data = req.body || {}
-  const { fullname, email, message } = data
-  console.log('Contact form received:', { fullname, email, message })
-
-  if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
-    return res.json({ success: true, message: 'Terima kasih atas donasi Anda!' })
+  const { fullname, email, message } = req.body || {}
+  if ([fullname, email, message].some(value => typeof value !== 'string' || !value.trim())) {
+    return res.redirect(303, '/contact-us?invalid=1')
   }
-
-  const whatsappNumber = '6285330745126'
-  const msg = `Halo, saya ${fullname || ''} ingin berdonasi sebesar Rp ${req.body.amount || ''} untuk ${req.body.purpose || 'umum'}. ${message || ''}`
-  const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`
-  res.redirect(waUrl)
+  const text = [`Halo, saya ${fullname.trim()}.`, `Email: ${email.trim()}`, message.trim()].join('\n')
+  return res.redirect(303, `https://wa.me/6285330745126?text=${encodeURIComponent(text)}`)
 })
 
 /**
@@ -305,73 +315,99 @@ app.get("/logout", (req, res) => {
  * YouTube API configuration
  */
 const YOUTUBE_API_KEY = 'AIzaSyC9HvOSitn-ZpTjSKwN0IoFWV6cRwlFcS0'
-const YOUTUBE_CHANNEL_ID = 'UCruejKcDbKZfQU6Ub-mZqiw'
+const youtubeChannelIds = [...new Set((process.env.YOUTUBE_CHANNEL_IDS)
+  .split(',').map(id => id.trim()).filter(id => /^UC[\w-]{22}$/.test(id)))]
+const youtubeChannelCache = new Map()
 
 /**
  * Fetch YouTube videos for media section
  */
-async function fetchYouTubeVideos() {
+async function fetchYouTubeChannel(channelId) {
   try {
-    const url = `https://www.googleapis.com/youtube/v3/search?key=${YOUTUBE_API_KEY}&channelId=${YOUTUBE_CHANNEL_ID}&part=snippet&order=date&maxResults=10&type=video`
-
-    const fetchFn = typeof globalThis !== 'undefined' && globalThis.fetch ? globalThis.fetch : require('node-fetch')
-    const response = await fetchFn(url)
+    const url = new URL('https://www.googleapis.com/youtube/v3/search')
+    url.search = new URLSearchParams({
+      key: process.env.YOUTUBE_API_KEY || YOUTUBE_API_KEY,
+      channelId, part: 'snippet', order: 'date', maxResults: '10', type: 'video'
+    })
+    const fetchFn = globalThis.fetch ?? (await import('node-fetch')).default
+    const response = await fetchFn(url, { signal: AbortSignal.timeout(5000) })
 
     if (!response.ok) {
-      console.error('[YouTube] API request failed:', response.status, response.statusText)
-      return []
+      console.error('[YouTube] Channel request failed:', response.status)
+      return null
     }
 
     const data = await response.json()
-
-    if (data.error) {
-      console.error('[YouTube] API Error:', data.error.message)
-      return []
-    }
-
-    if (data.items && data.items.length > 0) {
-      const videos = data.items.map(item => ({
-        id: item.id.videoId,
-        title: item.snippet.title,
-        description: item.snippet.description,
-        thumbnail: item.snippet.thumbnails.medium.url,
-        publishedAt: item.snippet.publishedAt,
-        channelTitle: item.snippet.channelTitle
-      }))
-      console.log(`[YouTube] Fetched ${videos.length} videos successfully`)
-      return videos
-    } else {
-      console.log('[YouTube] No videos found in response')
-      return []
-    }
-  } catch (error) {
-    console.error('[YouTube] Error fetching videos:', error.message)
-    return []
+    if (!Array.isArray(data.items)) return null
+    return data.items.flatMap(({ id, snippet }) => {
+      if (!/^[\w-]{11}$/.test(id?.videoId ?? '') || !snippet?.title) return []
+      return [{
+        id: id.videoId,
+        title: snippet.title,
+        thumbnail: snippet.thumbnails?.high?.url || snippet.thumbnails?.medium?.url ||
+          `https://i.ytimg.com/vi/${id.videoId}/hqdefault.jpg`,
+        publishedAt: snippet.publishedAt,
+        channelTitle: snippet.channelTitle
+      }]
+    })
+  } catch {
+    console.error('[YouTube] Could not load channel videos')
+    return null
   }
+}
+
+async function fetchYouTubeVideos() {
+  const results = await Promise.all(youtubeChannelIds.map(channelId => {
+    const cached = youtubeChannelCache.get(channelId)
+    if (cached && cached.expires > Date.now()) return cached.request
+    const entry = { expires: Infinity }
+    entry.request = fetchYouTubeChannel(channelId).then(videos => {
+      entry.expires = Date.now() + (videos === null ? 60000 : 300000)
+      return videos || []
+    })
+    youtubeChannelCache.set(channelId, entry)
+    return entry.request
+  }))
+  const videosById = new Map(results.flat().map(video => [video.id, video]))
+  return [...videosById.values()].sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0))
+}
+
+function kabarPage(requested, total) {
+  const pages = Math.max(1, Math.ceil(total / 6))
+  const page = typeof requested === 'string' && /^[1-9]\d{0,8}$/.test(requested) ? Number(requested) : 1
+  return { page: Math.min(page, pages), pages }
 }
 
 /**
  * News/Kabar listing with YouTube videos
  */
 app.get("/kabar", async (req, res) => {
-  // Prevent caching to ensure fresh YouTube data
-  res.set('Cache-Control', 'no-cache, no-store, must-revalidate')
-  res.set('Pragma', 'no-cache')
-  res.set('Expires', '0')
-
-  // Fetch up to 10 most recent posts per category
-  const categories = ['kabar', 'artikel', 'lainnya']
-  const postsByCategory = {}
-  const GetPostsByCategory = db.prepare("SELECT * FROM Posts WHERE Category = ? ORDER BY PostDate DESC LIMIT 10")
-  for (const cat of categories) {
-    postsByCategory[cat] = GetPostsByCategory.all(cat)
+  const countPosts = db.prepare('SELECT count(*) AS total FROM Posts WHERE Category = ?')
+  const fetchPosts = db.prepare(`
+    SELECT ID, Title, Poster, PostDate, coalesce(length(Thumbnail), 0) > 0 AS hasThumbnail
+    FROM Posts WHERE Category = ? ORDER BY PostDate DESC, ID DESC LIMIT 6 OFFSET ?
+  `)
+  const sections = [['berita', 'kabar', 'Kabar Panti'], ['artikel', 'artikel', 'Artikel'], ['lainnya', 'lainnya', 'Lainnya']]
+    .flatMap(([key, category, title]) => {
+      const { total } = countPosts.get(category)
+      if (category === 'lainnya' && !total) return []
+      const pagination = kabarPage(req.query[key], total)
+      return [{ key, title, ...pagination, items: fetchPosts.all(category, (pagination.page - 1) * 6) }]
+    })
+  const videos = await fetchYouTubeVideos()
+  const media = kabarPage(req.query.media, videos.length)
+  sections.splice(2, 0, {
+    key: 'media', title: 'Dari Channel Kami', ...media, items: videos.slice((media.page - 1) * 6, media.page * 6)
+  })
+  const pageHref = (section, page) => {
+    const params = new URLSearchParams()
+    for (const item of sections) {
+      const value = item === section ? page : item.page
+      if (value > 1) params.set(item.key, value)
+    }
+    return '/kabar' + (params.size ? '?' + params : '') + '#' + section.key
   }
-
-  // Fetch YouTube videos for media section
-  const youtubeVideos = await fetchYouTubeVideos()
-  postsByCategory.media = youtubeVideos
-
-  res.render("kabar", { postsByCategory })
+  res.render("kabar", { sections, pageHref })
 })
 
 /**
@@ -430,21 +466,7 @@ app.get("/contact-us", (req, res) => {
       userInfo = GetUserInfo.get(req.user.userid) || {}
     } catch (e) { /* ignore */ }
   }
-  res.render("contact-us", { userInfo })
-})
-
-/**
- * Quick donate page (pre-filled donation form)
- */
-app.get("/quickdonate", (req, res) => {
-  let userInfo = {};
-  if (req.user) {
-    try {
-      const GetUserInfo = db.prepare("SELECT * FROM UserInfo WHERE UserID = ?")
-      userInfo = GetUserInfo.get(req.user.userid) || {}
-    } catch (e) { /* ignore */ }
-  }
-  res.render("quickdonate", { userInfo })
+  res.render("contact-us", { userInfo, invalid: req.query.invalid === '1' })
 })
 
 // ============================================
@@ -466,22 +488,6 @@ app.get('/userprofile', isLoggedIn, (req, res) => {
     const postCountResult = GetUserPostCount.get(req.user.username)
     userInfo.postCount = postCountResult ? postCountResult.postCount : 0
 
-    const GetUserDonationTotal = db.prepare(`
-      SELECT SUM(
-        CASE
-          WHEN DonationContent LIKE 'Jumlah:%' THEN CAST(TRIM(SUBSTR(DonationContent, 9)) AS INTEGER)
-          WHEN DonationContent GLOB '[0-9]*' THEN CAST(DonationContent AS INTEGER)
-          ELSE 0
-        END
-      ) as totalDonation
-      FROM Donations
-      WHERE DonorEmail = ? AND IsVerified = 'YES'
-    `)
-
-    const donorEmail = (userInfo && userInfo.Email) ? userInfo.Email : null
-    const donationTotalResult = donorEmail ? GetUserDonationTotal.get(donorEmail) : null
-    userInfo.donationTotal = donationTotalResult ? donationTotalResult.totalDonation || 0 : 0
-
     return res.render('userprofile', { User, userInfo })
   } catch (err) {
     console.error('Error loading profile:', err)
@@ -495,16 +501,16 @@ app.get('/userprofile', isLoggedIn, (req, res) => {
 app.post('/userprofile', isLoggedIn, (req, res) => {
   const { fullname, email, phone, address, userrole } = req.body
   try {
-    const Check = db.prepare("SELECT ID FROM UserInfo WHERE UserID = ?")
-    const existing = Check.get(req.user.userid)
-
-    if (existing) {
-      const Update = db.prepare(`UPDATE UserInfo SET UserRole = ?, Fullname = ?, Email = ?, Phone = ?, Address = ? WHERE UserID = ?`)
-      Update.run(userrole || null, fullname || null, email || null, phone || null, address || null, req.user.userid)
-    } else {
-      const Insert = db.prepare(`INSERT INTO UserInfo (UserID, UserRole, Fullname, Email, Phone, Address) VALUES (?, ?, ?, ?, ?, ?)`)
-      Insert.run(req.user.userid, userrole || null, fullname || null, email || null, phone || null, address || null)
-    }
+    db.prepare(`
+      INSERT INTO UserInfo (UserID, UserRole, Fullname, Email, Phone, Address)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(UserID) DO UPDATE SET
+        UserRole = excluded.UserRole,
+        Fullname = excluded.Fullname,
+        Email = excluded.Email,
+        Phone = excluded.Phone,
+        Address = excluded.Address
+    `).run(req.user.userid, userrole || null, fullname || null, email || null, phone || null, address || null)
 
     return res.redirect('/userprofile')
   } catch (err) {
@@ -528,35 +534,23 @@ app.get("/login", (req, res) => {
  * Login submission
  */
 app.post("/login", (req, res) => {
-  let errors = []
+  const username = typeof req.body?.username === 'string' ? req.body.username.trim() : ''
+  const password = typeof req.body?.password === 'string' ? req.body.password : ''
+  const userChecked = username && password && db.prepare(
+    "SELECT ID, Username, Password, IsAdmin FROM Users WHERE Username = ?"
+  ).get(username)
 
-  if (typeof req.body.username !== "string") req.body.username = ""
-  if (typeof req.body.password !== "string") req.body.password = ""
-  if (!req.body.username.trim() || !req.body.password) errors = ["Invalid Username/Password"]
-  if (errors.length) {
-    return res.render("login", { errors })
+  if (!userChecked || typeof userChecked.Password !== 'string' || !bcrypt.compareSync(password, userChecked.Password)) {
+    return res.render("login", { errors: ["Invalid Username/Password"] })
   }
 
-  const checkUserStatement = db.prepare("SELECT * FROM Users WHERE Username = ?")
-  const userChecked = checkUserStatement.get(req.body.username.trim())
-
-  if (!userChecked) {
-    errors = ["Invalid Username/Password"]
-    return res.render("login", { errors })
-  }
-
-  const passwordCheck = bcrypt.compareSync(req.body.password, userChecked.Password)
-  if (!passwordCheck) {
-    errors = ["Invalid Username/Password"]
-    return res.render("login", { errors })
-  }
-
+  const isAdmin = String(userChecked.IsAdmin || 'NO').trim().toUpperCase()
   const TokenValue = jswebtoken.sign({
     exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24,
     userid: userChecked.ID,
     username: userChecked.Username,
-    isadmin: String(userChecked.IsAdmin || 'NO').toUpperCase()
-  }, process.env.JWTOKENSECRET)
+    isadmin: isAdmin
+  }, jwtSecret)
 
   res.cookie("SimpleCookie", TokenValue, {
     httpOnly: true,
@@ -565,7 +559,7 @@ app.post("/login", (req, res) => {
     maxAge: 1000 * 60 * 60 * 24
   })
 
-  if (String(userChecked.IsAdmin || 'NO').toUpperCase() === 'YES') {
+  if (isAdmin === 'YES') {
     res.redirect("/dashboard/overview")
   } else {
     res.redirect("/homepage")
@@ -612,7 +606,7 @@ app.post("/register", (req, res) => {
       userid: SimpleCookie.ID,
       username: SimpleCookie.Username,
       isadmin: String(SimpleCookie.IsAdmin || 'NO').toUpperCase()
-    }, process.env.JWTOKENSECRET)
+    }, jwtSecret)
 
     res.cookie("SimpleCookie", TokenValue, {
       httpOnly: true,
@@ -634,18 +628,8 @@ app.post("/register", (req, res) => {
  */
 app.get("/dashboard/overview", isAdmin, (req, res) => {
   try {
-    const GetDonationCount = db.prepare("SELECT COUNT(*) as count FROM Donations")
-    const donationCountResult = GetDonationCount.get()
-    const donationCount = donationCountResult ? donationCountResult.count : 0
-
-    const GetPostCount = db.prepare("SELECT COUNT(*) as count FROM Posts")
-    const postCountResult = GetPostCount.get()
-    const postCount = postCountResult ? postCountResult.count : 0
-
-    const GetUserCount = db.prepare("SELECT COUNT(*) as count FROM Users")
-    const userCountResult = GetUserCount.get()
-    const userCount = userCountResult ? userCountResult.count : 0
-
+    const postCount = db.prepare("SELECT COUNT(*) as count FROM Posts").get().count
+    const userCount = db.prepare("SELECT COUNT(*) as count FROM Users").get().count
     const GetChildrenCount = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak")
     const childrenCountResult = GetChildrenCount.get()
     const childrenCount = childrenCountResult ? childrenCountResult.count : 0
@@ -653,10 +637,10 @@ app.get("/dashboard/overview", isAdmin, (req, res) => {
     const GetAdminLogs = db.prepare("SELECT * FROM AdminLogs ORDER BY ActionDate DESC LIMIT 10")
     const adminLogs = GetAdminLogs.all() || []
 
-    return res.render("dashboard/overview", { donationCount, postCount, userCount, childrenCount, adminLogs })
+    return res.render("dashboard/overview", { postCount, userCount, childrenCount, adminLogs })
   } catch (err) {
     console.error("Error loading dashboard overview:", err)
-    return res.render("dashboard/overview", { donationCount: 0, postCount: 0, userCount: 0, childrenCount: 0, adminLogs: [] })
+    return res.render("dashboard/overview", { postCount: 0, userCount: 0, childrenCount: 0, adminLogs: [] })
   }
 })
 
@@ -674,8 +658,10 @@ app.get('/admindashboard', isAdmin, (req, res) => {
 /**
  * Add news page
  */
+const newPostCategories = { kabar: 'Kabar Panti', artikel: 'Artikel', lainnya: 'Lainnya' }
+
 app.get("/dashboard/tambah-berita", isAdmin, (req, res) => {
-  res.render("dashboard/tambah-berita")
+  res.render("dashboard/tambah-berita", { categories: newPostCategories, draft: {} })
 })
 
 /**
@@ -683,9 +669,18 @@ app.get("/dashboard/tambah-berita", isAdmin, (req, res) => {
  */
 app.post("/dashboard/tambah-berita", isAdmin, upload.single('thumbnail'), (req, res) => {
   const errors = postValidation(req)
+  const { judul, isi, kategori } = req.body
+  if (typeof kategori !== 'string' || !Object.hasOwn(newPostCategories, kategori)) {
+    errors.push('Pilih kategori publikasi yang tersedia.')
+  }
 
   if (errors.length) {
-    return res.render("dashboard/tambah-berita", { errors })
+    const draft = {
+      judul: typeof judul === 'string' ? judul : '',
+      isi: typeof isi === 'string' ? sanitizePostContent(isi) : '',
+      kategori
+    }
+    return res.status(422).render("dashboard/tambah-berita", { errors, categories: newPostCategories, draft })
   }
 
   const InsertPostStatement = db.prepare("INSERT INTO Posts (Title, Content, Category, Thumbnail, PostDate, Poster) VALUES (?, ?, ?, ?, ?, ?)")
@@ -864,10 +859,12 @@ function sanitizePostContent(html) {
     },
     allowedStyles: {
       'span': {
-        'font-size': [/^\d+(px|em|rem)$/]
+        'font-size': [/^\d+(px|em|rem)$/],
+        'font-family': [/^(?:Arial, sans-serif|Calibri, sans-serif|Verdana, sans-serif|Georgia, serif|'Times New Roman', Times, serif|'Courier New', monospace)$/]
       }
     },
     transformTags: {
+      div: 'p',
       img: (tagName, attribs) => {
         attribs = attribs || {}
 
@@ -891,104 +888,88 @@ function sanitizePostContent(html) {
 // ADMIN DASHBOARD FAMILY ROUTES
 // ============================================
 
-/**
- * Add family member page
- */
-app.get("/dashboard/tambah-data", isAdmin, (req, res) => {
-  res.render("dashboard/tambah-data")
+const uploadFamilyPhoto = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, fields: 130 }
+}).single('photo')
+
+function familyForm(res, { category, type, record = null, values, errors = [] }) {
+  const [firstYear, lastYear] = familyRecords.yearLimits()
+  return res.set('Cache-Control', 'no-store').status(errors.length ? 422 : 200).render('dashboard/tambah-data', {
+    category, type, record, values: values ?? familyRecords.formValues(type, record), errors,
+    recordTypes: familyRecords.recordTypes, firstYear, lastYear, managementTerm: familyRecords.managementTerm
+  })
+}
+
+app.get('/dashboard/data-keluarga', isAdmin, (req, res) => {
+  const category = req.query.kategori ?? 'anak'
+  const type = familyRecords.getRecordType(category)
+  if (!type) return res.sendStatus(404)
+  const records = type.staffRole
+    ? db.prepare(`SELECT ID, Name FROM ${type.table} WHERE StaffRole = ? ORDER BY ID DESC`).all(type.staffRole)
+    : db.prepare(`SELECT ID, Name FROM ${type.table} ORDER BY ID DESC`).all()
+  res.set('Cache-Control', 'no-store').render('dashboard/data-keluarga', {
+    category, records, recordTypes: familyRecords.recordTypes, saved: req.query.tersimpan === '1'
+  })
 })
 
-/**
- * Add family member (anak or pengasuh)
- */
-app.post("/dashboard/tambah-data", isAdmin, upload.single('photo'), (req, res) => {
-  const errors = []
-  const { nama, "tanggal-lahir": tanggalLahir, kategori, nik, status_ortu, nama_orangtua, jenis_kelamin, kelas, sekolah, jabatan, no_hp, alamat } = req.body
-  const photoBuffer = req.file ? req.file.buffer : null
+app.get('/dashboard/tambah-data', isAdmin, (req, res) => {
+  const category = req.query.kategori ?? 'anak'
+  const type = familyRecords.getRecordType(category)
+  if (!type) return res.sendStatus(404)
+  familyForm(res, { category, type })
+})
 
-  if (!nama || !nama.trim()) {
-    errors.push("Nama lengkap wajib diisi.")
-  }
+function findFamilyRecord(req, res, next) {
+  const category = req.params.category
+  const type = familyRecords.getRecordType(category)
+  if (!type || !/^[1-9]\d*$/.test(req.params.id)) return res.sendStatus(404)
+  const record = db.prepare(`SELECT * FROM ${type.table} WHERE ID = ?`).get(req.params.id)
+  if (!record) return res.sendStatus(404)
+  res.locals.familyRecord = { category, type, record }
+  next()
+}
 
-  if (!tanggalLahir) {
-    errors.push("Tanggal lahir wajib diisi.")
-  }
+app.get('/dashboard/data-keluarga/:category/:id/edit', isAdmin, findFamilyRecord, (req, res) => {
+  familyForm(res, res.locals.familyRecord)
+})
 
-  if (!kategori || (kategori !== 'anak' && kategori !== 'pengasuh')) {
-    errors.push("Kategori tidak valid.")
-  }
+function saveFamilyForm(req, res, next) {
+  uploadFamilyPhoto(req, res, uploadError => {
+    const category = res.locals.familyRecord?.category ?? req.query.kategori ?? 'anak'
+    const type = familyRecords.getRecordType(category)
+    if (!type) return res.sendStatus(404)
 
-  if (errors.length) {
-    return res.render("dashboard/tambah-data", { errors })
-  }
-
-  try {
-    if (kategori === 'anak') {
-      const statusMap = {
-        'lengkap': null,
-        'yatim': 'YATIM',
-        'piatu': 'PIATU',
-        'yapit': 'YATIM_PIATU'
-      }
-      const parentStatusValue = statusMap[status_ortu] || null
-
-      const genderMap = {
-        'laki-laki': 'L',
-        'perempuan': 'P'
-      }
-      const genderValue = genderMap[jenis_kelamin] || null
-
-      const InsertAnakStatement = db.prepare(`
-        INSERT INTO BiodataAnak (Name, Gender, Birthdate, School, Grade, ParentStatus, Address, Phone, PHOTO)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
-      InsertAnakStatement.run(
-        nama.trim(),
-        genderValue,
-        tanggalLahir,
-        sekolah || null,
-        kelas || null,
-        parentStatusValue,
-        alamat || null,
-        no_hp ? parseInt(no_hp) : null,
-        photoBuffer
-      )
-    } else if (kategori === 'pengasuh') {
-      const genderMap = {
-        'laki-laki': 'L',
-        'perempuan': 'P'
-      }
-      const genderValue = genderMap[jenis_kelamin] || null
-
-      const InsertPengasuhStatement = db.prepare(`
-        INSERT INTO BiodataPengasuh (Name, Gender, Birthdate, Position, Phone, Address, PHOTO)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `)
-      InsertPengasuhStatement.run(
-        nama.trim(),
-        genderValue,
-        tanggalLahir,
-        jabatan || null,
-        no_hp ? parseInt(no_hp) : null,
-        alamat || null,
-        photoBuffer
-      )
+    const record = res.locals.familyRecord?.record
+    const { values, errors } = familyRecords.parseRecord(type, req.body)
+    if (uploadError) {
+      if (!(uploadError instanceof multer.MulterError)) return next(uploadError)
+      errors.push(uploadError.code === 'LIMIT_FILE_SIZE' ? 'Ukuran foto maksimal 5 MB.' : 'Unggahan foto atau jumlah isian tidak valid.')
     }
+    const photo = req.file?.buffer
+    if (photo && !familyRecords.imageType(photo)) errors.push('Foto harus berupa JPEG, PNG, atau WebP.')
+    if (errors.length) return familyForm(res, { category, type, record, values, errors })
 
-    try { addAdminLog(req.user && req.user.username, 'Keluarga', 'Tambah') } catch (e) { /* ignore */ }
-    res.redirect("/keluargaKami")
-  } catch (err) {
-    console.error("Database error:", err)
-    errors.push("Terjadi kesalahan saat menyimpan data.")
-    res.render("dashboard/tambah-data", { errors })
-  }
-})
+    try {
+      const result = familyRecords.saveRecord(db, type, values, { id: record?.ID, photo, username: req.user.username })
+      if (!result.changes) return res.sendStatus(404)
+      addAdminLog(req.user.username, 'Keluarga', record ? 'Edit' : 'Tambah')
+      const staffCategory = { pengelola: 'pengasuh', guru: 'guru' }[values.StaffRole]
+      const savedCategory = type.staffRole ? (staffCategory ?? category) : category
+      return res.redirect(303, `/dashboard/data-keluarga?kategori=${savedCategory}&tersimpan=1`)
+    } catch (error) {
+      next(error)
+    }
+  })
+}
+
+app.post('/dashboard/tambah-data', isAdmin, saveFamilyForm)
+app.post('/dashboard/data-keluarga/:category/:id/edit', isAdmin, findFamilyRecord, saveFamilyForm)
 
 // ============================================
 // ADMIN INLINE IMAGE UPLOAD ROUTE
 // ============================================
 
-const path = require('path')
 const fs = require('fs')
 
 /**
@@ -1112,340 +1093,8 @@ app.post("/edit-kabar/:id", isAdmin, upload.single('thumbnail'), (req, res) => {
 })
 
 // ============================================
-// ADMIN DONATION ROUTES
-// ============================================
-
-/**
- * Donation form display (for contact form)
- */
-
-
-    
-    
-
-
-
-
-/**
- * Contact form submission (redirects to WhatsApp)
- */
-app.post('/contact-us', (req, res) => {
-  const data = req.body || {}
-  const { fullname, email, message } = data
-  console.log('Contact form received:', { fullname, email, message })
-
-  if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
-    return res.json({ success: true, message: 'Terima kasih atas donasi Anda!' })
-  }
-
-  const whatsappNumber = '6285330745126'
-  const msg = `Halo, saya ${fullname || ''} ingin berdonasi sebesar Rp ${req.body.amount || ''} untuk ${req.body.purpose || 'umum'}. ${message || ''}`
-  const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`
-  res.redirect(waUrl)
-})
-
-/**
- * Accept donation submission (from quickdonate or public form) - Login required
- */
-app.post('/donate', isLoggedIn, upload.single('photo'), (req, res) => {
-    const errors = [];
-    const { name, tanggal, email, phone, kategori, jumlah, barang, notes } = req.body || {};
-    const photoBuffer = req.file ? req.file.buffer : null;
-
-    // Basic validation
-    if (typeof name !== 'string' || !name.trim()) errors.push('Nama donatur wajib diisi.');
-    if (!tanggal) errors.push('Tanggal donasi wajib diisi.');
-    const validCategories = ['Transfer', 'Langsung', 'BarangFisik', 'Lainnya'];
-    if (!kategori || !validCategories.includes(kategori)) errors.push('Kategori tidak valid.');
-
-    if (kategori === 'Transfer' || kategori === 'Langsung') {
-        const num = parseFloat(jumlah);
-        if (isNaN(num) || num <= 0) errors.push('Jumlah donasi harus angka lebih besar dari 0.');
-    }
-
-    if (kategori === 'BarangFisik') {
-        if (typeof barang !== 'string' || !barang.trim()) errors.push('Jenis barang donasi wajib diisi.');
-    }
-
-    if (errors.length) {
-        // Return JSON error response for AJAX or redirect for form submission
-        if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
-            return res.status(400).json({ errors });
-        }
-        return res.redirect('/quickdonate?error=' + encodeURIComponent(errors.join(', ')));
-    }
-
-    // Sanitize inputs
-    const safeName = SanitizeHTML((name || '').trim(), { allowedTags: [], allowedAttributes: {} });
-    const safeEmail = SanitizeHTML((email || '').trim(), { allowedTags: [], allowedAttributes: {} });
-    const safePhone = SanitizeHTML((phone || '').trim(), { allowedTags: [], allowedAttributes: {} });
-    const safeBarang = SanitizeHTML((barang || '').trim(), { allowedTags: [], allowedAttributes: {} });
-
-    // Compose DonationContent depending on category
-    let donationContent = '';
-    if (kategori === 'Transfer' || kategori === 'Langsung') {
-        donationContent = `Jumlah: ${jumlah}`;
-    } else if (kategori === 'BarangFisik') {
-        donationContent = safeBarang;
-    } else {
-        donationContent = (jumlah && String(jumlah).trim()) || safeBarang || '';
-    }
-
-    const message = SanitizeHTML((notes || '').trim(), { allowedTags: [], allowedAttributes: {} });
-
-    const donationDate = tanggal || new Date().toISOString();
-
-    try {
-        const InsertDonation = db.prepare(`
-            INSERT INTO Donations (DonationContent, DonorName, DonorEmail, DonorPhone, Message, DonationDate, Category, BuktiDonasi, IsVerified)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `);
-
-        InsertDonation.run(
-            donationContent || null,
-            safeName || null,
-            safeEmail || null,
-            safePhone || null,
-            message || null,
-            donationDate,
-            kategori,
-            photoBuffer,
-            'NO'
-        );
-
-        // Redirect with success message
-        return res.redirect('/quickdonate?success=true');
-    } catch (err) {
-        console.error('Error saving donation:', err);
-        if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
-            return res.status(500).json({ error: 'Terjadi kesalahan saat menyimpan data donasi.' });
-        }
-        return res.redirect('/quickdonate?error=' + encodeURIComponent('Terjadi kesalahan saat menyimpan data donasi.'));
-    }
-});
-
-/**
- * Admin: Save donation record from dashboard
- */
-app.post('/dashboard/data-donasi', isAdmin, upload.single('photo'), (req, res) => {
-    const errors = [];
-    const { name, tanggal, email, phone, kategori, jumlah, barang, notes } = req.body || {};
-    const photoBuffer = req.file ? req.file.buffer : null;
-
-    // Basic validation
-    if (typeof name !== 'string' || !name.trim()) errors.push('Nama donatur wajib diisi.');
-    if (!tanggal) errors.push('Tanggal donasi wajib diisi.');
-    const validCategories = ['Transfer', 'Langsung', 'BarangFisik', 'Lainnya'];
-    if (!kategori || !validCategories.includes(kategori)) errors.push('Kategori tidak valid.');
-
-    if (kategori === 'Transfer' || kategori === 'Langsung') {
-        const num = parseFloat(jumlah);
-        if (isNaN(num) || num <= 0) errors.push('Jumlah donasi harus angka lebih besar dari 0.');
-    }
-
-    if (kategori === 'BarangFisik') {
-        if (typeof barang !== 'string' || !barang.trim()) errors.push('Jenis barang donasi wajib diisi.');
-    }
-
-    if (errors.length) {
-        return res.render('dashboard/data-donasi', { errors });
-    }
-
-    // Sanitize inputs
-    const safeName = SanitizeHTML((name || '').trim(), { allowedTags: [], allowedAttributes: {} });
-    const safeEmail = SanitizeHTML((email || '').trim(), { allowedTags: [], allowedAttributes: {} });
-    const safePhone = SanitizeHTML((phone || '').trim(), { allowedTags: [], allowedAttributes: {} });
-    const safeBarang = SanitizeHTML((barang || '').trim(), { allowedTags: [], allowedAttributes: {} });
-
-    // Compose DonationContent depending on category
-    let donationContent = '';
-    if (kategori === 'Transfer' || kategori === 'Langsung') {
-        donationContent = `Jumlah: ${jumlah}`;
-    } else if (kategori === 'BarangFisik') {
-        donationContent = safeBarang;
-    } else {
-        donationContent = (jumlah && String(jumlah).trim()) || safeBarang || '';
-    }
-
-    const message = SanitizeHTML((notes || '').trim(), { allowedTags: [], allowedAttributes: {} });
-
-    const donationDate = tanggal || new Date().toISOString();
-
-    try {
-        const InsertDonation = db.prepare(`
-            INSERT INTO Donations (DonationContent, DonorName, DonorEmail, DonorPhone, Message, DonationDate, Category, BuktiDonasi, IsVerified)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `);
-
-        InsertDonation.run(
-            donationContent || null,
-            safeName || null,
-            safeEmail || null,
-            safePhone || null,
-            message || null,
-            donationDate,
-            kategori,
-            photoBuffer,
-            'NO'
-        );
-
-        try { addAdminLog(req.user && req.user.username, 'Donasi', 'Tambah') } catch (e) { /* ignore */ }
-
-        // Redirect back with a success flag
-        return res.redirect('/dashboard/overview?donation=success');
-    } catch (err) {
-        console.error('Error saving donation:', err);
-        errors.push('Terjadi kesalahan saat menyimpan data donasi.');
-        return res.render('dashboard/data-donasi', { errors });
-    }
-});
-
-// Get donation list (admin only)
-app.get('/dashboard/list-donasi', isAdmin, (req, res) => {
-    try {
-        const GetAllDonations = db.prepare("SELECT * FROM Donations ORDER BY DonationDate DESC");
-        const donations = GetAllDonations.all();
-
-        // Calculate stats
-        const GetTotalDonations = db.prepare("SELECT COUNT(*) as count FROM Donations");
-        const totalDonations = GetTotalDonations.get().count;
-
-        const GetTotalDonors = db.prepare("SELECT COUNT(DISTINCT DonorName) as count FROM Donations WHERE DonorName IS NOT NULL");
-        const totalDonors = GetTotalDonors.get().count;
-
-        const GetMonetaryDonations = db.prepare("SELECT COUNT(*) as count FROM Donations WHERE Category IN ('Transfer', 'Langsung')");
-        const monetaryDonations = GetMonetaryDonations.get().count;
-
-        res.render('dashboard/list-donasi', { 
-            donations, 
-            totalDonations, 
-            totalDonors, 
-            monetaryDonations 
-        });
-    } catch (err) {
-        console.error('Error fetching donations:', err);
-        return res.status(500).send('Terjadi kesalahan saat mengambil data donasi');
-    }
-});
-
-
-// Delete donation (admin only)
-app.delete('/dashboard/data-donasi/:id', isAdmin, (req, res) => {
-    try {
-        const { id } = req.params;
-        
-        // Verify donation exists
-        const GetDonation = db.prepare("SELECT * FROM Donations WHERE ID = ?");
-        const donation = GetDonation.get(id);
-
-        if (!donation) {
-            return res.status(404).json({ error: 'Donasi tidak ditemukan' });
-        }
-
-        // Delete the donation
-        const DeleteDonation = db.prepare("DELETE FROM Donations WHERE ID = ?");
-        DeleteDonation.run(id);
-
-        try { addAdminLog(req.user && req.user.username, 'Donasi', 'Hapus') } catch (e) { /* ignore */ }
-
-        return res.status(200).json({ success: true, message: 'Donasi berhasil dihapus' });
-    } catch (err) {
-        console.error('Error deleting donation:', err);
-        return res.status(500).json({ error: 'Terjadi kesalahan saat menghapus donasi' });
-    }
-});
-
-/**
- * View single donation details (admin only)
- */
-app.get('/single-donasi/:id', isAdmin, (req, res) => {
-    try {
-        const GetDonation = db.prepare("SELECT * FROM Donations WHERE ID = ?");
-        const donation = GetDonation.get(req.params.id);
-
-        if (!donation) {
-            return res.redirect('/dashboard/list-donasi');
-        }
-
-        res.render('single-donasi', { donation });
-    } catch (err) {
-        console.error('Error fetching donation:', err);
-        return res.redirect('/dashboard/list-donasi');
-    }
-});
-
-/**
- * Verify donation (admin only)
- */
-app.post('/single-donasi/:id/verify', isAdmin, (req, res) => {
-    try {
-        const GetDonation = db.prepare("SELECT ID FROM Donations WHERE ID = ?");
-        const donation = GetDonation.get(req.params.id);
-
-        if (!donation) {
-            return res.status(404).json({ error: 'Donasi tidak ditemukan' });
-        }
-
-        const UpdateDonation = db.prepare("UPDATE Donations SET IsVerified = 'YES' WHERE ID = ?");
-        UpdateDonation.run(req.params.id);
-
-        try { addAdminLog(req.user && req.user.username, 'Donasi', 'Edit') } catch (e) { /* ignore */ }
-
-        return res.redirect('/single-donasi/' + req.params.id);
-    } catch (err) {
-        console.error('Error verifying donation:', err);
-        return res.redirect('/single-donasi/' + req.params.id);
-    }
-});
-
-/**
- * Reject donation (admin only) - Delete the donation
- */
-app.post('/single-donasi/:id/reject', isAdmin, (req, res) => {
-    try {
-        const GetDonation = db.prepare("SELECT ID FROM Donations WHERE ID = ?");
-        const donation = GetDonation.get(req.params.id);
-
-        if (!donation) {
-            return res.status(404).json({ error: 'Donasi tidak ditemukan' });
-        }
-
-        const DeleteDonation = db.prepare("DELETE FROM Donations WHERE ID = ?");
-        DeleteDonation.run(req.params.id);
-
-        try { addAdminLog(req.user && req.user.username, 'Donasi', 'Hapus') } catch (e) { /* ignore */ }
-
-        return res.redirect('/dashboard/list-donasi');
-    } catch (err) {
-        console.error('Error rejecting donation:', err);
-        return res.redirect('/dashboard/list-donasi');
-    }
-});
-
-// ============================================
 // PHOTO SERVING ROUTES
 // ============================================
-
-/**
- * Serve donation proof photos
- */
-app.get('/photo/donation/:id', (req, res) => {
-  try {
-    const { id } = req.params
-    const GetDonationPhoto = db.prepare("SELECT BuktiDonasi FROM Donations WHERE ID = ?")
-    const result = GetDonationPhoto.get(id)
-
-    if (!result || !result.BuktiDonasi) {
-      return res.status(404).send('Foto tidak ditemukan')
-    }
-
-    res.set('Content-Type', 'image/jpeg')
-    res.send(result.BuktiDonasi)
-  } catch (err) {
-    console.error('Error fetching donation photo:', err)
-    return res.status(500).send('Terjadi kesalahan saat mengambil foto')
-  }
-})
 
 /**
  * Serve child (anak) photos
@@ -1458,7 +1107,7 @@ app.get("/photo/anak/:id", (req, res) => {
     return res.status(404).send("Photo not found")
   }
 
-  res.setHeader('Content-Type', 'image/jpeg')
+  res.setHeader('Content-Type', familyRecords.imageType(result.PHOTO) || 'image/jpeg')
   res.send(result.PHOTO)
 })
 
@@ -1473,7 +1122,7 @@ app.get("/photo/pengasuh/:id", (req, res) => {
     return res.status(404).send("Photo not found")
   }
 
-  res.setHeader('Content-Type', 'image/jpeg')
+  res.setHeader('Content-Type', familyRecords.imageType(result.PHOTO) || 'image/jpeg')
   res.send(result.PHOTO)
 })
 
@@ -1485,33 +1134,18 @@ app.get("/photo/pengasuh/:id", (req, res) => {
  * Family members listing
  */
 app.get("/keluargaKami", (req, res) => {
-  const Fetch10Anak = db.prepare("SELECT * FROM BiodataAnak ORDER BY ID DESC LIMIT 10")
-  const Fetch10Pengasuh = db.prepare("SELECT * FROM BiodataPengasuh ORDER BY ID DESC LIMIT 10")
-  const AnakList = Fetch10Anak.all()
-  const PengasuhList = Fetch10Pengasuh.all()
-
-  res.render("keluargaKami", { AnakList, PengasuhList })
+  res.render("keluargaKami", getFamilyDirectory(db, req.query))
 })
 
-/**
- * Child (anak) detail page
- */
-app.get("/single-anak/:id", (req, res) => {
-  const GetChildStatement = db.prepare("SELECT * FROM BiodataAnak WHERE ID = ?")
-  const Child = GetChildStatement.get(req.params.id)
-  if (!Child) return res.status(404).send("Child not found")
-  res.render("single-anak", { Child })
-})
+function renderFamilyProfile(category, req, res) {
+  const canEdit = String(req.user?.isadmin || '').toUpperCase() === 'YES'
+  const profile = getFamilyProfile(db, category, req.params.id, canEdit)
+  if (!profile) return res.sendStatus(404)
+  return res.set('Cache-Control', 'private, no-store').render('single-' + category, { profile })
+}
 
-/**
- * Caretaker (pengasuh) detail page
- */
-app.get("/single-pengasuh/:id", (req, res) => {
-  const GetCaretakerStatement = db.prepare("SELECT * FROM BiodataPengasuh WHERE ID = ?")
-  const Caretaker = GetCaretakerStatement.get(req.params.id)
-  if (!Caretaker) return res.status(404).send("Caretaker not found")
-  res.render("single-pengasuh", { Caretaker })
-})
+app.get("/single-anak/:id", (req, res) => renderFamilyProfile('anak', req, res))
+app.get("/single-pengasuh/:id", (req, res) => renderFamilyProfile('pengasuh', req, res))
 
 /**
  * Serve post thumbnails

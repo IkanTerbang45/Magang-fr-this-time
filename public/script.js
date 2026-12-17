@@ -95,6 +95,7 @@ window.toggleDropdown = function(event) {
   const isOpen = menu.classList.contains('show') || menu.classList.contains('active');
   menu.classList.toggle('show', !isOpen);
   menu.classList.toggle('active', !isOpen);
+  event?.currentTarget?.setAttribute('aria-expanded', String(!isOpen));
 };
 
 /**
@@ -107,6 +108,7 @@ document.addEventListener('click', function(event) {
   if (!profileEl || !profileEl.contains(event.target)) {
     menu.classList.remove('show');
     menu.classList.remove('active');
+    profileEl?.querySelector('.avatar-btn')?.setAttribute('aria-expanded', 'false');
   }
 });
 
@@ -126,15 +128,26 @@ function initSmoothScroll() {
 }
 
 /**
- * Mobile menu toggle
+ * Close header controls on Escape or an outside click.
  */
-function initMobileMenu() {
-  const hamburgerMenu = document.querySelector('.hamburger-menu');
-  const navRight = document.querySelector('.nav-right');
-  if (hamburgerMenu && navRight) {
-    hamburgerMenu.addEventListener('click', function () {
-      navRight.classList.toggle('mobile-menu-active');
-      hamburgerMenu.classList.toggle('active');
+function initSiteMenu() {
+  const menus = document.querySelectorAll('.site-menu, .keluarga-search');
+  if (!menus.length) return;
+
+  document.addEventListener('click', event => {
+    for (const menu of menus) {
+      if (!menu.contains(event.target)) menu.open = false;
+    }
+  });
+
+  for (const menu of menus) {
+    menu.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    });
+    menu.addEventListener('toggle', () => {
+      if (menu.open) menu.querySelector('input[type="search"]')?.focus();
     });
   }
 }
@@ -201,6 +214,9 @@ function initSearchFunctionality() {
   const searchBtns = document.querySelectorAll('.icon-btn[aria-label="Search"]');
   searchBtns.forEach(searchBtn => {
     searchBtn.addEventListener('click', function () {
+      if (document.querySelector('.search-overlay')) return;
+      const menu = searchBtn.closest('.site-menu');
+      if (menu) menu.open = false;
       const overlay = createSearchOverlay();
       const input = overlay.querySelector('.search-input');
       const submit = overlay.querySelector('.search-submit');
@@ -357,72 +373,6 @@ function initSubscribeForm() {
   }
 }
 
-/**
- * Initialize donation form
- */
-function initDonationForm() {
-  const donationForm = document.getElementById('donationForm');
-  if (!donationForm) return;
-
-  donationForm.addEventListener('submit', function(e) {
-    e.preventDefault();
-    const fullname = this.querySelector('#fullname')?.value.trim();
-    const email = this.querySelector('#email')?.value.trim();
-    const amount = parseFloat(this.querySelector('#amount')?.value || 0);
-    const purpose = this.querySelector('#purpose')?.value || 'umum';
-    const message = this.querySelector('#message')?.value.trim();
-
-    // Validation
-    if (!fullname) {
-      showNotification('Nama lengkap harus diisi', 'error');
-      return;
-    }
-    if (!validateEmail(email)) {
-      showNotification('Email tidak valid', 'error');
-      return;
-    }
-    if (!amount || amount <= 0 || !isFinite(amount)) {
-      showNotification('Masukkan nominal donasi yang valid', 'error');
-      return;
-    }
-
-    // Submit donation
-    const payload = { fullname, email, amount, purpose, message };
-    const submitBtn = donationForm.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
-
-    fetch('/donasi', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
-      .then(response => response.json())
-      .then(json => {
-        if (json && json.success) {
-          showNotification(json.message || 'Terima kasih atas donasi Anda!', 'success');
-          donationForm.reset();
-
-          // Redirect to WhatsApp after success
-          setTimeout(() => {
-            const phone = '6285330745126';
-            const msg = `Halo, saya ${fullname} ingin berdonasi sebesar Rp ${Number(amount).toLocaleString('id-ID')}, tujuan: ${purpose}. ${message ? 'Pesan: ' + message : ''}`;
-            const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-            window.location.href = waUrl;
-          }, 1200);
-        } else {
-          showNotification(json.message || 'Terjadi masalah saat memproses donasi', 'error');
-        }
-      })
-      .catch(err => {
-        console.error('Donation submit error', err);
-        showNotification('Gagal mengirim donasi. Silakan coba lagi.', 'error');
-      })
-      .finally(() => {
-        if (submitBtn) submitBtn.disabled = false;
-      });
-  });
-}
-
 // ============================================
 // INITIALIZATION
 // ============================================
@@ -432,12 +382,11 @@ function initDonationForm() {
  */
 document.addEventListener('DOMContentLoaded', function () {
   initSmoothScroll();
-  initMobileMenu();
+  initSiteMenu();
   initProfileCards();
   initSearchFunctionality();
   initLoginRedirect();
   initSubscribeForm();
-  initDonationForm();
   initIntersectionAnimations();
   initImagePlaceholders();
 });

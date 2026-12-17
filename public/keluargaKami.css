@@ -1,117 +1,242 @@
-/* ============================================
-   KELUARGA KAMI - UPDATED & MATCHED STYLE
-   ============================================ */
-
-.keluarga-section {
-    width: 100%;
-    padding: 4rem 0;
-    background: #ffffff;
+.keluarga-page {
+    padding: clamp(44px, 5vw, 72px) 0 clamp(72px, 8vw, 130px);
+    background: #fff;
+    color: #1d2130;
+    font-family: 'LTInternet-Regular', sans-serif;
 }
 
-.keluarga-container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
+.keluarga-section {
+    max-width: 1160px;
+    text-align: center;
+    scroll-margin-top: calc(var(--site-header-height) + 1rem);
+}
+
+.keluarga-section + .keluarga-section {
+    margin-top: clamp(64px, 7vw, 100px);
 }
 
 .keluarga-title {
-    font-size: 2.2rem;
-    font-weight: 700;
-    text-align: center;
-    margin-bottom: 0.75rem;
-    color: #222;
+    font: 700 var(--page-heading-size)/1.2 'LTInternet-Bold', sans-serif;
 }
 
 .keluarga-description {
-    text-align: center;
-    font-size: 1rem;
-    max-width: 720px;
-    margin: 0 auto 2.5rem;
-    color: #555;
+    max-width: 540px;
+    margin: 10px auto 34px;
+    color: #525560;
+    font-size: var(--page-copy-size);
+    line-height: 1.4;
 }
 
-/* Grid Card Style — matching About/MV */
 .keluarga-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.8rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(28px, 3.5vw, 48px) clamp(20px, 5vw, 72px);
+    list-style: none;
 }
 
-.keluarga-card {
-    background: #ffffff;
-    border-radius: 1.25rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    padding: 1.5rem;
-    text-align: center;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.keluarga-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+.keluarga-profile {
+    display: block;
+    overflow-wrap: anywhere;
 }
 
 .keluarga-photo {
-    width: 120px;
-    height: 120px;
-    margin: 0 auto 1rem;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 4px solid #ff9f00;
-}
-
-.keluarga-photo img {
+    display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 296 / 320;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    background: #f4f4f9;
     object-fit: cover;
 }
 
+#anak-asuh .keluarga-photo {
+    aspect-ratio: 296 / 354;
+}
+
 .keluarga-name {
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin-bottom: 0.35rem;
-    color: #222;
+    margin-bottom: 4px;
+    font: 700 var(--page-label-size)/1.25 'LTInternet-Bold', sans-serif;
 }
 
 .keluarga-role {
-    font-size: 0.9rem;
-    color: #777;
+    color: #525560;
+    font-size: var(--page-detail-size);
+    line-height: 1.5;
 }
 
-.social-icons {
+.keluarga-socials,
+.keluarga-pagination {
     display: flex;
-    gap: 0.6rem;
-    justify-content: center;
-    margin-top: 0.75rem;
-}
-
-.social-icon {
-    display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    list-style: none;
+}
+
+.keluarga-socials {
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.keluarga-socials a {
+    display: grid;
+    place-items: center;
     width: 28px;
     height: 28px;
-    background: rgba(0,0,0,0.03);
+    border-radius: 6px;
+}
+
+.keluarga-socials a:hover,
+.keluarga-socials a:focus-visible {
+    background: #f4f4f9;
+}
+
+.keluarga-socials img {
+    display: block;
+}
+
+.keluarga-pagination {
+    gap: 16px;
+    margin-top: 34px;
+}
+
+.keluarga-page-link {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 14px;
+    background: #d9d9d9;
+}
+
+.keluarga-page-link:hover {
+    background: #c6c6c6;
+}
+
+.keluarga-page-link:disabled {
+    background: #eee;
+}
+
+.keluarga-page-link:disabled img {
+    opacity: 0.4;
+}
+
+.keluarga-next img {
+    transform: rotate(90deg);
+}
+
+.keluarga-previous img {
+    transform: rotate(-90deg);
+}
+
+.keluarga-search {
+    flex: none;
+}
+
+.keluarga-search summary {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    list-style: none;
+    cursor: pointer;
+}
+
+.keluarga-search summary:hover {
+    background: rgb(255 255 255 / 18%);
+}
+
+.keluarga-search summary::-webkit-details-marker {
+    display: none;
+}
+
+.keluarga-search summary img {
+    display: block;
+    width: 24px;
+    height: auto;
+}
+
+.keluarga-search-form {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: clamp(16px, 3vw, 56px);
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    width: min(350px, calc(100% - 32px));
+    padding: 14px;
+    border-radius: 12px;
+    background: #fff;
+    color: #1d2130;
+    box-shadow: 0 5px 25px rgb(0 0 0 / 18%);
+}
+
+.keluarga-search-form label {
+    grid-column: 1 / -1;
+    font-family: 'LTInternet-Bold', sans-serif;
+}
+
+.keluarga-search-form input {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #8c817b;
     border-radius: 8px;
-    color: var(--text-light);
-    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    font: inherit;
 }
 
-.social-icon:hover {
-    transform: translateY(-2px);
-    background: rgba(255,107,53,0.08);
-    color: var(--primary-orange);
+.keluarga-search-form button {
+    padding: 8px 16px;
 }
 
+.keluarga-search-results {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    max-width: 1160px;
+    margin-bottom: 24px;
+    overflow-wrap: anywhere;
+}
 
-/* ===========================
-   RESPONSIVE
-   =========================== */
+.keluarga-search-results a {
+    font-weight: 700;
+}
+
 @media (max-width: 768px) {
-    .keluarga-title {
-        font-size: 1.9rem;
+    .keluarga-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .keluarga-description {
-        font-size: 0.95rem;
+}
+
+@media (max-width: 560px) {
+    .site-header .site-navigation:has(.keluarga-search) {
+        gap: 8px;
+    }
+
+    .keluarga-search summary {
+        width: 32px;
+        height: 36px;
+    }
+}
+
+@media (max-width: 360px) {
+    .site-header .site-navigation:has(.keluarga-search) {
+        gap: 6px;
+        padding-inline: 12px;
+    }
+
+    .site-navigation:has(.keluarga-search) .site-brand {
+        min-width: 0;
+        gap: 6px;
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+    }
+
+    .site-navigation:has(.keluarga-search) .site-brand img {
+        width: 32px;
     }
 }

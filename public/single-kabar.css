@@ -285,10 +285,6 @@ h1 {
     font-weight: 600;
 }
 
-.login-prompt a:hover {
-    text-decoration: underline;
-}
-
 /* ============================================
    Comment Form - WCAG Accessible
    ============================================ */

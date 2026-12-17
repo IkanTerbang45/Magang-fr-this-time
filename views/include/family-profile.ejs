@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= profile.name %> - Profil <%= profile.label %></title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/family-profile.css">
+</head>
+<body>
+    <%- include('header', { currentPage: '/keluargaKami' }) %>
+
+    <main class="family-profile-page">
+        <div class="container family-profile">
+            <section class="family-profile-overview" aria-labelledby="family-profile-name">
+                <div class="family-profile-identity">
+                    <img class="family-profile-avatar" src="<%= profile.photo %>" alt="" width="128" height="128">
+                    <div>
+                        <h1 id="family-profile-name"><%= profile.name %></h1>
+                        <p><%= profile.subtitle %></p>
+                    </div>
+                </div>
+                <% if (profile.summary.length) { %>
+                    <%- include('family-profile-fields', { entries: profile.summary }) %>
+                <% } %>
+            </section>
+
+            <div class="family-profile-details">
+                <% for (const [index, section] of profile.sections.entries()) { %>
+                    <% if (index) { %>
+                        <img class="family-profile-divider" src="/Resources/panti/<%= index === 1 ? 'profile-personal-divider.svg' : 'profile-history-divider.svg' %>" alt="">
+                    <% } %>
+                    <section class="family-profile-section" aria-labelledby="family-profile-section-<%= index %>">
+                        <div class="family-profile-section-heading">
+                            <h2 id="family-profile-section-<%= index %>"><%= section.title %></h2>
+                            <% if (index === 0 && profile.editLink) { %>
+                                <a class="family-profile-edit" href="<%= profile.editLink %>">
+                                    <img src="/Resources/panti/profile-edit.svg" alt="">
+                                    Edit
+                                </a>
+                            <% } %>
+                        </div>
+                        <% if (section.fields?.length) { %>
+                            <%- include('family-profile-fields', { entries: section.fields }) %>
+                        <% } %>
+                        <% if (section.items?.length) { %>
+                            <ul class="family-profile-history">
+                                <% for (const item of section.items) { %><li><%= item %></li><% } %>
+                            </ul>
+                        <% } %>
+                    </section>
+                <% } %>
+            </div>
+
+            <a class="family-profile-back" href="/keluargaKami#<%= profile.anchor %>">Kembali ke Keluarga Kami</a>
+        </div>
+    </main>
+
+    <%- include('footer') %>
+    <script src="/script.js"></script>
+</body>
+</html>

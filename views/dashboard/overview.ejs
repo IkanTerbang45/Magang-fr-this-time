@@ -24,19 +24,11 @@
                     <span class="sidebar-icon">📊</span>
                     <span>Overview</span>
                 </a>
-            <a href="/dashboard/tambah-berita" class="sidebar-item" onclick="showSection('tambahberita', event)">
-                  Tambah Berita
+            <a href="/dashboard/tambah-berita" class="sidebar-item">
+                  Tambah Kabar
             </a>
-            <a href="/dashboard/tambah-data" class="sidebar-item" onclick="showSection('manageberita', event)">
-                  Tambah Data Anak Asuh/Pengurus
-            </a>
-            <a href="/dashboard/data-donasi" class="sidebar-item" onclick="showSection('manageberita', event)">
-                  Tambah Data Donasi
-            </a>
+            <a href="/dashboard/data-keluarga" class="sidebar-item">Data Anak Asuh / Pengasuh / Guru</a>
 
-            <a href="/dashboard/list-donasi" class="sidebar-item" onclick="showSection('manageberita', event)">
-                  List Data Donasi
-            </a>
             </nav>
         </aside>
 
@@ -63,13 +55,6 @@
                         <div class="stat-info">
                             <h3>Total User</h3>
                             <p class="stat-number"><%= userCount %></p>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background: #FF9800;">💰</div>
-                        <div class="stat-info">
-                            <h3>Total Donasi</h3>
-                            <p class="stat-number"><%= donationCount %></p>
                         </div>
                     </div>
                     <div class="stat-card">

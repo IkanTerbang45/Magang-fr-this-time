@@ -1,80 +1,157 @@
-<!DOCTYPE html>
+    <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tentang Kami - Yayasan Kasih Sayang</title>
+    <title>Tentang Kami - LKSA Panti Asuhan Muhammadiyah KH Achmad Dahlan</title>
     <link rel="stylesheet" href="/base.css">
     <link rel="stylesheet" href="/about.css">
 </head>
 <body>
-    <!-- Header -->
-    <%- include('include/header') %>
+    <%- include('include/header', { currentPage: '/about' }) %>
 
-    <!-- Hero (About) -->
-    <section class="about-hero">
-        <div class="container">
-            <div class="about-hero-header">
-                <div class="header-line"></div>
-                <span class="header-label">KENALI KAMI</span>
-            </div>
-            <div class="about-hero-grid">
-                <h1 class="about-hero-title">Kami adalah yayasan nirlaba yang peduli</h1>
-                <div class="about-hero-aside">
-                    <p>Yayasan Kasih Sayang berkomitmen untuk memberikan perhatian dan kasih sayang kepada mereka yang membutuhkan.</p>
-                    <p>Dengan dedikasi dan kerja keras, kami berusaha menciptakan perubahan positif dalam kehidupan anak-anak berkebutuhan khusus dan keluarga mereka di seluruh Indonesia.</p>
+    <main class="about-page">
+        <section class="about-hero" aria-labelledby="about-title">
+            <div class="container">
+                <p class="about-section-label">
+                    <img src="/Resources/panti/about-intro-line.svg" alt="">
+                    Kenali Kami
+                </p>
+                <div class="about-hero-grid">
+                    <h1 id="about-title">Kami Adalah Organisasi Nonpemerintah</h1>
+                    <div class="about-hero-aside">
+                        <p><strong>LKSA Panti Asuhan Muhammadiyah KH Achmad Dahlan mendampingi anak-anak yang membutuhkan pengasuhan.</strong></p>
+                        <p>Kami berupaya memenuhi kebutuhan sehari-hari anak asuh serta mendukung pendidikan dan perkembangan mereka dalam lingkungan yang penuh kasih sayang.</p>
+                    </div>
                 </div>
-            </div>
-            <div class="about-video">
-                <div class="video-frame">
-                    <!-- Gambar thumbnail video -->
-                    <img src="/images/about-video-thumbnail.jpg" alt="Video tentang kegiatan Yayasan Kasih Sayang" class="video-thumbnail">
-                    <button class="video-play">
-                        <span>▶</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Mission & Vision Section -->
-    <section class="mv-section">
-        <div class="container">
-            <div class="mv-content">
-                <!-- MISI CARD -->
-                <div class="mv-card mv-card-with-bg">
-                    <!-- Background image inside the card -->
-                    <div class="mv-card-bg">
-                        <img src="/images/mission-bg.jpg" alt="Background Misi Kami">
-                    </div>
-                    <!-- Content overlay -->
-                    <div class="mv-card-content">
-                        <h4 class="mv-label">MISI KAMI</h4>
-                        <h2 class="mv-title">Memberikan perawatan inklusif untuk anak-anak berkebutuhan khusus</h2>
-                        <p class="mv-text">Kami berkomitmen untuk menyediakan lingkungan yang mendukung dan layanan yang komprehensif bagi anak-anak berkebutuhan khusus, membantu mereka mencapai potensi maksimal mereka dalam suasana penuh kasih sayang.</p>
-                    </div>
-                </div>
-                
-                <!-- VISI CARD -->
-                <div class="mv-card mv-card-with-bg">
-                    <!-- Background image inside the card -->
-                    <div class="mv-card-bg">
-                        <img src="/images/vision-bg.jpg" alt="Background Visi Kami">
-                    </div>
-                    <!-- Content overlay -->
-                    <div class="mv-card-content">
-                        <h4 class="mv-label">VISI KAMI</h4>
-                        <h2 class="mv-title">Menyediakan perawatan inklusif untuk anak-anak di seluruh Indonesia</h2>
-                        <p class="mv-text">Kami bercita-cita untuk memperluas jangkauan pelayanan kami, membangun masyarakat yang lebih inklusif di mana setiap anak, tanpa terkecuali, mendapatkan kesempatan yang sama untuk berkembang dan bahagia.</p>
-                    </div>
-                </div>
+                <a class="about-video" href="/kabar#media" aria-label="Lihat video kegiatan panti di halaman Kabar">
+                    <img class="about-video-poster" src="/Resources/panti/about-video.png" alt="">
+                    <img class="about-video-play" src="/Resources/panti/about-play.svg" alt="">
+                </a>
+            </div>
+        </section>
+
+        <div class="about-purpose">
+            <div class="container about-purpose-grid">
+                <section aria-labelledby="about-mission">
+                    <p class="about-section-label">Misi Kami</p>
+                    <h2 id="about-mission">Memberikan pengasuhan inklusif bagi anak berkebutuhan khusus</h2>
+                    <p>Kami berkomitmen menyediakan lingkungan yang mendukung dan layanan yang membantu anak-anak mencapai potensi mereka dalam suasana penuh kasih sayang.</p>
+                </section>
+                <section aria-labelledby="about-vision">
+                    <p class="about-section-label">Visi Kami</p>
+                    <h2 id="about-vision">Memperluas akses pengasuhan inklusif bagi anak-anak</h2>
+                    <p>Kami ingin memperluas jangkauan pelayanan dan membangun masyarakat yang memberi setiap anak kesempatan yang sama untuk berkembang.</p>
+                </section>
             </div>
         </div>
-    </section>
 
-    <!-- Footer -->
-    <%- include('include/footer') %>
+        <section class="container about-impact" aria-labelledby="about-impact-title">
+            <div class="about-impact-panel">
+                <div class="about-impact-copy">
+                    <h2 id="about-impact-title">Perjalanan Kami</h2>
+                    <p>Kenali anak-anak dan pengasuh yang menjadi bagian dari perjalanan panti kami.</p>
+                    <dl class="about-impact-stats">
+                        <div>
+                            <dt>Anak Asuh Terdaftar</dt>
+                            <dd><%= impact.children.toLocaleString('id-ID') %></dd>
+                        </div>
+                        <div>
+                            <dt>Anak Asuh Tamat Sekolah</dt>
+                            <dd><%= impact.graduates.toLocaleString('id-ID') %></dd>
+                        </div>
+                        <div>
+                            <dt>Pengasuh Terdaftar</dt>
+                            <dd><%= impact.caretakers.toLocaleString('id-ID') %></dd>
+                        </div>
+                    </dl>
+                </div>
+                <img class="about-impact-photo" src="/Resources/panti/about-impact.png" alt="" loading="lazy">
+            </div>
+        </section>
 
+        <section class="container about-team" aria-labelledby="about-team-title">
+            <h2 id="about-team-title">Tim Kami</h2>
+            <p>Kenali para pengasuh yang mendampingi anak-anak kami sehari-hari.</p>
+
+            <% if (caretakers.length) { %>
+                <ul class="about-team-grid">
+                    <% for (const caretaker of caretakers) { %>
+                        <li>
+                            <a class="about-team-profile" href="/single-pengasuh/<%= caretaker.ID %>">
+                                <% if (caretaker.hasPhoto) { %>
+                                    <img class="about-team-photo" src="/photo/pengasuh/<%= caretaker.ID %>" alt="" loading="lazy">
+                                <% } else { %>
+                                    <span class="about-team-photo about-team-initial" aria-hidden="true"><%= String(caretaker.Name).trim().charAt(0).toUpperCase() %></span>
+                                <% } %>
+                                <strong><%= caretaker.Name %></strong>
+                                <% if (caretaker.Position) { %>
+                                    <span><%= caretaker.Position %></span>
+                                <% } %>
+                            </a>
+                        </li>
+                    <% } %>
+                </ul>
+            <% } %>
+            <a class="about-team-link" href="/keluargaKami#tim-pengurus">Lihat Tim Pengurus</a>
+        </section>
+
+        <section class="container about-support" aria-labelledby="about-support-title">
+            <div class="about-support-banner">
+                <h2 id="about-support-title">Punya Pertanyaan Tentang Kegiatan Kami?</h2>
+                <div class="about-support-actions">
+                    <a class="btn about-button about-button-primary" href="/contact-us">Hubungi Kami</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="container about-programs" aria-labelledby="about-programs-title">
+            <p class="about-section-label">
+                <img src="/Resources/panti/about-programs-line.svg" alt="">
+                Program Kami
+            </p>
+            <h2 id="about-programs-title">Kami Membuat Tempat di Mana Anak Asuh Dapat Berkembang dengan Pesat</h2>
+
+            <% const programs = [
+                {
+                    image: 'kajian',
+                    title: 'Kajian Harian',
+                    summary: 'Kegiatan belajar agama dalam keseharian anak asuh.',
+                    details: 'Kajian memberi ruang bagi anak asuh untuk bertanya, berdiskusi, dan mengenal nilai-nilai yang dapat diterapkan dalam kehidupan sehari-hari.'
+                },
+                {
+                    image: 'beladiri',
+                    title: 'Latihan Bela Diri',
+                    summary: 'Latihan untuk melatih kedisiplinan dan kepercayaan diri.',
+                    details: 'Anak asuh dapat berlatih gerak dasar sambil belajar menghormati teman berlatih dan mengikuti aturan dengan tertib.'
+                },
+                {
+                    image: 'olahraga',
+                    title: 'Aktivitas Olahraga dan Atletik',
+                    summary: 'Kegiatan fisik yang mendorong kebugaran dan kerja sama.',
+                    details: 'Olahraga memberi anak asuh kesempatan untuk aktif bergerak, berlatih sportivitas, dan membangun kebiasaan sehat bersama teman-teman.'
+                }
+            ]; %>
+            <div class="about-programs-grid">
+                <% for (const program of programs) { %>
+                    <article class="feature-card about-program">
+                        <img class="about-program-photo" src="/Resources/panti/about-<%= program.image %>.png" alt="" loading="lazy">
+                        <div class="feature-card-content">
+                            <h3><%= program.title %></h3>
+                            <p><%= program.summary %></p>
+                            <details>
+                                <summary class="btn site-pill" aria-label="Selengkapnya tentang <%= program.title %>">Selengkapnya</summary>
+                                <p><%= program.details %></p>
+                            </details>
+                        </div>
+                    </article>
+                <% } %>
+            </div>
+        </section>
+    </main>
+
+    <%- include('include/footer', { newsletterStatus }) %>
     <script src="/script.js"></script>
 </body>
 </html>

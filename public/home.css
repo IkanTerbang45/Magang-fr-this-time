@@ -1,391 +1,248 @@
-.section-header {
+.homepage {
+    background: #f4f4f9;
+    color: #0b0706;
+    font-family: 'LTInternet-Regular', sans-serif;
+}
+
+.homepage > .container,
+.home-hero-content {
+    max-width: 1160px;
+}
+
+.home-hero {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 800px;
+    background: #28201a;
+    color: #fff;
+}
+
+.home-hero-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.home-hero-content {
+    position: relative;
+    width: 100%;
+}
+
+.home-hero h1 {
+    font: 600 var(--page-title-size)/1.05 'ElMessiri-SemiBold', sans-serif;
+    margin-bottom: 2rem;
+    text-shadow: 0 2px 4px rgb(0 0 0 / 60%);
+}
+
+.home-hero h1 span {
+    color: #ff8229;
+}
+
+.home-hero .site-pill {
+    font-size: 1.1rem;
+    padding: 15px 40px;
+}
+
+.home-section-label {
     display: flex;
     align-items: center;
     gap: 1.5rem;
     margin-bottom: 1.25rem;
-}
-.section-header .section-line {
-    width: 60px;
-    height: 4px;
-    background: #FA710E;
-}
-
-.section-header .section-label {
-    font-family: 'LTInternet-Bold';
-    font-size: 16px;
+    font: 700 var(--page-label-size)/1.3 'LTInternet-Bold', sans-serif;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--text-dark);
-    font-weight: 600;
 }
 
-
-/* ============================================
-   HERO SECTION dengan Background Gambar
-   ============================================ */
-.hero {
-    position: relative;
-    height: 800px;  
-    overflow: hidden;   
-}   
-
-.hero-bg {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
+.home-section-label img {
+    display: block;
+    width: 60px;
+    height: auto;
 }
 
-.hero-bg img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+.home-about {
+    padding-block: 80px;
 }
 
-.hero-overlay {
-    position: relative;
-    z-index: 2;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.5); /* Overlay gelap untuk kontras teks */
-}
-
-.hero-content {
-    max-width: 800px;
-    color: white;
-    text-align: center;
-}
-
-.hero-logo-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-}
-
-.hero-logo {
-    width: 140px;
-    height: 140px;
-    object-fit: contain;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
-}
-
-.hero-organization-name {
-    font-family: 'ElMessiri-SemiBold';
-    font-size: 2.2rem;
-    font-weight: 700;
-    color: white;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-    margin: 0;
-}
-
-.hero-tagline {
-    font-family: 'LTInternet-Regular';
-    font-size: 1.1rem;
-    color: white;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-    margin: 0;
-}
-
-.hero-title {
-    font-family: 'ElMessiri-SemiBold';
-    font-size: 3rem;
-    font-weight: 80 0;
-    line-height: 1.2;
-    margin-bottom: 2rem;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-.hero-title-emphasis {
-    color: #ff6600;
-}
-
-.btn-primary {
-    background: linear-gradient(135deg, #F73E03 0%, #FA710E 52%, #F89117 94%);
-    color: white;
-    border: none;
-    padding: 15px 40px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    border-radius: 90px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-family: 'LTInternet-Bold';
-}
-
-.btn-primary:hover {
-    background-color: #e55a00;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-}
-
-/* ============================================
-   ABOUT SECTION
-   ============================================ */
-.about-section {
-    padding: 80px 0;
-    background-color: white;
-}
-
-.about-grid, .about-grid-reverse {
+.home-about-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 60px;
     align-items: center;
-    margin-bottom: 80px;    
 }
 
-.about-grid-reverse {
-    direction: rtl;
+.home-about-row + .home-about-row {
+    margin-top: 60px;
 }
 
-.about-grid > * {
-    direction: ltr;
-}
-
-.about-text h2, .about-text h3 {
-    color: #000000;
-    margin-bottom: 20px;
-    font-size: 2.2rem;
-}
-
-
-.about-text p {
-    font-family: 'LTInternet-Regular';
-    line-height: 28px;
-    letter-spacing: -0.4px;
-    margin-bottom: 15px;
-    font-size: 20px;
-    color: #000000;
-    text-transform: capitalize;
-}
-
-.about-text p::first-letter {
-    font-size: 3rem;
-    font-weight: bold;
-    color: #ff6600;
-}
-
-.about-image img, .about-image-large img {
-    width: 100%;
-    height: 100%;
-
-
-}
-
-.btn-about {
-    background: linear-gradient(135deg, #F73E03 0%, #FA710E 52%, #F89117 94%);
-    color: white;
-    border: none;
-    padding: 15px 40px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    border-radius: 90px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-family: 'LTInternet-Bold';
-}
-
-.btn-about:hover {
-    background-color: #e55a00;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-}
-
-
-/* ============================================
-   STATISTICS SECTION
-   ============================================ */
-.stats-section {
-    padding: -20px 0;
-    background: white;
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 40px;
-    text-align: center;
-    align-items: center;
-    max-width: 980px;
-    margin: 0 auto;
-}
-
-.stat-card {
-    padding: 0;
-    background: transparent;
-    border-radius: 12px;
-}
-.stat-icon {
-    width: 128px;
-    height: 128px;
-    border-radius: 50%;
-    background-color: #ff6600; /* circle background */
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 60%; /* adjust icon scale inside the circle; change to 'contain' if you prefer */
-    margin: 0 auto 18px auto;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-    display: block;
-}
-
-.stat-number {
-    font-size: 64px;
-    font-weight: 700;
-    color: #000000;
-    margin: 32px 0 -10px 0;
-    font-family: 'ElMessiri-Semibold';
-    letter-spacing: -0.3px;
-}
-
-.stat-label {
-    font-family: 'LTInternet-Regular';
-    font-size: 24px;
-    color: #000000;
-    font-weight: normal;
-    line-height: 22px;
-}
-
-/* ============================================
-   CTA SECTION
-   ============================================ */
-.cta-section {
-    padding: 80px 0;
-    background-color: white;
-}
-
-.cta-title {
-    text-align: center;
-    font-size: 2.2rem;
-    color: #1d3557;
-    margin-bottom: 50px;
-    font-weight: 700;
-}
-
-/* CTA grid cards */
-.cta-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 36px;
-    align-items: stretch;
-}
-
-.cta-card {
-    position: relative;
-    height: 420px;
-    border-radius: 18px;
-    overflow: hidden;
-    background-size: cover;
-    background-position: center;
-    box-shadow: 0 18px 40px rgba(23, 33, 64, 0.08);
+.home-about-copy {
     display: flex;
-    align-items: flex-end;
-}
-
-.cta-card-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(0,0,0,0.26) 10%, rgba(0,0,0,0.55) 70%);
-    transition: background 0.25s ease;
-    transition: size 0.25s ease;
-}
-
-.cta-card-content {
-    position: relative;
-    z-index: 2;
-    color: #ffffff;
-    padding: 32px 28px;
-    max-width: 68%;
-}
-
-.cta-card-title {
-    font-family: 'ElMessiri-SemiBold';
-    font-size: 1.4rem;
-    margin: 0 0 8px 0;
-}
-
-.cta-card-desc {
-    font-family: 'LTInternet-Regular';
-    font-size: 0.95rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    font-size: var(--page-copy-size);
     line-height: 1.4;
-    margin: 0 0 16px 0;
-    opacity: 0.95;
 }
 
-.btn-small {
-    display: inline-block;
-    background: white;
-    color: #222;
-    padding: 8px 14px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    font-family: 'LTInternet-Bold';
-    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+.home-about-row:first-child .home-about-copy {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    align-self: stretch;
 }
 
-.cta-card:hover .cta-card-overlay {
-    background: linear-gradient(180deg, rgba(0,0,0,0.18) 10%, rgba(0,0,0,0.5) 70%);
-    size: 1.1em;
+.home-about-row:first-child .home-section-label {
+    margin-bottom: 0;
 }
 
-/* ============================================
-   RESPONSIVE DESIGN
-   ============================================ */
+.home-about-intro {
+    align-self: center;
+}
+
+.home-about-intro::first-letter {
+    color: #d64208;
+    font-size: 3rem;
+    line-height: 1;
+}
+
+.home-about-row-reverse .home-about-copy {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.home-about-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 723 / 556;
+    border-radius: clamp(22px, 3.4vw, 50px);
+    object-fit: cover;
+}
+
+.home-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    max-width: 980px;
+    margin: 56px auto 0;
+    list-style: none;
+    text-align: center;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.home-stats-grid img {
+    display: block;
+    width: 128px;
+    height: auto;
+    margin: 0 auto 26px;
+}
+
+.home-stats-grid strong {
+    display: block;
+    margin-bottom: 6px;
+    font: 600 var(--page-stat-size)/1 'ElMessiri-SemiBold', sans-serif;
+}
+
+.home-family {
+    padding-block: 100px 80px;
+}
+
+.home-family-title {
+    max-width: 610px;
+    margin: 0 0 42px 84px;
+    font: 700 var(--page-heading-size)/1.2 'LTInternet-Bold', sans-serif;
+}
+
+.home-family-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px;
+    margin-left: 28px;
+}
+
+.home-family-card {
+    min-height: 420px;
+    padding: 32px 44px;
+}
+
+.home-family-team {
+    background-image: var(--feature-shade), url('/Resources/panti/team.png');
+    background-position: center, 72% top;
+    background-size: cover, max(244%, 840px) auto;
+}
+
+.home-family-children {
+    background-image: var(--feature-shade), url('/Resources/panti/children.png');
+    background-position: center, 38% 64%;
+    background-size: cover, max(238%, 840px) auto;
+}
+
 @media (max-width: 992px) {
-    .hero-title {
-        font-size: 2.5rem;
+    .home-about-row {
+        gap: 32px;
     }
-    
-    .about-grid, .about-grid-reverse {
-        grid-template-columns: 1fr;
-        gap: 40px;
+
+    .home-family-grid {
+        margin-left: 0;
     }
-    
-    .about-grid-reverse {
-        direction: ltr;
+
+    .home-family-card {
+        padding-inline: 28px;
     }
 }
 
 @media (max-width: 768px) {
-    .hero {
-        height: 500px;
+    .home-hero {
+        min-height: 500px;
     }
-    
-    .hero-title {
-        font-size: 2rem;
+
+    .home-about,
+    .home-family {
+        padding-block: 56px;
     }
-    
-    .stats-grid {
+
+    .home-about-row,
+    .home-family-grid {
         grid-template-columns: 1fr;
+    }
+
+    .home-about-row-reverse .home-about-copy {
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .home-stats-grid {
         gap: 20px;
+        font-size: 1.1rem;
     }
-    
-    .cta-images {
-        grid-template-columns: 1fr;
+
+    .home-stats-grid img {
+        max-width: 100%;
+        width: 104px;
     }
-    
-    .about-image img, .about-image-large img {
-        height: 300px;
+
+    .home-family-title {
+        margin-left: 0;
     }
 }
 
 @media (max-width: 576px) {
-    .hero {
-        height: 400px;
+    .home-hero {
+        min-height: 400px;
     }
-    
-    .hero-title {
-        font-size: 1.7rem;
-    }
-    
-    .btn-primary {
+
+    .home-hero .site-pill {
         padding: 12px 30px;
         font-size: 1rem;
     }
+
+    .home-stats-grid {
+        gap: 12px;
+    }
+
+    .home-stats-grid img {
+        width: 76px;
+    }
+
 }

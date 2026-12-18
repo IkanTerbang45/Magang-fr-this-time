@@ -169,9 +169,68 @@ body {
     margin-top: 16px;
 }
 
+.family-document-warning {
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border: 2px solid #b32b24;
+    border-radius: 8px;
+    background: #fce6e5;
+    color: #831c19;
+}
+
+.family-document-warning p {
+    margin-top: 6px;
+}
+
+.family-document-list {
+    display: grid;
+    gap: 12px;
+    margin-block: 16px;
+}
+
+.family-document-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding: 14px;
+    border: 1px solid #ded9d5;
+    border-radius: 8px;
+}
+
+.family-document-button {
+    justify-self: start;
+    color: #831c19;
+    text-decoration: underline;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    font: inherit;
+}
+
+.family-existing-documents {
+    list-style: none;
+    margin-block: 16px;
+}
+
+.family-existing-documents li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block: 8px;
+    border-bottom: 1px solid #ded9d5;
+    overflow-wrap: anywhere;
+}
+
+[data-add-document]:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
 @media (max-width: 600px) {
     .family-fields,
-    .family-choice-grid {
+    .family-choice-grid,
+    .family-document-row {
         grid-template-columns: 1fr;
     }
 

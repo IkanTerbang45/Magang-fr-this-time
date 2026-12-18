@@ -18,9 +18,9 @@
             </div>
         <% } %>
 
-        <% for (const section of sections) { %>
+        <% for (const [index, section] of sections.entries()) { %>
             <section class="container keluarga-section" id="<%= section.anchor %>" aria-labelledby="<%= section.anchor %>-title">
-                <% if (section.category === 'pengasuh') { %>
+                <% if (index === 0) { %>
                     <h1 class="keluarga-title" id="<%= section.anchor %>-title"><%= section.title %></h1>
                 <% } else { %>
                     <h2 class="keluarga-title" id="<%= section.anchor %>-title"><%= section.title %></h2>

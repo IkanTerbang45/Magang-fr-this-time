@@ -888,16 +888,21 @@ function sanitizePostContent(html) {
 // ADMIN DASHBOARD FAMILY ROUTES
 // ============================================
 
-const uploadFamilyPhoto = multer({
+const uploadFamilyPhotos = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, fields: 130 }
-}).single('photo')
+  limits: { fileSize: 5 * 1024 * 1024, fields: 150, files: familyRecords.maxNewDocuments + 1 }
+}).fields([
+  { name: 'photo', maxCount: 1 },
+  ...Array.from({ length: familyRecords.maxNewDocuments }, (_, index) => ({ name: `documentImage${index}`, maxCount: 1 }))
+])
 
-function familyForm(res, { category, type, record = null, values, errors = [] }) {
+function familyForm(res, { category, type, record = null, values, errors = [], descriptions = [] }) {
   const [firstYear, lastYear] = familyRecords.yearLimits()
   return res.set('Cache-Control', 'no-store').status(errors.length ? 422 : 200).render('dashboard/tambah-data', {
     category, type, record, values: values ?? familyRecords.formValues(type, record), errors,
-    recordTypes: familyRecords.recordTypes, firstYear, lastYear, managementTerm: familyRecords.managementTerm
+    recordTypes: familyRecords.recordTypes, firstYear, lastYear, managementTerm: familyRecords.managementTerm,
+    documents: record ? familyRecords.listDocuments(db, type, record.ID) : [],
+    descriptions, maxNewDocuments: familyRecords.maxNewDocuments
   })
 }
 
@@ -906,7 +911,7 @@ app.get('/dashboard/data-keluarga', isAdmin, (req, res) => {
   const type = familyRecords.getRecordType(category)
   if (!type) return res.sendStatus(404)
   const records = type.staffRole
-    ? db.prepare(`SELECT ID, Name FROM ${type.table} WHERE StaffRole = ? ORDER BY ID DESC`).all(type.staffRole)
+    ? db.prepare(`SELECT ID, Name FROM ${type.table} WHERE ${familyRecords.staffFilter(category)} ORDER BY ID DESC`).all()
     : db.prepare(`SELECT ID, Name FROM ${type.table} ORDER BY ID DESC`).all()
   res.set('Cache-Control', 'no-store').render('dashboard/data-keluarga', {
     category, records, recordTypes: familyRecords.recordTypes, saved: req.query.tersimpan === '1'
@@ -926,7 +931,8 @@ function findFamilyRecord(req, res, next) {
   if (!type || !/^[1-9]\d*$/.test(req.params.id)) return res.sendStatus(404)
   const record = db.prepare(`SELECT * FROM ${type.table} WHERE ID = ?`).get(req.params.id)
   if (!record) return res.sendStatus(404)
-  res.locals.familyRecord = { category, type, record }
+  const actualCategory = type.staffRole ? familyRecords.staffCategory(record.StaffRole) : category
+  res.locals.familyRecord = { category: actualCategory, type: familyRecords.getRecordType(actualCategory), record }
   next()
 }
 
@@ -935,7 +941,7 @@ app.get('/dashboard/data-keluarga/:category/:id/edit', isAdmin, findFamilyRecord
 })
 
 function saveFamilyForm(req, res, next) {
-  uploadFamilyPhoto(req, res, uploadError => {
+  uploadFamilyPhotos(req, res, uploadError => {
     const category = res.locals.familyRecord?.category ?? req.query.kategori ?? 'anak'
     const type = familyRecords.getRecordType(category)
     if (!type) return res.sendStatus(404)
@@ -944,18 +950,24 @@ function saveFamilyForm(req, res, next) {
     const { values, errors } = familyRecords.parseRecord(type, req.body)
     if (uploadError) {
       if (!(uploadError instanceof multer.MulterError)) return next(uploadError)
-      errors.push(uploadError.code === 'LIMIT_FILE_SIZE' ? 'Ukuran foto maksimal 5 MB.' : 'Unggahan foto atau jumlah isian tidak valid.')
+      errors.push(uploadError.code === 'LIMIT_FILE_SIZE' ? 'Ukuran setiap gambar maksimal 5 MB.' : 'Unggahan gambar atau jumlah isian tidak valid.')
     }
-    const photo = req.file?.buffer
+    const photo = req.files?.photo?.[0]?.buffer
     if (photo && !familyRecords.imageType(photo)) errors.push('Foto harus berupa JPEG, PNG, atau WebP.')
-    if (errors.length) return familyForm(res, { category, type, record, values, errors })
+    const { documents, descriptions, errors: documentErrors } = familyRecords.parseDocuments(req.body, req.files)
+    errors.push(...documentErrors)
+    if (errors.length) return familyForm(res, { category, type, record, values, errors, descriptions })
 
     try {
-      const result = familyRecords.saveRecord(db, type, values, { id: record?.ID, photo, username: req.user.username })
+      const removals = record ? [req.body?.removeDocuments].flat().filter(id => typeof id === 'string' && /^[1-9]\d*$/.test(id)) : []
+      const result = db.transaction(() => {
+        const saved = familyRecords.saveRecord(db, type, values, { id: record?.ID, photo, username: req.user.username })
+        if (saved.changes) familyRecords.saveDocuments(db, type, record?.ID ?? saved.lastInsertRowid, documents, removals)
+        return saved
+      })()
       if (!result.changes) return res.sendStatus(404)
       addAdminLog(req.user.username, 'Keluarga', record ? 'Edit' : 'Tambah')
-      const staffCategory = { pengelola: 'pengasuh', guru: 'guru' }[values.StaffRole]
-      const savedCategory = type.staffRole ? (staffCategory ?? category) : category
+      const savedCategory = type.staffRole ? familyRecords.staffCategory(values.StaffRole) : category
       return res.redirect(303, `/dashboard/data-keluarga?kategori=${savedCategory}&tersimpan=1`)
     } catch (error) {
       next(error)
@@ -965,6 +977,17 @@ function saveFamilyForm(req, res, next) {
 
 app.post('/dashboard/tambah-data', isAdmin, saveFamilyForm)
 app.post('/dashboard/data-keluarga/:category/:id/edit', isAdmin, findFamilyRecord, saveFamilyForm)
+
+app.get('/dashboard/family-documents/:id', (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store')
+  if (String(req.user?.isadmin || '').toUpperCase() !== 'YES') return res.sendStatus(403)
+  next()
+}, (req, res) => {
+  if (!/^[1-9]\d*$/.test(req.params.id)) return res.sendStatus(404)
+  const document = familyRecords.getDocument(db, req.params.id)
+  if (!document) return res.sendStatus(404)
+  res.set('X-Content-Type-Options', 'nosniff').type(document.MimeType).send(document.Image)
+})
 
 // ============================================
 // ADMIN INLINE IMAGE UPLOAD ROUTE

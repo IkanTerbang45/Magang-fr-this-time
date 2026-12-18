@@ -37,6 +37,13 @@
         <% } %>
 
         <form action="<%= action %>" method="post" enctype="multipart/form-data" class="family-form">
+            <fieldset class="family-group">
+                <legend>Foto Profil</legend>
+                <label for="photo"><%= record && record.PHOTO ? 'Ganti foto profil' : 'Unggah foto profil' %></label>
+                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="family-photo-help">
+                <p id="family-photo-help">JPEG, PNG, atau WebP, maksimal 5 MB. Foto profil dapat muncul di halaman publik.</p>
+            </fieldset>
+
             <% for (const [groupLabel, fields] of type.groups) { %>
                 <fieldset class="family-group">
                     <legend><%= groupLabel %></legend>
@@ -47,13 +54,6 @@
                     </div>
                 </fieldset>
             <% } %>
-
-            <fieldset class="family-group">
-                <legend>Foto Profil</legend>
-                <label for="photo"><%= record && record.PHOTO ? 'Ganti foto profil' : 'Unggah foto profil' %></label>
-                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="family-photo-help">
-                <p id="family-photo-help">JPEG, PNG, atau WebP, maksimal 5 MB. Foto profil dapat muncul di halaman publik.</p>
-            </fieldset>
 
             <% if (category === 'anak' && record) { %>
                 <fieldset class="family-group">
@@ -66,6 +66,47 @@
                     </dl>
                 </fieldset>
             <% } %>
+
+            <fieldset class="family-group">
+                <legend>Dokumen Tambahan (Opsional)</legend>
+                <div class="family-document-warning" id="family-document-warning">
+                    <strong>PERINGATAN: Dilarang mengunggah dokumen identitas atau dokumen pemerintah yang bersifat sensitif!</strong>
+                    <p>Jangan unggah KTP, KIA, KK, akta kelahiran, atau dokumen yang memuat NIK. Dokumen tersebut akan disimpan melalui aplikasi eksternal yang terpisah.</p>
+                </div>
+                <p>Dokumen hanya dapat dilihat oleh admin pada profil. JPEG, PNG, atau WebP, maksimal 5 MB per gambar. Maksimal <%= maxNewDocuments %> gambar baru setiap penyimpanan.</p>
+
+                <% if (documents.length) { %>
+                    <ul class="family-existing-documents">
+                        <% for (const document of documents) { %>
+                            <li>
+                                <span><%= document.Description %></span>
+                                <label><input type="checkbox" name="removeDocuments" value="<%= document.ID %>"> Hapus dokumen</label>
+                            </li>
+                        <% } %>
+                    </ul>
+                <% } %>
+
+                <div class="family-document-list">
+                    <% for (let index = 0; index < maxNewDocuments; index++) { %>
+                        <% const visible = index < Math.max(1, descriptions.length); %>
+                        <div class="family-document-row" data-document-row <%= visible ? '' : 'hidden' %>>
+                            <div class="family-field">
+                                <label for="documentImage<%= index %>">Gambar dokumen <%= index + 1 %></label>
+                                <input id="documentImage<%= index %>" name="documentImage<%= index %>" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="family-document-warning" <%= visible ? '' : 'disabled' %>>
+                            </div>
+                            <div class="family-field">
+                                <label for="documentDescription<%= index %>">Deskripsi dokumen <%= index + 1 %></label>
+                                <input id="documentDescription<%= index %>" name="documentDescription<%= index %>" type="text" maxlength="200" value="<%= descriptions[index] || '' %>" <%= visible ? '' : 'disabled' %>>
+                            </div>
+                            <button class="family-document-button" type="button" data-clear-document>Hapus isian</button>
+                        </div>
+                    <% } %>
+                </div>
+                <button class="btn family-secondary" type="button" data-add-document>+ Tambah Dokumen</button>
+                <% if (errors.length && descriptions.length) { %>
+                    <p>Jika sebelumnya memilih gambar, pilih kembali gambar tersebut sebelum menyimpan.</p>
+                <% } %>
+            </fieldset>
 
             <div class="family-actions">
                 <button class="btn site-pill" type="submit">Simpan Data</button>

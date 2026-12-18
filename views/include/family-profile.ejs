@@ -50,6 +50,27 @@
                         <% } %>
                     </section>
                 <% } %>
+                <% if (profile.documents) { %>
+                    <section class="family-profile-section" aria-labelledby="family-documents-title">
+                        <div class="family-profile-section-heading">
+                            <h2 id="family-documents-title">Dokumen Tambahan</h2>
+                        </div>
+                        <% if (profile.documents.length) { %>
+                            <div class="family-profile-documents">
+                                <% for (const document of profile.documents) { %>
+                                    <figure>
+                                        <a href="/dashboard/family-documents/<%= document.ID %>" target="_blank" rel="noopener">
+                                            <img src="/dashboard/family-documents/<%= document.ID %>" alt="<%= document.Description %>" loading="lazy">
+                                        </a>
+                                        <figcaption><%= document.Description %></figcaption>
+                                    </figure>
+                                <% } %>
+                            </div>
+                        <% } else { %>
+                            <p>Belum ada dokumen tambahan.</p>
+                        <% } %>
+                    </section>
+                <% } %>
             </div>
 
             <a class="family-profile-back" href="/keluargaKami#<%= profile.anchor %>">Kembali ke Keluarga Kami</a>

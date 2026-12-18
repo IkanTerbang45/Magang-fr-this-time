@@ -29,7 +29,7 @@ function updateFamilyFields() {
     fixedTerm.hidden = !activeManager;
     familyForm.querySelector('label[for="Term"], label[for="TermDefault"]').htmlFor = activeManager ? 'TermDefault' : 'Term';
     familyForm.querySelector('label[for="Position"]').textContent =
-        role === 'guru' ? 'Mata Pelajaran' : role === 'pengelola' ? 'Jabatan' : 'Jabatan / Mata Pelajaran';
+        role === 'guru' ? 'Mata Pelajaran' : role ? 'Jabatan' : 'Jabatan / Mata Pelajaran';
 }
 
 if (familyForm) {
@@ -44,4 +44,34 @@ if (familyForm) {
         updateFamilyFields();
     });
     updateFamilyFields();
+
+    const documentRows = Array.from(familyForm.querySelectorAll('[data-document-row]'));
+    const addDocument = familyForm.querySelector('[data-add-document]');
+    if (addDocument) {
+        function updateDocumentButton() {
+            addDocument.disabled = documentRows.every(row => !row.hidden);
+        }
+
+        addDocument.addEventListener('click', () => {
+            const row = documentRows.find(row => row.hidden);
+            if (!row) return;
+            row.hidden = false;
+            for (const input of row.querySelectorAll('input')) input.disabled = false;
+            row.querySelector('input').focus();
+            updateDocumentButton();
+        });
+
+        for (const row of documentRows) {
+            row.querySelector('[data-clear-document]').addEventListener('click', () => {
+                for (const input of row.querySelectorAll('input')) {
+                    input.value = '';
+                    input.disabled = true;
+                }
+                row.hidden = true;
+                updateDocumentButton();
+                addDocument.focus();
+            });
+        }
+        updateDocumentButton();
+    }
 }

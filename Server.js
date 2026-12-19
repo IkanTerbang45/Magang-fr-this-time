@@ -931,9 +931,11 @@ app.get('/dashboard/data-keluarga', isAdmin, (req, res) => {
   const category = req.query.kategori ?? 'anak'
   const type = familyRecords.getRecordType(category)
   if (!type) return res.sendStatus(404)
-  const records = type.staffRole
-    ? db.prepare(`SELECT ID, Name FROM ${type.table} WHERE ${familyRecords.staffFilter(category)} ORDER BY ID DESC`).all()
-    : db.prepare(`SELECT ID, Name FROM ${type.table} ORDER BY ID DESC`).all()
+  const records = db.prepare(`
+    SELECT ID, Name, DisplayOrder${type.staffRole ? ', StaffStatus' : ''}
+    FROM ${type.table} ${type.staffRole ? 'WHERE ' + familyRecords.staffFilter(category) : ''}
+    ORDER BY ${familyRecords.familyDisplayOrder(Boolean(type.staffRole))}
+  `).all()
   res.set('Cache-Control', 'no-store').render('dashboard/data-keluarga', {
     category, records, recordTypes: familyRecords.recordTypes, saved: req.query.tersimpan === '1'
   })

@@ -21,10 +21,17 @@
         <a class="btn site-pill" href="/dashboard/tambah-data?kategori=<%= category %>">Tambah <%= recordTypes[category].label %></a>
 
         <% if (records.length) { %>
+            <p class="family-order-help">Daftar mengikuti urutan Keluarga Kami. Pilih Edit untuk mengatur urutan tampil.</p>
             <ul class="family-records">
                 <% for (const record of records) { %>
                     <li>
-                        <span><%= record.Name %></span>
+                        <span>
+                            <%= record.Name %>
+                            <small class="family-record-order">
+                                <% if (['aktif', 'lalu'].includes(record.StaffStatus)) { %><%= record.StaffStatus === 'aktif' ? 'Aktif' : 'Lalu' %> &middot; <% } %>
+                                Urutan: <%= record.DisplayOrder ?? 'Otomatis' %>
+                            </small>
+                        </span>
                         <a href="/dashboard/data-keluarga/<%= category %>/<%= record.ID %>/edit" aria-label="Edit <%= record.Name %>">Edit</a>
                     </li>
                 <% } %>

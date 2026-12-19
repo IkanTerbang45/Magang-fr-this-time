@@ -38,6 +38,9 @@
                     <option value="<%= key %>" <%= value === key ? 'selected' : '' %>><%= label %></option>
                 <% } %>
             </select>
+        <% } else if (field.type === 'number') { %>
+            <input id="<%= field.key %>" name="<%= field.key %>" type="number" min="1" max="9007199254740991" step="1" value="<%= value ?? '' %>" aria-describedby="<%= field.key %>-help">
+            <p class="family-field-help" id="<%= field.key %>-help"><%= field.help %></p>
         <% } else if (field.type === 'textarea') { %>
             <textarea id="<%= field.key %>" name="<%= field.key %>" rows="3" maxlength="2000"><%= value ?? '' %></textarea>
         <% } else { %>

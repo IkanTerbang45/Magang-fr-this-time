@@ -80,6 +80,23 @@ body {
     font-family: 'LTInternet-Bold', sans-serif;
 }
 
+.family-field-help,
+.family-record-order,
+.family-order-help {
+    color: #66564c;
+    font-size: 0.875rem;
+}
+
+.family-field-help,
+.family-record-order {
+    display: block;
+    margin-top: 6px;
+}
+
+.family-order-help {
+    margin-top: 16px;
+}
+
 .family-options {
     min-width: 0;
     border: 0;

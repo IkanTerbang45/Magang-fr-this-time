@@ -1,6 +1,9 @@
 dist/
 /node_modules
-BackendTgs.db
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
 .env
 /public/uploads
 /.donation-backup/

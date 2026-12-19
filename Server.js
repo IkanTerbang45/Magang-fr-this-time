@@ -1,4 +1,5 @@
 const path = require("node:path")
+const fs = require("node:fs")
 require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true })
 const jwtSecret = process.env.JWTOKENSECRET
 if (!jwtSecret?.trim()) {
@@ -14,7 +15,18 @@ const SanitizeHTML = require("sanitize-html")
 const familyRecords = require("./lib/family-records")
 const { getFamilyDirectory } = require("./lib/family-directory")
 const { getFamilyProfile } = require("./lib/family-profile")
-const db = require("better-sqlite3")(path.join(__dirname, "BackendTgs.db"))
+const volumePath = process.env.RAILWAY_VOLUME_MOUNT_PATH
+const databasePath = path.join(volumePath || __dirname, "BackendTgs.db")
+const uploadsDir = volumePath
+  ? path.join(volumePath, 'uploads', 'posts')
+  : path.join(__dirname, 'public', 'uploads', 'posts')
+
+if (process.env.RAILWAY_DEPLOYMENT_ID && !volumePath) {
+  console.warn('No Railway volume attached. Database and uploaded images may be lost on redeployment.')
+}
+fs.mkdirSync(uploadsDir, { recursive: true })
+const db = require("better-sqlite3")(databasePath)
+console.log('Database path:', databasePath)
 db.pragma("journal_mode = WAL")
 const app = express()
 
@@ -166,6 +178,7 @@ app.set('view cache', process.env.NODE_ENV === 'production')
 // Middleware: Body parsing and static files
 app.use(express.urlencoded({ extended: false }))
 app.use(express.json())
+app.use('/uploads/posts', express.static(uploadsDir))
 app.use(express.static(path.join(__dirname, 'public')))
 
 // Serve assets placed in `Resources/` (kept at repo root) under the same URL path.
@@ -993,22 +1006,12 @@ app.get('/dashboard/family-documents/:id', (req, res, next) => {
 // ADMIN INLINE IMAGE UPLOAD ROUTE
 // ============================================
 
-const fs = require('fs')
-
-/**
- * Ensure uploads directory exists
- */
-const uploadsDir = path.join(__dirname, 'public', 'uploads', 'posts')
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true })
-}
-
 /**
  * Multer storage for inline image uploads
  */
 const inlineStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'public/uploads/posts')
+    cb(null, uploadsDir)
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname)

@@ -68,6 +68,10 @@ body {
     grid-column: 1 / -1;
 }
 
+.family-field {
+    min-width: 0;
+}
+
 .family-field > label,
 .family-group > label,
 .family-options legend {
@@ -92,6 +96,7 @@ body {
     background: #fff;
     color: #21130d;
     font: inherit;
+    max-width: 100%;
 }
 
 .family-form input[readonly] {
@@ -163,6 +168,18 @@ body {
     border-bottom: 1px solid #ded9d5;
     background: #fff;
     overflow-wrap: anywhere;
+    align-items: center;
+}
+
+.family-records li > span {
+    min-width: 0;
+}
+
+.family-records a {
+    flex: none;
+    padding: 8px 14px;
+    border: 1px solid #a28c7d;
+    border-radius: 8px;
 }
 
 .family-empty {
@@ -228,13 +245,72 @@ body {
 }
 
 @media (max-width: 600px) {
+    .family-admin {
+        padding: 24px 16px 40px;
+    }
+
+    .family-back,
+    .family-tabs a,
+    .family-admin .btn,
+    .family-records a,
+    .family-document-button {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .family-tabs {
+        gap: 8px;
+    }
+
+    .family-tabs a {
+        flex: 1 1 auto;
+        text-align: center;
+    }
+
     .family-fields,
     .family-choice-grid,
     .family-document-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .family-group {
         padding-inline: 16px;
+    }
+
+    .family-group > legend {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .family-form input:not([type="checkbox"]),
+    .family-form select,
+    .family-form textarea {
+        font-size: 1rem;
+        min-height: 44px;
+    }
+
+    .family-choice-grid label,
+    .family-existing-documents label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+    }
+
+    .family-form input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        flex: none;
+    }
+
+    .family-document-row {
+        padding: 10px;
+    }
+
+    .family-actions > * {
+        flex: 1 1 120px;
+        text-align: center;
     }
 }

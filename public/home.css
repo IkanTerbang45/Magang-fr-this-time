@@ -121,7 +121,7 @@
 
 .home-stats-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 40px;
     max-width: 980px;
     margin: 56px auto 0;
@@ -134,8 +134,9 @@
 .home-stats-grid img {
     display: block;
     width: 128px;
-    height: auto;
+    height: 128px;
     margin: 0 auto 26px;
+    object-fit: contain;
 }
 
 .home-stats-grid strong {
@@ -213,6 +214,7 @@
     }
 
     .home-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 20px;
         font-size: 1.1rem;
     }
@@ -220,6 +222,7 @@
     .home-stats-grid img {
         max-width: 100%;
         width: 104px;
+        height: 104px;
     }
 
     .home-family-title {
@@ -243,6 +246,7 @@
 
     .home-stats-grid img {
         width: 76px;
+        height: 76px;
     }
 
 }

@@ -262,7 +262,7 @@ app.get("/", (req, res) => {
 app.get("/homepage", (req, res) => {
   // Get statistics from database
   const totalAnak = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak").get().count
-  const lulusAnak = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak WHERE Grade = 'Lulus'").get().count
+  const lulusAnak = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak WHERE EducationStatus = 'lulus'").get().count
   const staffCounts = db.prepare(`
     SELECT
       SUM(CASE WHEN ${familyRecords.staffFilter('pengasuh')} THEN 1 ELSE 0 END) AS totalPengasuh,
@@ -291,7 +291,7 @@ app.get("/about", (req, res) => {
   const impact = db.prepare(`
     SELECT
       (SELECT COUNT(*) FROM BiodataAnak) AS children,
-      (SELECT COUNT(*) FROM BiodataAnak WHERE Grade = 'Lulus') AS graduates,
+      (SELECT COUNT(*) FROM BiodataAnak WHERE EducationStatus = 'lulus') AS graduates,
       (SELECT COUNT(*) FROM BiodataPengasuh) AS caretakers
   `).get()
 

@@ -130,7 +130,8 @@ const CreateTables = db.transaction(() => {
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             Name TEXT NOT NULL DEFAULT 'Hamba Allah',
             Address TEXT,
-            Amount INTEGER NOT NULL CHECK(typeof(Amount) = 'integer' AND Amount > 0)
+            Amount INTEGER NOT NULL CHECK(typeof(Amount) = 'integer' AND Amount > 0),
+            Types TEXT NOT NULL DEFAULT '[]'
         )
     `).run();
 
@@ -155,6 +156,7 @@ ensureColumn('Posts', 'Thumbnail', 'Thumbnail TEXT')
 ensureColumn('Posts', 'UpdateDate', 'UpdateDate TEXT')
 ensureColumn('Posts', 'Updater', 'Updater STRING')
 ensureColumn('UserInfo', 'UserRole', 'UserRole TEXT')
+ensureColumn('Donations', 'Types', "Types TEXT NOT NULL DEFAULT '[]'")
 familyRecords.addFamilyColumns(db)
 //DB Setup Ends Here
 // Admin logging helper
@@ -654,24 +656,34 @@ app.post("/register", (req, res) => {
 // ============================================
 
 const donationListPath = '/dashboard/data-donasi'
+const donationTypes = [
+  'Donasi Tetap',
+  'Donasi Tidak Tetap',
+  'Bayar di Kantor Panti',
+  'Ambil/Jemput Donasi',
+  'Transfer / QRIS'
+]
 const rupiahFormatter = new Intl.NumberFormat('id-ID')
 const formatDonation = amount => `Rp ${rupiahFormatter.format(amount)}`
 
 app.get('/donasi', (req, res) => {
-  const donations = db.prepare('SELECT * FROM Donations ORDER BY ID DESC LIMIT 10').all()
+  const donations = db.prepare('SELECT ID, Name, Address, Amount FROM Donations ORDER BY ID DESC LIMIT 10').all()
   res.render('donasi', { donations, formatDonation, paymentUrl: process.env.DONATION_PAYMENT_URL?.trim() || '' })
 })
 
 app.get(donationListPath, isAdmin, (req, res) => {
   const donations = db.prepare('SELECT * FROM Donations ORDER BY ID DESC').all()
+    .map(donation => ({ ...donation, Types: JSON.parse(donation.Types) }))
   res.set('Cache-Control', 'no-store').render('dashboard/data-donasi', {
     donations, formatDonation, saved: req.query.tersimpan === '1', deleted: req.query.terhapus === '1'
   })
 })
 
-function donationForm(res, record = null, values = record ?? { Name: 'Hamba Allah', Address: '', Amount: '' }, errors = []) {
+function donationForm(res, record = null, values = record
+  ? { ...record, Types: JSON.parse(record.Types) }
+  : { Name: 'Hamba Allah', Address: '', Amount: '', Types: [] }, errors = []) {
   return res.set('Cache-Control', 'no-store').status(errors.length ? 422 : 200)
-    .render('dashboard/form-donasi', { record, values, errors })
+    .render('dashboard/form-donasi', { record, values, errors, donationTypes })
 }
 
 function findDonation(req, res, next) {
@@ -684,13 +696,16 @@ function findDonation(req, res, next) {
 
 function saveDonation(req, res) {
   const record = res.locals.donationRecord
-  const { name, address, amount } = req.body ?? {}
+  const { name, address, amount, types } = req.body ?? {}
+  const selectedTypes = types === undefined ? [] : [types].flat()
   const values = {
     Name: typeof name === 'string' ? name.trim() || 'Hamba Allah' : 'Hamba Allah',
     Address: typeof address === 'string' ? address.trim() : '',
-    Amount: typeof amount === 'string' ? amount.trim() : ''
+    Amount: typeof amount === 'string' ? amount.trim() : '',
+    Types: donationTypes.filter(type => selectedTypes.includes(type))
   }
   const errors = []
+  if (selectedTypes.some(type => !donationTypes.includes(type))) errors.push('Pilih keterangan donasi yang tersedia.')
   if (values.Name.length > 150 || (name !== undefined && typeof name !== 'string')) errors.push('Nama maksimal 150 karakter.')
   if (values.Address.length > 250 || (address !== undefined && typeof address !== 'string')) errors.push('Alamat maksimal 250 karakter.')
   const amountNumber = Number(values.Amount)
@@ -699,10 +714,10 @@ function saveDonation(req, res) {
   }
   if (errors.length) return donationForm(res, record, values, errors)
 
-  const fields = [values.Name, values.Address || null, amountNumber]
+  const fields = [values.Name, values.Address || null, amountNumber, JSON.stringify(values.Types)]
   const result = record
-    ? db.prepare('UPDATE Donations SET Name = ?, Address = ?, Amount = ? WHERE ID = ?').run(...fields, record.ID)
-    : db.prepare('INSERT INTO Donations (Name, Address, Amount) VALUES (?, ?, ?)').run(...fields)
+    ? db.prepare('UPDATE Donations SET Name = ?, Address = ?, Amount = ?, Types = ? WHERE ID = ?').run(...fields, record.ID)
+    : db.prepare('INSERT INTO Donations (Name, Address, Amount, Types) VALUES (?, ?, ?, ?)').run(...fields)
   if (!result.changes) return res.sendStatus(404)
   return res.redirect(303, `${donationListPath}?tersimpan=1`)
 }

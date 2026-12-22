@@ -40,6 +40,17 @@
                         <input id="amount" name="amount" value="<%= values.Amount %>" inputmode="numeric" pattern="[0-9]+" required aria-describedby="amount-help">
                         <p class="family-field-help" id="amount-help">Masukkan nominal tanpa titik atau koma.</p>
                     </div>
+                    <fieldset class="family-options family-field-wide">
+                        <legend>Keterangan donasi (pilih lebih dari satu)</legend>
+                        <div class="family-choice-grid">
+                            <% for (const type of donationTypes) { %>
+                                <label>
+                                    <input type="checkbox" name="types" value="<%= type %>" <%= values.Types.includes(type) ? 'checked' : '' %>>
+                                    <%= type %>
+                                </label>
+                            <% } %>
+                        </div>
+                    </fieldset>
                 </div>
             </fieldset>
             <div class="family-actions">

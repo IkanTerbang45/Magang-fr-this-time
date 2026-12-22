@@ -7,7 +7,10 @@
                     <th scope="col">Nama</th>
                     <th scope="col">Alamat</th>
                     <th scope="col" class="donation-amount">Donasi</th>
-                    <% if (admin) { %><th scope="col">Aksi</th><% } %>
+                    <% if (admin) { %>
+                        <th scope="col">Keterangan Donasi</th>
+                        <th scope="col">Aksi</th>
+                    <% } %>
                 </tr>
             </thead>
             <tbody>
@@ -18,6 +21,7 @@
                         <td><%= donation.Address || '–' %></td>
                         <td class="donation-amount"><%= formatDonation(donation.Amount) %></td>
                         <% if (admin) { %>
+                            <td><%= donation.Types.join(', ') || '–' %></td>
                             <td><a class="family-secondary" href="/dashboard/data-donasi/<%= donation.ID %>/edit" aria-label="Edit donasi nomor <%= donation.ID %>">Edit</a></td>
                         <% } %>
                     </tr>

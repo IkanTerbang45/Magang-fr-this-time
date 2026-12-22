@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Donasi</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/dashboard/data-keluarga.css">
+    <link rel="stylesheet" href="/donasi.css">
+</head>
+<body>
+    <%- include('include/header') %>
+    <main class="family-admin container">
+        <a class="family-back" href="/dashboard/overview">Kembali ke Dashboard</a>
+        <h1>Data Donasi</h1>
+        <% if (saved) { %><p class="family-success" role="status">Donasi berhasil disimpan.</p><% } %>
+        <% if (deleted) { %><p class="family-success" role="status">Donasi berhasil dihapus.</p><% } %>
+        <a class="btn site-pill" href="/dashboard/tambah-donasi">Tambah Donasi</a>
+        <%- include('../include/donation-table', { admin: true }) %>
+    </main>
+    <script src="/script.js"></script>
+</body>
+</html>

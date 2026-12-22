@@ -1,0 +1,30 @@
+<% if (donations.length) { %>
+    <div class="donation-table-wrap" tabindex="0" role="region" aria-label="Daftar donasi">
+        <table class="donation-table">
+            <thead>
+                <tr>
+                    <th scope="col">No.</th>
+                    <th scope="col">Nama</th>
+                    <th scope="col">Alamat</th>
+                    <th scope="col" class="donation-amount">Donasi</th>
+                    <% if (admin) { %><th scope="col">Aksi</th><% } %>
+                </tr>
+            </thead>
+            <tbody>
+                <% for (const donation of donations) { %>
+                    <tr>
+                        <td><%= donation.ID %></td>
+                        <td><%= donation.Name %></td>
+                        <td><%= donation.Address || '–' %></td>
+                        <td class="donation-amount"><%= formatDonation(donation.Amount) %></td>
+                        <% if (admin) { %>
+                            <td><a class="family-secondary" href="/dashboard/data-donasi/<%= donation.ID %>/edit" aria-label="Edit donasi nomor <%= donation.ID %>">Edit</a></td>
+                        <% } %>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <p class="donation-empty">Belum ada data donasi.</p>
+<% } %>

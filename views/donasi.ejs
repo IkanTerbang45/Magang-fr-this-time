@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Donasi - LKSA Panti Asuhan Muhammadiyah KH Achmad Dahlan</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/donasi.css">
+</head>
+<body>
+    <%- include('include/header', { currentPage: '/donasi' }) %>
+    <main class="donation-public container">
+        <section class="donation-intro">
+            <h1>Donasi</h1>
+            <p>Dukung pendidikan, pengasuhan, dan kebutuhan sehari-hari anak asuh kami melalui donasi Anda.</p>
+            <% if (paymentUrl) { %>
+                <a class="btn site-pill" href="<%= paymentUrl %>">Donate Now</a>
+            <% } else { %>
+                <button class="btn site-pill donation-pending" type="button" disabled>Donate Now</button>
+                <p class="donation-pending-note">Tautan pembayaran segera tersedia.</p>
+            <% } %>
+        </section>
+        <section aria-labelledby="latest-donations">
+            <h2 id="latest-donations">10 Donasi Terbaru</h2>
+            <%- include('include/donation-table', { admin: false }) %>
+        </section>
+    </main>
+    <%- include('include/footer') %>
+    <script src="/script.js"></script>
+</body>
+</html>

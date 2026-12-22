@@ -125,6 +125,15 @@ const CreateTables = db.transaction(() => {
         )
     `).run();
 
+    db.prepare(`
+        CREATE TABLE IF NOT EXISTS Donations(
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            Name TEXT NOT NULL DEFAULT 'Hamba Allah',
+            Address TEXT,
+            Amount INTEGER NOT NULL CHECK(typeof(Amount) = 'integer' AND Amount > 0)
+        )
+    `).run();
+
 })
     
 
@@ -644,6 +653,71 @@ app.post("/register", (req, res) => {
 // DASHBOARD ROUTES (Admin only)
 // ============================================
 
+const donationListPath = '/dashboard/data-donasi'
+const rupiahFormatter = new Intl.NumberFormat('id-ID')
+const formatDonation = amount => `Rp ${rupiahFormatter.format(amount)}`
+
+app.get('/donasi', (req, res) => {
+  const donations = db.prepare('SELECT * FROM Donations ORDER BY ID DESC LIMIT 10').all()
+  res.render('donasi', { donations, formatDonation, paymentUrl: process.env.DONATION_PAYMENT_URL?.trim() || '' })
+})
+
+app.get(donationListPath, isAdmin, (req, res) => {
+  const donations = db.prepare('SELECT * FROM Donations ORDER BY ID DESC').all()
+  res.set('Cache-Control', 'no-store').render('dashboard/data-donasi', {
+    donations, formatDonation, saved: req.query.tersimpan === '1', deleted: req.query.terhapus === '1'
+  })
+})
+
+function donationForm(res, record = null, values = record ?? { Name: 'Hamba Allah', Address: '', Amount: '' }, errors = []) {
+  return res.set('Cache-Control', 'no-store').status(errors.length ? 422 : 200)
+    .render('dashboard/form-donasi', { record, values, errors })
+}
+
+function findDonation(req, res, next) {
+  if (!/^[1-9]\d*$/.test(req.params.id)) return res.sendStatus(404)
+  const record = db.prepare('SELECT * FROM Donations WHERE ID = ?').get(req.params.id)
+  if (!record) return res.sendStatus(404)
+  res.locals.donationRecord = record
+  next()
+}
+
+function saveDonation(req, res) {
+  const record = res.locals.donationRecord
+  const { name, address, amount } = req.body ?? {}
+  const values = {
+    Name: typeof name === 'string' ? name.trim() || 'Hamba Allah' : 'Hamba Allah',
+    Address: typeof address === 'string' ? address.trim() : '',
+    Amount: typeof amount === 'string' ? amount.trim() : ''
+  }
+  const errors = []
+  if (values.Name.length > 150 || (name !== undefined && typeof name !== 'string')) errors.push('Nama maksimal 150 karakter.')
+  if (values.Address.length > 250 || (address !== undefined && typeof address !== 'string')) errors.push('Alamat maksimal 250 karakter.')
+  const amountNumber = Number(values.Amount)
+  if (!/^\d+$/.test(values.Amount) || !Number.isSafeInteger(amountNumber) || amountNumber <= 0) {
+    errors.push('Masukkan jumlah donasi dalam rupiah bulat yang lebih besar dari nol.')
+  }
+  if (errors.length) return donationForm(res, record, values, errors)
+
+  const fields = [values.Name, values.Address || null, amountNumber]
+  const result = record
+    ? db.prepare('UPDATE Donations SET Name = ?, Address = ?, Amount = ? WHERE ID = ?').run(...fields, record.ID)
+    : db.prepare('INSERT INTO Donations (Name, Address, Amount) VALUES (?, ?, ?)').run(...fields)
+  if (!result.changes) return res.sendStatus(404)
+  return res.redirect(303, `${donationListPath}?tersimpan=1`)
+}
+
+app.get('/dashboard/tambah-donasi', isAdmin, (req, res) => donationForm(res))
+app.post('/dashboard/tambah-donasi', isAdmin, saveDonation)
+app.get(`${donationListPath}/:id/edit`, isAdmin, findDonation, (req, res) => donationForm(res, res.locals.donationRecord))
+app.post(`${donationListPath}/:id/edit`, isAdmin, findDonation, saveDonation)
+app.post(`${donationListPath}/:id/delete`, isAdmin, findDonation, (req, res) => {
+  if (req.body?.confirmation !== 'hapus') return res.status(422).send('Konfirmasi penghapusan diperlukan.')
+  const result = db.prepare('DELETE FROM Donations WHERE ID = ?').run(res.locals.donationRecord.ID)
+  if (!result.changes) return res.sendStatus(404)
+  return res.redirect(303, `${donationListPath}?terhapus=1`)
+})
+
 /**
  * Dashboard overview
  */
@@ -1000,6 +1074,19 @@ function saveFamilyForm(req, res, next) {
 
 app.post('/dashboard/tambah-data', isAdmin, saveFamilyForm)
 app.post('/dashboard/data-keluarga/:category/:id/edit', isAdmin, findFamilyRecord, saveFamilyForm)
+
+app.post('/dashboard/data-keluarga/:category/:id/delete', isAdmin, findFamilyRecord, (req, res) => {
+  const { category, type, record } = res.locals.familyRecord
+  if (req.body?.confirmation !== `hapus-data-${record.Name}`) {
+    return res.status(422).send('Konfirmasi penghapusan tidak sesuai.')
+  }
+
+  const deleted = db.prepare(`DELETE FROM ${type.table} WHERE ID = ? AND Name = ?`).run(record.ID, record.Name)
+  if (!deleted.changes) return res.sendStatus(404)
+  addAdminLog(req.user.username, 'Keluarga', 'Hapus')
+  const anchor = { anak: 'anak-asuh', pengasuh: 'tim-pengurus', guru: 'guru-karyawan' }[category]
+  return res.redirect(303, `/keluargaKami#${anchor}`)
+})
 
 app.get('/dashboard/family-documents/:id', (req, res, next) => {
   res.set('Cache-Control', 'private, no-store')

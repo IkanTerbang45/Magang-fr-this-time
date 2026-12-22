@@ -34,10 +34,13 @@
                         <div class="family-profile-section-heading">
                             <h2 id="family-profile-section-<%= index %>"><%= section.title %></h2>
                             <% if (index === 0 && profile.editLink) { %>
-                                <a class="family-profile-edit" href="<%= profile.editLink %>">
-                                    <img src="/Resources/panti/profile-edit.svg" alt="">
-                                    Edit
-                                </a>
+                                <div class="family-profile-actions">
+                                    <a class="family-profile-edit" href="<%= profile.editLink %>">
+                                        <img src="/Resources/panti/profile-edit.svg" alt="">
+                                        Edit
+                                    </a>
+                                    <button class="family-profile-delete" type="button" id="open-profile-delete">Delete</button>
+                                </div>
                             <% } %>
                         </div>
                         <% if (section.fields?.length) { %>
@@ -76,6 +79,28 @@
             <a class="family-profile-back" href="/keluargaKami#<%= profile.anchor %>">Kembali ke Keluarga Kami</a>
         </div>
     </main>
+
+    <% if (profile.deleteLink) { %>
+        <dialog class="family-profile-dialog" id="profile-delete-dialog" aria-labelledby="profile-delete-title">
+            <h2 id="profile-delete-title">Hapus Data Ini?</h2>
+            <div id="profile-delete-question">
+                <p>Data <strong><%= profile.name %></strong> beserta dokumen tambahan akan dihapus secara permanen.</p>
+                <div class="family-profile-dialog-actions">
+                    <button type="button" data-cancel-delete autofocus>Batal</button>
+                    <button type="button" class="family-profile-danger" id="continue-profile-delete">Lanjutkan</button>
+                </div>
+            </div>
+            <form method="post" action="<%= profile.deleteLink %>" id="profile-delete-form" hidden>
+                <label for="profile-delete-confirmation">Ketik '<strong id="profile-delete-phrase">hapus-data-<%= profile.name %></strong>' dikolom bawah ini</label>
+                <input type="text" id="profile-delete-confirmation" name="confirmation" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+                <div class="family-profile-dialog-actions">
+                    <button type="button" data-cancel-delete>Batal</button>
+                    <button type="submit" class="family-profile-danger" id="confirm-profile-delete" disabled>Hapus Data</button>
+                </div>
+            </form>
+        </dialog>
+        <script src="/family-profile.js" defer></script>
+    <% } %>
 
     <%- include('footer') %>
     <script src="/script.js"></script>

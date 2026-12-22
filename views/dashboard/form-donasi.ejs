@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= record ? 'Edit' : 'Tambah' %> Donasi</title>
+    <link rel="stylesheet" href="/base.css">
+    <link rel="stylesheet" href="/dashboard/data-keluarga.css">
+    <link rel="stylesheet" href="/donasi.css">
+</head>
+<body>
+    <%- include('include/header') %>
+    <main class="family-admin container">
+        <a class="family-back" href="/dashboard/data-donasi">Kembali ke Data Donasi</a>
+        <h1><%= record ? 'Edit' : 'Tambah' %> Donasi</h1>
+        <% if (errors.length) { %>
+            <div class="family-errors" role="alert">
+                <ul><% for (const error of errors) { %><li><%= error %></li><% } %></ul>
+            </div>
+        <% } %>
+        <form class="family-form" method="post" action="<%= record ? '/dashboard/data-donasi/' + record.ID + '/edit' : '/dashboard/tambah-donasi' %>">
+            <fieldset class="family-group">
+                <legend>Informasi Donasi</legend>
+                <div class="family-fields">
+                    <div class="family-field">
+                        <label for="number">No.</label>
+                        <input id="number" value="<%= record ? record.ID : 'Otomatis' %>" readonly>
+                    </div>
+                    <div class="family-field">
+                        <label for="name">Nama</label>
+                        <input id="name" name="name" value="<%= values.Name %>" maxlength="150" placeholder="Hamba Allah">
+                    </div>
+                    <div class="family-field family-field-wide">
+                        <label for="address">Alamat (Opsional)</label>
+                        <input id="address" name="address" value="<%= values.Address || '' %>" maxlength="250" aria-describedby="address-help">
+                        <p class="family-field-help" id="address-help">Nama dan alamat yang diisi dapat ditampilkan pada halaman publik Donasi.</p>
+                    </div>
+                    <div class="family-field">
+                        <label for="amount">Donasi (Rp)</label>
+                        <input id="amount" name="amount" value="<%= values.Amount %>" inputmode="numeric" pattern="[0-9]+" required aria-describedby="amount-help">
+                        <p class="family-field-help" id="amount-help">Masukkan nominal tanpa titik atau koma.</p>
+                    </div>
+                </div>
+            </fieldset>
+            <div class="family-actions">
+                <button class="btn site-pill" type="submit">Simpan Donasi</button>
+                <a class="btn family-secondary" href="/dashboard/data-donasi">Batal</a>
+            </div>
+        </form>
+        <% if (record) { %>
+            <form class="family-group donation-delete" method="post" action="/dashboard/data-donasi/<%= record.ID %>/delete">
+                <label><input type="checkbox" name="confirmation" value="hapus" required> Saya ingin menghapus data donasi ini.</label>
+                <button class="btn family-secondary" type="submit">Hapus Donasi</button>
+            </form>
+        <% } %>
+    </main>
+    <script src="/script.js"></script>
+</body>
+</html>

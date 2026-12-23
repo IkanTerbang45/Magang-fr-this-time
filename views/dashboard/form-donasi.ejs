@@ -40,6 +40,10 @@
                         <input id="amount" name="amount" value="<%= values.Amount %>" inputmode="numeric" pattern="[0-9]+" required aria-describedby="amount-help">
                         <p class="family-field-help" id="amount-help">Masukkan nominal tanpa titik atau koma.</p>
                     </div>
+                    <div class="family-field">
+                        <label for="date">Tanggal Donasi</label>
+                        <input id="date" name="date" type="date" value="<%= values.DonationDate || '' %>" required>
+                    </div>
                     <fieldset class="family-options family-field-wide">
                         <legend>Keterangan donasi (pilih lebih dari satu)</legend>
                         <div class="family-choice-grid">

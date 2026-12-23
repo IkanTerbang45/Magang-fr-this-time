@@ -131,7 +131,8 @@ const CreateTables = db.transaction(() => {
             Name TEXT NOT NULL DEFAULT 'Hamba Allah',
             Address TEXT,
             Amount INTEGER NOT NULL CHECK(typeof(Amount) = 'integer' AND Amount > 0),
-            Types TEXT NOT NULL DEFAULT '[]'
+            Types TEXT NOT NULL DEFAULT '[]',
+            DonationDate TEXT NOT NULL
         )
     `).run();
 
@@ -157,6 +158,7 @@ ensureColumn('Posts', 'UpdateDate', 'UpdateDate TEXT')
 ensureColumn('Posts', 'Updater', 'Updater STRING')
 ensureColumn('UserInfo', 'UserRole', 'UserRole TEXT')
 ensureColumn('Donations', 'Types', "Types TEXT NOT NULL DEFAULT '[]'")
+ensureColumn('Donations', 'DonationDate', "DonationDate TEXT NOT NULL DEFAULT ''")
 familyRecords.addFamilyColumns(db)
 //DB Setup Ends Here
 // Admin logging helper
@@ -272,8 +274,8 @@ app.get("/", (req, res) => {
  */
 app.get("/homepage", (req, res) => {
   // Get statistics from database
-  const totalAnak = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak").get().count
-  const lulusAnak = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak WHERE EducationStatus = 'lulus'").get().count
+  const totalAnak = db.prepare(`SELECT COUNT(*) as count FROM BiodataAnak WHERE ${familyRecords.memberFilter('anak')}`).get().count
+  const lulusAnak = db.prepare(`SELECT COUNT(*) as count FROM BiodataAnak WHERE ${familyRecords.memberFilter('alumni')}`).get().count
   const staffCounts = db.prepare(`
     SELECT
       SUM(CASE WHEN ${familyRecords.staffFilter('pengasuh')} THEN 1 ELSE 0 END) AS totalPengasuh,
@@ -301,8 +303,8 @@ app.get("/about", (req, res) => {
   `).all()
   const impact = db.prepare(`
     SELECT
-      (SELECT COUNT(*) FROM BiodataAnak) AS children,
-      (SELECT COUNT(*) FROM BiodataAnak WHERE EducationStatus = 'lulus') AS graduates,
+      (SELECT COUNT(*) FROM BiodataAnak WHERE ${familyRecords.memberFilter('anak')}) AS children,
+      (SELECT COUNT(*) FROM BiodataAnak WHERE ${familyRecords.memberFilter('alumni')}) AS graduates,
       (SELECT COUNT(*) FROM BiodataPengasuh) AS caretakers
   `).get()
 
@@ -665,23 +667,36 @@ const donationTypes = [
 ]
 const rupiahFormatter = new Intl.NumberFormat('id-ID')
 const formatDonation = amount => `Rp ${rupiahFormatter.format(amount)}`
+const isValidDonationDate = date => {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
+  const parsed = new Date(`${date}T00:00:00.000Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date
+}
+const formatDonationDate = date => isValidDonationDate(date)
+  ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(`${date}T00:00:00.000Z`))
+  : '–'
+const todayDate = () => {
+  const now = new Date()
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-')
+}
 
 app.get('/donasi', (req, res) => {
-  const donations = db.prepare('SELECT ID, Name, Address, Amount FROM Donations ORDER BY ID DESC LIMIT 10').all()
-  res.render('donasi', { donations, formatDonation, paymentUrl: process.env.DONATION_PAYMENT_URL?.trim() || '' })
+  const donations = db.prepare('SELECT ID, Name, Address, Amount, DonationDate FROM Donations ORDER BY ID DESC LIMIT 10').all()
+  res.render('donasi', { donations, formatDonation, formatDonationDate, paymentUrl: process.env.DONATION_PAYMENT_URL?.trim() || '' })
 })
 
 app.get(donationListPath, isAdmin, (req, res) => {
   const donations = db.prepare('SELECT * FROM Donations ORDER BY ID DESC').all()
     .map(donation => ({ ...donation, Types: JSON.parse(donation.Types) }))
   res.set('Cache-Control', 'no-store').render('dashboard/data-donasi', {
-    donations, formatDonation, saved: req.query.tersimpan === '1', deleted: req.query.terhapus === '1'
+    donations, formatDonation, formatDonationDate, saved: req.query.tersimpan === '1', deleted: req.query.terhapus === '1'
   })
 })
 
 function donationForm(res, record = null, values = record
   ? { ...record, Types: JSON.parse(record.Types) }
-  : { Name: 'Hamba Allah', Address: '', Amount: '', Types: [] }, errors = []) {
+  : { Name: 'Hamba Allah', Address: '', Amount: '', Types: [], DonationDate: todayDate() }, errors = []) {
   return res.set('Cache-Control', 'no-store').status(errors.length ? 422 : 200)
     .render('dashboard/form-donasi', { record, values, errors, donationTypes })
 }
@@ -696,28 +711,30 @@ function findDonation(req, res, next) {
 
 function saveDonation(req, res) {
   const record = res.locals.donationRecord
-  const { name, address, amount, types } = req.body ?? {}
+  const { name, address, amount, types, date } = req.body ?? {}
   const selectedTypes = types === undefined ? [] : [types].flat()
   const values = {
     Name: typeof name === 'string' ? name.trim() || 'Hamba Allah' : 'Hamba Allah',
     Address: typeof address === 'string' ? address.trim() : '',
     Amount: typeof amount === 'string' ? amount.trim() : '',
+    DonationDate: typeof date === 'string' ? date.trim() : '',
     Types: donationTypes.filter(type => selectedTypes.includes(type))
   }
   const errors = []
   if (selectedTypes.some(type => !donationTypes.includes(type))) errors.push('Pilih keterangan donasi yang tersedia.')
   if (values.Name.length > 150 || (name !== undefined && typeof name !== 'string')) errors.push('Nama maksimal 150 karakter.')
   if (values.Address.length > 250 || (address !== undefined && typeof address !== 'string')) errors.push('Alamat maksimal 250 karakter.')
+  if (!isValidDonationDate(values.DonationDate)) errors.push('Masukkan tanggal donasi yang valid.')
   const amountNumber = Number(values.Amount)
   if (!/^\d+$/.test(values.Amount) || !Number.isSafeInteger(amountNumber) || amountNumber <= 0) {
     errors.push('Masukkan jumlah donasi dalam rupiah bulat yang lebih besar dari nol.')
   }
   if (errors.length) return donationForm(res, record, values, errors)
 
-  const fields = [values.Name, values.Address || null, amountNumber, JSON.stringify(values.Types)]
+  const fields = [values.Name, values.Address || null, amountNumber, JSON.stringify(values.Types), values.DonationDate]
   const result = record
-    ? db.prepare('UPDATE Donations SET Name = ?, Address = ?, Amount = ?, Types = ? WHERE ID = ?').run(...fields, record.ID)
-    : db.prepare('INSERT INTO Donations (Name, Address, Amount, Types) VALUES (?, ?, ?, ?)').run(...fields)
+    ? db.prepare('UPDATE Donations SET Name = ?, Address = ?, Amount = ?, Types = ?, DonationDate = ? WHERE ID = ?').run(...fields, record.ID)
+    : db.prepare('INSERT INTO Donations (Name, Address, Amount, Types, DonationDate) VALUES (?, ?, ?, ?, ?)').run(...fields)
   if (!result.changes) return res.sendStatus(404)
   return res.redirect(303, `${donationListPath}?tersimpan=1`)
 }
@@ -740,17 +757,18 @@ app.get("/dashboard/overview", isAdmin, (req, res) => {
   try {
     const postCount = db.prepare("SELECT COUNT(*) as count FROM Posts").get().count
     const userCount = db.prepare("SELECT COUNT(*) as count FROM Users").get().count
-    const GetChildrenCount = db.prepare("SELECT COUNT(*) as count FROM BiodataAnak")
+    const GetChildrenCount = db.prepare(`SELECT COUNT(*) as count FROM BiodataAnak WHERE ${familyRecords.memberFilter('anak')}`)
     const childrenCountResult = GetChildrenCount.get()
     const childrenCount = childrenCountResult ? childrenCountResult.count : 0
+    const alumniCount = db.prepare(`SELECT COUNT(*) as count FROM BiodataAnak WHERE ${familyRecords.memberFilter('alumni')}`).get().count
 
     const GetAdminLogs = db.prepare("SELECT * FROM AdminLogs ORDER BY ActionDate DESC LIMIT 10")
     const adminLogs = GetAdminLogs.all() || []
 
-    return res.render("dashboard/overview", { postCount, userCount, childrenCount, adminLogs })
+    return res.render("dashboard/overview", { postCount, userCount, childrenCount, alumniCount, adminLogs })
   } catch (err) {
     console.error("Error loading dashboard overview:", err)
-    return res.render("dashboard/overview", { postCount: 0, userCount: 0, childrenCount: 0, adminLogs: [] })
+    return res.render("dashboard/overview", { postCount: 0, userCount: 0, childrenCount: 0, alumniCount: 0, adminLogs: [] })
   }
 })
 
@@ -1022,7 +1040,7 @@ app.get('/dashboard/data-keluarga', isAdmin, (req, res) => {
   if (!type) return res.sendStatus(404)
   const records = db.prepare(`
     SELECT ID, Name, DisplayOrder${type.staffRole ? ', StaffStatus' : ''}
-    FROM ${type.table} ${type.staffRole ? 'WHERE ' + familyRecords.staffFilter(category) : ''}
+    FROM ${type.table} WHERE ${familyRecords.recordFilter(category)}
     ORDER BY ${familyRecords.familyDisplayOrder(Boolean(type.staffRole))}
   `).all()
   res.set('Cache-Control', 'no-store').render('dashboard/data-keluarga', {
@@ -1041,7 +1059,7 @@ function findFamilyRecord(req, res, next) {
   const category = req.params.category
   const type = familyRecords.getRecordType(category)
   if (!type || !/^[1-9]\d*$/.test(req.params.id)) return res.sendStatus(404)
-  const record = db.prepare(`SELECT * FROM ${type.table} WHERE ID = ?`).get(req.params.id)
+  const record = db.prepare(`SELECT * FROM ${type.table} WHERE ID = ? ${type.memberCategory ? 'AND ' + familyRecords.memberFilter(category) : ''}`).get(req.params.id)
   if (!record) return res.sendStatus(404)
   const actualCategory = type.staffRole ? familyRecords.staffCategory(record.StaffRole) : category
   res.locals.familyRecord = { category: actualCategory, type: familyRecords.getRecordType(actualCategory), record }
@@ -1049,12 +1067,19 @@ function findFamilyRecord(req, res, next) {
 }
 
 app.get('/dashboard/data-keluarga/:category/:id/edit', isAdmin, findFamilyRecord, (req, res) => {
-  familyForm(res, res.locals.familyRecord)
+  const { category, type, record } = res.locals.familyRecord
+  const target = familyRecords.getRecordType(req.query.pindah)
+  if (type.memberCategory && target?.memberCategory && target !== type) {
+    return familyForm(res, { category: target.memberCategory, type: target, record })
+  }
+  familyForm(res, { category, type, record })
 })
 
 function saveFamilyForm(req, res, next) {
   uploadFamilyPhotos(req, res, uploadError => {
-    const category = res.locals.familyRecord?.category ?? req.query.kategori ?? 'anak'
+    const source = res.locals.familyRecord
+    const target = familyRecords.getRecordType(req.query.pindah)
+    const category = source?.type.memberCategory && target?.memberCategory ? target.memberCategory : source?.category ?? req.query.kategori ?? 'anak'
     const type = familyRecords.getRecordType(category)
     if (!type) return res.sendStatus(404)
 
@@ -1073,7 +1098,7 @@ function saveFamilyForm(req, res, next) {
     try {
       const removals = record ? [req.body?.removeDocuments].flat().filter(id => typeof id === 'string' && /^[1-9]\d*$/.test(id)) : []
       const result = db.transaction(() => {
-        const saved = familyRecords.saveRecord(db, type, values, { id: record?.ID, photo, username: req.user.username })
+        const saved = familyRecords.saveRecord(db, type, values, { id: record?.ID, photo, username: req.user.username, sourceCategory: source?.category })
         if (saved.changes) familyRecords.saveDocuments(db, type, record?.ID ?? saved.lastInsertRowid, documents, removals)
         return saved
       })()
@@ -1096,10 +1121,10 @@ app.post('/dashboard/data-keluarga/:category/:id/delete', isAdmin, findFamilyRec
     return res.status(422).send('Konfirmasi penghapusan tidak sesuai.')
   }
 
-  const deleted = db.prepare(`DELETE FROM ${type.table} WHERE ID = ? AND Name = ?`).run(record.ID, record.Name)
+  const deleted = db.prepare(`DELETE FROM ${type.table} WHERE ID = ? AND Name = ? ${type.memberCategory ? 'AND ' + familyRecords.memberFilter(category) : ''}`).run(record.ID, record.Name)
   if (!deleted.changes) return res.sendStatus(404)
   addAdminLog(req.user.username, 'Keluarga', 'Hapus')
-  const anchor = { anak: 'anak-asuh', pengasuh: 'tim-pengurus', guru: 'guru-karyawan' }[category]
+  const anchor = { anak: 'anak-asuh', alumni: 'alumni', pengasuh: 'tim-pengurus', guru: 'guru-karyawan' }[category]
   return res.redirect(303, `/keluargaKami#${anchor}`)
 })
 
@@ -1237,8 +1262,9 @@ app.post("/edit-kabar/:id", isAdmin, upload.single('thumbnail'), (req, res) => {
 /**
  * Serve child (anak) photos
  */
-app.get("/photo/anak/:id", (req, res) => {
-  const GetPhotoStatement = db.prepare("SELECT PHOTO FROM BiodataAnak WHERE ID = ?")
+app.get(["/photo/anak/:id", "/photo/alumni/:id"], (req, res) => {
+  const category = req.path.startsWith('/photo/alumni/') ? 'alumni' : 'anak'
+  const GetPhotoStatement = db.prepare(`SELECT PHOTO FROM BiodataAnak WHERE ID = ? AND ${familyRecords.memberFilter(category)}`)
   const result = GetPhotoStatement.get(req.params.id)
 
   if (!result || !result.PHOTO) {
@@ -1283,6 +1309,7 @@ function renderFamilyProfile(category, req, res) {
 }
 
 app.get("/single-anak/:id", (req, res) => renderFamilyProfile('anak', req, res))
+app.get("/single-alumni/:id", (req, res) => renderFamilyProfile('alumni', req, res))
 app.get("/single-pengasuh/:id", (req, res) => renderFamilyProfile('pengasuh', req, res))
 
 /**

@@ -28,6 +28,7 @@
                   Tambah Kabar
             </a>
             <a href="/dashboard/data-keluarga" class="sidebar-item">Data Anak Asuh / Pengurus / Guru &amp; Karyawan</a>
+            <a href="/dashboard/data-keluarga?kategori=alumni" class="sidebar-item">Data Alumni</a>
             <a href="/dashboard/data-donasi" class="sidebar-item">Data Donasi</a>
 
             </nav>
@@ -63,6 +64,13 @@
                         <div class="stat-info">
                             <h3>Anak Asuh</h3>
                             <p class="stat-number"><%= childrenCount %></p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #00897B;"><img src="/Resources/panti/graduated.svg" alt="" width="32" height="32"></div>
+                        <div class="stat-info">
+                            <h3>Alumni</h3>
+                            <p class="stat-number"><%= alumniCount %></p>
                         </div>
                     </div>
                 </div>

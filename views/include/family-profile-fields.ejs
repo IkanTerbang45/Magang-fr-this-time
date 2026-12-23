@@ -2,7 +2,7 @@
     <% for (const [label, value] of entries) { %>
         <div>
             <dt><%= label %></dt>
-            <dd><%= value %></dd>
+            <dd><% if (label === 'Media Sosial') { %><a href="<%= value %>" target="_blank" rel="noopener noreferrer"><%= value %></a><% } else { %><%= value %><% } %></dd>
         </div>
     <% } %>
 </dl>

@@ -1,7 +1,9 @@
 <%
     const activeTerm = values.StaffRole === 'pengelola' && values.StaffStatus === 'aktif';
+    const sourceCategory = record?.MemberCategory || category;
+    const transferring = sourceCategory !== category;
     const action = record
-        ? '/dashboard/data-keluarga/' + category + '/' + record.ID + '/edit'
+        ? '/dashboard/data-keluarga/' + sourceCategory + '/' + record.ID + '/edit' + (transferring ? '?pindah=' + category : '')
         : '/dashboard/tambah-data?kategori=' + category;
 %>
 <!DOCTYPE html>
@@ -19,6 +21,15 @@
     <main class="family-admin container">
         <a class="family-back" href="/dashboard/data-keluarga?kategori=<%= category %>">Kembali ke Data Keluarga</a>
         <h1><%= record ? 'Edit' : 'Tambah' %> Data <%= type.label %></h1>
+        <% if (record && type.memberCategory) { %>
+            <% if (transferring) { %>
+                <p>Data akan dipindahkan ke <%= type.label %> setelah disimpan.</p>
+                <a class="family-back" href="/dashboard/data-keluarga/<%= sourceCategory %>/<%= record.ID %>/edit">Batalkan pemindahan</a>
+            <% } else { %>
+                <% const destination = category === 'anak' ? 'alumni' : 'anak'; %>
+                <a class="btn family-secondary" href="/dashboard/data-keluarga/<%= category %>/<%= record.ID %>/edit?pindah=<%= destination %>">Pindahkan ke <%= recordTypes[destination].label %></a>
+            <% } %>
+        <% } %>
         <% if (!record) { %>
             <nav class="family-tabs" aria-label="Jenis data keluarga">
                 <% for (const [key, option] of Object.entries(recordTypes)) { %>
@@ -55,7 +66,7 @@
                 </fieldset>
             <% } %>
 
-            <% if (category === 'anak' && record) { %>
+            <% if (type.memberCategory && record) { %>
                 <fieldset class="family-group">
                     <legend>Informasi Pencatatan</legend>
                     <dl class="family-audit">

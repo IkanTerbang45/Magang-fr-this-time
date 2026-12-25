@@ -583,3 +583,19 @@ header nav {
     visibility: visible;
     transform: translateY(0);
 }
+.external-links {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    line-height: 1.6;
+}
+
+.external-links a {
+    color: #1763a6;
+    text-decoration: underline;
+}
+
+.external-links p {
+    font-size: 0.9rem;
+    margin-top: 4px;
+}

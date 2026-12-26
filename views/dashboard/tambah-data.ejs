@@ -52,7 +52,7 @@
                 <legend>Foto Profil</legend>
                 <label for="photo"><%= record && record.PHOTO ? 'Ganti foto profil' : 'Unggah foto profil' %></label>
                 <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="family-photo-help">
-                <p id="family-photo-help">JPEG, PNG, atau WebP, maksimal 5 MB. Foto profil dapat muncul di halaman publik.</p>
+                <p id="family-photo-help">JPEG, PNG, atau WebP, maksimal 5 MB. Foto profil hanya dapat dilihat oleh admin.</p>
             </fieldset>
 
             <% for (const [groupLabel, fields] of type.groups) { %>

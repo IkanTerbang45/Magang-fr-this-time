@@ -6,7 +6,7 @@
     const primaryLinks = [
         { href: '/about', label: 'Tentang Kami' },
         { href: '/kabar', label: 'Kabar' },
-        { href: '/keluargaKami', label: 'Keluarga Kami' },
+        ...(isAdminUser ? [{ href: '/keluargaKami', label: 'Keluarga Kami' }] : []),
         { href: '/donasi', label: 'Donasi' },
         { href: '/contact-us', label: 'Hubungi Kami' }
     ];

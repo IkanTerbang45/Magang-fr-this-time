@@ -295,12 +295,12 @@ app.get("/homepage", (req, res) => {
  * About page
  */
 app.get("/about", (req, res) => {
-  const caretakers = db.prepare(`
+  const caretakers = req.user?.isadmin?.toUpperCase() === "YES" ? db.prepare(`
     SELECT ID, Name, Position, (COALESCE(length(PHOTO), 0) > 0) AS hasPhoto
     FROM BiodataPengasuh
     ORDER BY ID DESC
     LIMIT 8
-  `).all()
+  `).all() : []
   const impact = db.prepare(`
     SELECT
       (SELECT COUNT(*) FROM BiodataAnak WHERE ${familyRecords.memberFilter('anak')}) AS children,
@@ -1262,7 +1262,7 @@ app.post("/edit-kabar/:id", isAdmin, upload.single('thumbnail'), (req, res) => {
 /**
  * Serve child (anak) photos
  */
-app.get(["/photo/anak/:id", "/photo/alumni/:id"], (req, res) => {
+app.get(["/photo/anak/:id", "/photo/alumni/:id"], isAdmin, (req, res) => {
   const category = req.path.startsWith('/photo/alumni/') ? 'alumni' : 'anak'
   const GetPhotoStatement = db.prepare(`SELECT PHOTO FROM BiodataAnak WHERE ID = ? AND ${familyRecords.memberFilter(category)}`)
   const result = GetPhotoStatement.get(req.params.id)
@@ -1278,7 +1278,7 @@ app.get(["/photo/anak/:id", "/photo/alumni/:id"], (req, res) => {
 /**
  * Serve caretaker (pengasuh) photos
  */
-app.get("/photo/pengasuh/:id", (req, res) => {
+app.get("/photo/pengasuh/:id", isAdmin, (req, res) => {
   const GetPhotoStatement = db.prepare("SELECT PHOTO FROM BiodataPengasuh WHERE ID = ?")
   const result = GetPhotoStatement.get(req.params.id)
 
@@ -1291,14 +1291,14 @@ app.get("/photo/pengasuh/:id", (req, res) => {
 })
 
 // ============================================
-// FAMILY/KELUARGA ROUTES (Public)
+// FAMILY/KELUARGA ROUTES (Admin)
 // ============================================
 
 /**
  * Family members listing
  */
-app.get("/keluargaKami", (req, res) => {
-  res.render("keluargaKami", getFamilyDirectory(db, req.query))
+app.get("/keluargaKami", isAdmin, (req, res) => {
+  res.set("Cache-Control", "private, no-store").render("keluargaKami", getFamilyDirectory(db, req.query))
 })
 
 function renderFamilyProfile(category, req, res) {
@@ -1308,9 +1308,9 @@ function renderFamilyProfile(category, req, res) {
   return res.set('Cache-Control', 'private, no-store').render('single-' + category, { profile })
 }
 
-app.get("/single-anak/:id", (req, res) => renderFamilyProfile('anak', req, res))
-app.get("/single-alumni/:id", (req, res) => renderFamilyProfile('alumni', req, res))
-app.get("/single-pengasuh/:id", (req, res) => renderFamilyProfile('pengasuh', req, res))
+app.get("/single-anak/:id", isAdmin, (req, res) => renderFamilyProfile('anak', req, res))
+app.get("/single-alumni/:id", isAdmin, (req, res) => renderFamilyProfile('alumni', req, res))
+app.get("/single-pengasuh/:id", isAdmin, (req, res) => renderFamilyProfile('pengasuh', req, res))
 
 /**
  * Serve post thumbnails

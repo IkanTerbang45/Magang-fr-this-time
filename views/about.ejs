@@ -70,31 +70,33 @@
             </div>
         </section>
 
-        <section class="container about-team" aria-labelledby="about-team-title">
-            <h2 id="about-team-title">Tim Kami</h2>
-            <p>Kenali para pengurus yang mendampingi anak-anak kami sehari-hari.</p>
+        <% if (String(user?.isadmin || '').toUpperCase() === 'YES') { %>
+            <section class="container about-team" aria-labelledby="about-team-title">
+                <h2 id="about-team-title">Tim Kami</h2>
+                <p>Kenali para pengurus yang mendampingi anak-anak kami sehari-hari.</p>
 
-            <% if (caretakers.length) { %>
-                <ul class="about-team-grid">
-                    <% for (const caretaker of caretakers) { %>
-                        <li>
-                            <a class="about-team-profile" href="/single-pengasuh/<%= caretaker.ID %>">
-                                <% if (caretaker.hasPhoto) { %>
-                                    <img class="about-team-photo" src="/photo/pengasuh/<%= caretaker.ID %>" alt="" loading="lazy">
-                                <% } else { %>
-                                    <span class="about-team-photo about-team-initial" aria-hidden="true"><%= String(caretaker.Name).trim().charAt(0).toUpperCase() %></span>
-                                <% } %>
-                                <strong><%= caretaker.Name %></strong>
-                                <% if (caretaker.Position) { %>
-                                    <span><%= caretaker.Position %></span>
-                                <% } %>
-                            </a>
-                        </li>
-                    <% } %>
-                </ul>
-            <% } %>
-            <a class="about-team-link" href="/keluargaKami#tim-pengurus">Lihat Tim Pengurus</a>
-        </section>
+                <% if (caretakers.length) { %>
+                    <ul class="about-team-grid">
+                        <% for (const caretaker of caretakers) { %>
+                            <li>
+                                <a class="about-team-profile" href="/single-pengasuh/<%= caretaker.ID %>">
+                                    <% if (caretaker.hasPhoto) { %>
+                                        <img class="about-team-photo" src="/photo/pengasuh/<%= caretaker.ID %>" alt="" loading="lazy">
+                                    <% } else { %>
+                                        <span class="about-team-photo about-team-initial" aria-hidden="true"><%= String(caretaker.Name).trim().charAt(0).toUpperCase() %></span>
+                                    <% } %>
+                                    <strong><%= caretaker.Name %></strong>
+                                    <% if (caretaker.Position) { %>
+                                        <span><%= caretaker.Position %></span>
+                                    <% } %>
+                                </a>
+                            </li>
+                        <% } %>
+                    </ul>
+                <% } %>
+                <a class="about-team-link" href="/keluargaKami#tim-pengurus">Lihat Tim Pengurus</a>
+            </section>
+        <% } %>
 
         <section class="container about-support" aria-labelledby="about-support-title">
             <div class="about-support-banner">

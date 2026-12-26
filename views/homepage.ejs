@@ -72,30 +72,32 @@
             </ul>
         </section>
 
-        <section class="container home-family" aria-labelledby="home-family-title">
-            <h2 class="home-section-label" id="home-family-title">
-                <img src="/Resources/panti/family-line.svg" alt="">
-                Keluarga Kami
-            </h2>
-            <p class="home-family-title">Kami Mungkin Tak Sedarah, Tapi Lebih Dari Saudara</p>
-            <div class="home-family-grid">
-                <article class="feature-card home-family-card home-family-team">
-                    <div class="feature-card-content">
-                        <h3>Tim Pengurus</h3>
-                        <p>Mengenal lebih dekat tim pengurus yang membimbing dan merawat anak-anak kami.</p>
-                        <a class="btn site-pill" href="/keluargaKami#tim-pengurus">Lihat Tim Kami</a>
-                    </div>
-                </article>
+        <% if (String(user?.isadmin || '').toUpperCase() === 'YES') { %>
+            <section class="container home-family" aria-labelledby="home-family-title">
+                <h2 class="home-section-label" id="home-family-title">
+                    <img src="/Resources/panti/family-line.svg" alt="">
+                    Keluarga Kami
+                </h2>
+                <p class="home-family-title">Kami Mungkin Tak Sedarah, Tapi Lebih Dari Saudara</p>
+                <div class="home-family-grid">
+                    <article class="feature-card home-family-card home-family-team">
+                        <div class="feature-card-content">
+                            <h3>Tim Pengurus</h3>
+                            <p>Mengenal lebih dekat tim pengurus yang membimbing dan merawat anak-anak kami.</p>
+                            <a class="btn site-pill" href="/keluargaKami#tim-pengurus">Lihat Tim Kami</a>
+                        </div>
+                    </article>
 
-                <article class="feature-card home-family-card home-family-children">
-                    <div class="feature-card-content">
-                        <h3>Anak Asuh</h3>
-                        <p>Cerita, kegiatan, dan perkembangan anak-anak asuh kami dalam berbagai program.</p>
-                        <a class="btn site-pill" href="/keluargaKami#anak-asuh">Lihat Anak Asuh Kami</a>
-                    </div>
-                </article>
-            </div>
-        </section>
+                    <article class="feature-card home-family-card home-family-children">
+                        <div class="feature-card-content">
+                            <h3>Anak Asuh</h3>
+                            <p>Cerita, kegiatan, dan perkembangan anak-anak asuh kami dalam berbagai program.</p>
+                            <a class="btn site-pill" href="/keluargaKami#anak-asuh">Lihat Anak Asuh Kami</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        <% } %>
     </main>
 
     <%- include('include/footer') %>
